@@ -46,3 +46,18 @@ Neither side is chosen here. No amount is shown for a case without a recorded so
 - Broken jewelry. Same encyclopedia "حكم انكسار الحلي" (https://shamela.ws/book/11430bu/10860, /10861), among those who exempt worn jewelry: broken but still wearable, no zakat (Shafii, Hanbali; Hanbali if no intent to stop wearing); broken so it needs melting and recasting, zakat due and the hawl starts at the break (Maliki, Shafii); broken with intent to repair, no zakat (Maliki, Shafii, Hanbali). Muwatta (Malik, https://www.islamweb.net/ar/library/content/7/600/): broken gold meant for repair and wearing is like household goods, no zakat.
   Symposium (Zuhayli, Fiqh al-Islami wa Adillatuh, https://shamela.ws/new.php/book/384/7703, recommendation d): jewelry that cannot be worn without melting and recasting is zakatable, new hawl from the break. It states no repair-intent exception in the item as fetched. Actual disagreement: the three schools and Malik exempt a broken piece meant for repair; the symposium item as fetched does not.
 - Elewa: no source found on broken jewelry (as already recorded).
+
+### Added 2026-11-29 02:17
+- Worn jewelry, Hanafi position (https://shamela.ws/book/11430bu/10859): the Hanafis, and the Shafii in the other new position, say zakat is due on permitted worn jewelry (Hadith of Abdullah ibn Amr, two thick gold bangles, Abu Dawud 2/212). So for permitted worn jewelry the schools themselves split: Maliki, Hanbali and Shafii (relied-on view) exempt, Hanafi and the other Shafii position require. Ahmed's text is silent; Elewa decides by purchase intent.
+- Hijri day 30 / 29-day month: searched again, only calculators and guides, no ruling found. Stays "no source, no amount".
+
+### Case status (what each case has, as of 2026-11-29 02:17)
+| Case | Ahmed's 18:04 text | Sources found | Status |
+|---|---|---|---|
+| Nisab 85 g pure, 2.5%, karat conversion, mixed karats summed | states it | Elewa 2024-09-22 agrees | Settled by his text, tested |
+| Hawl completes a year | states it | Elewa 2024-09-22 agrees | Settled |
+| First-year dip below nisab | silent | schools split; Elewa silent | No source on his side; engine blocks until user confirms stayed above |
+| Additions during the year | silent | schools split; Elewa pools on the fixed day | Open, per-lot kept |
+| Worn jewelry | silent | schools split; Elewa by purchase intent | Open |
+| Broken jewelry for repair | silent | schools and Malik exempt; symposium item has no exception; Elewa silent | Open, engine blocks |
+| Hijri day 30 | silent | none | Open, engine blocks |
