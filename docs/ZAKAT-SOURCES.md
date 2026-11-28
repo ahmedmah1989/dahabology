@@ -29,3 +29,14 @@ Needs source or scholar grounding (not the user's choice): the four gaps above a
 
 ## Integration (local branch, not published)
 Gold list items carry purpose, adornment checks, change-of-purpose date, and broken-jewelry date and plan. Zakat settings (price, date, other assets, prior years) live in users/{uid}/zakat/settings, covered by the existing rules. Not offered: Gregorian-date option (Elewa allows it with 2.5775%), silver and trade goods modeled beyond one net figure, sold items.
+
+## Source conflicts, verified against the pages (2026-11-29 02:10, internal)
+Text supplied by Ahmed (WhatsApp, 2026-11-28 18:04, his 18:06 note: a primary reference, not under Basem Elewa's name): nisab 85 g; the year must pass ("وحال عليه الحول"); karat conversion grams x karat / 24; 2.5%; mixed karats converted and summed. It does not say what happens when the holding drops below nisab inside the year, or how additions made during the year are counted.
+
+1. Hawl and additions.
+   - Elewa, LinkedIn 2024-09-22: nisab "يقعد معاك سنة هجرية". Elewa, LinkedIn 2025-01-02: pick one fixed hawl day and zakat what you hold on that day each year, "سواء زاد او نقص"; "العبرة بالموجود في تاريخ الحول". Neither post says what applies to a first-year dip. A commenter asked exactly whether it is the balance on the day or the minimum over the year; the page shows no answer from him.
+   - Kuwaiti Fiqh Encyclopedia vol. 18, "ابتداء الحول" (https://shamela.ws/book/11430/11138): a gain of the same kind joins the original and shares its hawl (Hanafi, via Bada'i al-Sana'i 2/13-14); Maliki: does not join if the property is cash/coin ("عين"); Shafii and Hanbali: does not join, it starts its own hawl.
+2. Dip below nisab inside the year. Same encyclopedia, "ما يقطع حكم الحول" (https://shamela.ws/book/11430/11139), item 4: Maliki, Shafii, Hanbali and Zufar (from the Hanafis), outside trade goods: nisab must exist through the whole year; a dip cuts the hawl. For trade goods: Hanbali cut it; Maliki and the stronger Shafii view, and Zufar, only need it at the end. The Hanafi position beyond that sentence is cut off on the fetched page and was not read.
+   Consequence: the engine's rule that the first hawl is blocked unless the user confirms he stayed at or above nisab matches the majority; the fixed-day approach (Elewa) and the per-lot approach differ for money added during the year.
+3. Not re-verified tonight: broken jewelry kept for repair (Malik, Muwatta 675; symposium, shamela book 384 page 7703), worn jewelry exemption, Hijri day 30. Previous notes above stand.
+Neither side is chosen here. No amount is shown for a case without a recorded source.
