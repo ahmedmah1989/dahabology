@@ -44,7 +44,7 @@ Neither side is chosen here. No amount is shown for a case without a recorded so
 ### Added 2026-11-29 02:14: broken jewelry and worn jewelry (pages read)
 - Worn jewelry. Kuwaiti Fiqh Encyclopedia vol. 18 "زكاة الحلي" (https://shamela.ws/book/11430bu/10857 and /10858): all agree zakat is due on jewelry used in a forbidden way and on hoarded jewelry not meant for any use; they differ on permitted worn jewelry. Maliki, Hanbali and Shafii (old position, and one of two in the new, the one relied on in the school) say no zakat on permitted worn jewelry. The Hanafi position is on the following page (/10859 returned no body text) and was not read tonight, so it is not restated here.
 - Broken jewelry. Same encyclopedia "حكم انكسار الحلي" (https://shamela.ws/book/11430bu/10860, /10861), among those who exempt worn jewelry: broken but still wearable, no zakat (Shafii, Hanbali; Hanbali if no intent to stop wearing); broken so it needs melting and recasting, zakat due and the hawl starts at the break (Maliki, Shafii); broken with intent to repair, no zakat (Maliki, Shafii, Hanbali). Muwatta (Malik, https://www.islamweb.net/ar/library/content/7/600/): broken gold meant for repair and wearing is like household goods, no zakat.
-  Symposium (Zuhayli, Fiqh al-Islami wa Adillatuh, https://shamela.ws/new.php/book/384/7703, recommendation d): jewelry that cannot be worn without melting and recasting is zakatable, new hawl from the break. It states no repair-intent exception in the item as fetched. Actual disagreement: the three schools and Malik exempt a broken piece meant for repair; the symposium item as fetched does not.
+  Symposium (Zuhayli, Fiqh al-Islami wa Adillatuh, https://shamela.ws/new.php/book/384/7703, recommendation d): jewelry that cannot be worn without melting and recasting is zakatable, new hawl from the break. It states no repair-intent exception in the item as fetched. Whether the symposium item covers repair-intent pieces is unresolved: the item as fetched is silent on repair intent, which is not shown to be a contradiction with the schools.
 - Elewa: no source found on broken jewelry (as already recorded).
 
 ### Added 2026-11-29 02:17
@@ -59,5 +59,5 @@ Neither side is chosen here. No amount is shown for a case without a recorded so
 | First-year dip below nisab | silent | schools split; Elewa silent | No source on his side; engine blocks until user confirms stayed above |
 | Additions during the year | silent | schools split; Elewa pools on the fixed day | Open, per-lot kept |
 | Worn jewelry | silent | schools split; Elewa by purchase intent | Open |
-| Broken jewelry for repair | silent | schools and Malik exempt; symposium item has no exception; Elewa silent | Open, engine blocks |
+| Broken jewelry for repair | silent | schools and Malik exempt repair-intent pieces; the symposium item as fetched does not mention repair intent, so whether it covers it is unresolved (not shown to contradict); Elewa silent | Coverage unresolved, engine blocks |
 | Hijri day 30 | silent | none | Open, engine blocks |
