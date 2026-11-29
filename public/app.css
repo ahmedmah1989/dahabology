@@ -676,3 +676,7 @@ footer .dhb-footer-link{background:none;border:0;padding:0;margin:0;font:inherit
 #analysis ul.ind li{display:flex!important;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 4px!important;border:0!important;border-bottom:1px solid var(--x-edge)!important;border-radius:0!important;background:none!important;text-align:start!important;min-height:0!important}
 #analysis ul.ind li b{font-size:15px!important;text-align:end;line-height:1.5}
 #analysis ul.ind li span{font-size:13px!important;color:var(--x-muted);flex:0 0 42%}
+/* Calculator on phones: one live result under the inputs (no second ring), breakdown only once there is a result */
+@media(max-width:600px){#calculator>.x-hero.sm{display:none}.x-livecalc:not([hidden]){font-size:15px;padding:10px 14px}.x-livecalc b{font-size:22px}}
+#calculator>.x-card:has(#cBreak:empty){display:none}
+@media(max-width:600px){main.wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))}}

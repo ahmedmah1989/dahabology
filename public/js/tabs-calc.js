@@ -9,7 +9,7 @@
   if (!tabs.length || !document.getElementById('pane-calculator')) return;
   const panes = {}, META = {
     calculator: { h: 'الحاسبة', t: 'حاسبة الذهب: شراء وبيع بالمصنعية لعيار 24 و21 و18 — دهبولوجي' },
-    invoice: { h: 'افحص الفاتورة', t: 'افحص فاتورة الذهب: كم دفعت مصنعية؟ — دهبولوجي' }
+    invoice: { h: 'الفاتورة', t: 'افحص فاتورة الذهب: كم دفعت مصنعية؟ — دهبولوجي' }
   };
   tabs.forEach(t => { panes[t.getAttribute('data-pane')] = document.getElementById('pane-' + t.getAttribute('data-pane')); });
   let toolsLoaded = false, toolsPending = false, lastDetail = null;
