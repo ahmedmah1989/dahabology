@@ -2,6 +2,8 @@
 'use strict';
 const H=window.DHB_HELP,Q=window.DHB_QUOTE,dialog=document.getElementById('helpDialog');if(!dialog||!H)return;
 const launcher=document.getElementById('helpLauncher'),input=document.getElementById('helpQuestion'),log=document.getElementById('helpLog');
+// Inner pages: Tut sits in the sticky header next to refresh, so it never covers page content.
+{const h=document.querySelector('header.x-top');if(launcher&&h&&!launcher.closest('.dhb-help-home')){h.insertBefore(launcher,h.querySelector('.x-refresh'));launcher.classList.add('in-head');}}
 let previous=null,busy=false,revision=0,controller=null;
 const paths=new Set(['','account-preview/','wallet/','invoice/','calculator/','calculator/#invoice','market/','market/#analysis','products/','guide/','privacy/']);
 function viewport(){const v=window.visualViewport;dialog.style.setProperty('--help-vh',(v?.height||innerHeight)+'px');dialog.style.setProperty('--help-top',(v?.offsetTop||0)+'px');}

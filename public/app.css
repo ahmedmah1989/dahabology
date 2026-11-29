@@ -411,7 +411,7 @@ html[data-motion="paused"] *,html[data-motion="paused"] *::before,html[data-moti
 main.wrap:has(+footer){padding-bottom:32px}
  /* The fixed Tut launcher reaches ~182px up from the viewport bottom on the left; lift the
     footer's last line fully above it at full scroll so its links stay readable and tappable. */
- footer{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ footer{padding-bottom:12px}
  .x-field input,.x-field select{min-height:46px;font-size:16px}
 }
 
@@ -659,3 +659,4 @@ footer .dhb-footer-link{background:none;border:0;padding:0;margin:0;font:inherit
 .ivx details.invd{background:none!important;border:0!important;border-top:1px dashed #ffffff22!important;box-shadow:none!important;margin:0!important;padding:0!important;border-radius:0!important}
 .ivx details.invd>summary{background:none!important;border:0!important;box-shadow:none!important;min-height:44px!important;padding:10px 12px!important;font-size:14px!important;display:flex;align-items:center}
 .ivx details.invd>p,.ivx details.invd>div{padding:0 12px 10px!important;margin:0!important}
+.ounce-line .price-unit{display:inline!important}.market-reference-grid h2{font-size:16px!important;line-height:1.5}
