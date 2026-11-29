@@ -15,9 +15,12 @@
  }
  function observationDelayed(o,now=Date.now()){const checked=Date.parse(o?.checkedAt);return !Number.isFinite(checked)||checked>now+120000||now-checked>600000;}
  function productRows(data,id){const c=(data.catalog||[]).find(c=>c.id===id);return (data.offers||[]).filter(o=>o.productId===id&&c&&BASIC_KINDS.has(c.kind)&&o.kind===c.kind&&o.karat===c.karat&&Math.abs(o.weight-c.weight)<.000001);}
+ // A store that lists the making charge on its own (not inside the price) gets it added, so totals compare fairly.
+ function addsMaking(o){return o.manufacturingIncluded!==true&&!Number.isFinite(o.makingAndVAT)&&Number.isFinite(o.declaredMakingCharge)&&o.declaredMakingCharge>0;}
+ function totalCost(o){return o.listedPrice+(addsMaking(o)?o.declaredMakingCharge:0);}
  function groupMerchants(rows){return [...new Set(rows.map(o=>o.store))].map(store=>({store,offers:rows.filter(o=>o.store===store)}));}
  function priceChange(o){const prev=o.previousPrice,at=Date.parse(o.previousCheckedAt),checked=Date.parse(o.checkedAt);return Number.isFinite(prev)&&prev>0&&Number.isFinite(at)&&at<checked?{percent:(o.listedPrice-prev)/prev*100,at:o.previousCheckedAt}:null;}
- if(typeof module!=='undefined')module.exports={validOffer,displayable,productRows,priceChange,safeSource,groupMerchants,observationDelayed};
+ if(typeof module!=='undefined')module.exports={netGramRows,totalCost,validOffer,displayable,productRows,priceChange,safeSource,groupMerchants,observationDelayed};
  if(typeof document==='undefined')return;
  let catalogData=null,selected='pound',refreshBusy=false,selectedStores=null;
  try{const saved=JSON.parse(sessionStorage.getItem('dhb-merchant-selection'));if(Array.isArray(saved))selectedStores=new Set(saved.filter(v=>typeof v==='string'));}catch(_){}
@@ -44,9 +47,9 @@
   document.querySelectorAll('#storeFilter .merchant-choice').forEach(l=>{const i=l.querySelector('input'),has=priced.has(i.value);i.disabled=!has;i.checked=has&&selectedStores.has(i.value);l.classList.toggle('off',!has);l.style.order=has?0:1;});
   const selectedRows=productRows(data,c.id).filter(o=>displayable(o)&&selectedStores?.has(o.store)&&(!$('stockOnly').checked||o.inStock===true));
   $('offersStatus').textContent=selectedRows.length?'أسعار المنتج بالجنيه المصري • راجع شمول الرسوم قبل الشراء':'السعر غير متاح حاليًا لهذا المنتج';
-  renderRetailers(data,c);renderMerchantComparison(selectedRows,c);
+  renderRetailers(data,c);renderMerchantComparison(selectedRows,c);renderNetGram(data,c);
   const cards=$('productOfferCards');cards.replaceChildren();
-  const sorted=[...selectedRows].sort((a,b)=>(a.inStock===false)-(b.inStock===false)||a.listedPrice-b.listedPrice);
+  const sorted=[...selectedRows].sort((a,b)=>(a.inStock===false)-(b.inStock===false)||totalCost(a)-totalCost(b));
   const cheapest=sorted.filter(o=>o.inStock!==false).length>1?sorted[0]:null;
   sorted.forEach((o,i)=>{
    const card=element('article','retail-card'+(o===cheapest?' best':''));
@@ -54,6 +57,7 @@
    const h=element('h3','','محل: '+(storeName(o.store)||'محل ذهب'));card.append(h);
    if(storeVia(o.store))card.append(element('p','x-note via',storeVia(o.store)));
    card.append(element('div','source-type',o.brand?'ماركة: '+brandName(o.brand):'الماركة مش منشورة'),element('p','retail-price',f(o.listedPrice)));
+   if(addsMaking(o))card.append(element('p','x-note with-making','مع المصنعية المكتوبة لوحدها: '+f(totalCost(o))));
    const ch=priceChange(o);if(ch&&Math.abs(ch.percent)>=0.005)card.append(element('p','x-note chg',(ch.percent>0?'زاد ':'نزل ')+'\u2066'+Math.abs(ch.percent).toFixed(2)+'%\u2069 من آخر فحص'));
    card.append(element('span','badge',o.inStock===false?'غير متوفر حاليًا':o.priceKind==='indicative'?'سعر استرشادي • الإجمالي يراجع قبل الشراء':'سعر المنتج'));
    const facts=element('dl','retail-facts');
@@ -71,25 +75,55 @@
   // One compact row per offer, cheapest first, sized to fit a phone without sideways scrolling.
   const host=$('merchantComparison');host.replaceChildren();
   if(!rows.length){host.append(element('p','notice',selectedStores?.size?'مفيش أسعار للمحلات المختارة للمنتج ده.':'اختار محل واحد أو أكتر علشان تظهر الأسعار جنب بعض.'));return;}
-  const list=[...rows].sort((a,b)=>(a.inStock===false)-(b.inStock===false)||a.listedPrice-b.listedPrice),min=list[0].listedPrice;
+  const list=[...rows].sort((a,b)=>(a.inStock===false)-(b.inStock===false)||totalCost(a)-totalCost(b)),min=totalCost(list[0]);
   const table=element('table','mc-table'),head=element('tr');['المحل','السعر','الفرق','المصنعية'].forEach(h=>{const th=element('th','',h);th.scope='col';head.append(th);});
   const thead=element('thead');thead.append(head);table.append(element('caption','',c.name+' • '+weight(c)+' • عيار '+c.karat),thead);
   const body=element('tbody');
-  list.forEach((o,i)=>{const tr=element('tr',o.inStock!==false&&o.listedPrice===min&&list.length>1?'best':(o.inStock===false?'out':''));
+  list.forEach((o,i)=>{const cost=totalCost(o),tr=element('tr',o.inStock!==false&&cost===min&&list.length>1?'best':(o.inStock===false?'out':''));
    const who=element('th');who.scope='row';who.append(element('b','',storeName(o.store)));if(o.brand)who.append(element('small','',brandName(o.brand)));
    const mk=Number.isFinite(o.makingAndVAT)?f(o.makingAndVAT):Number.isFinite(o.declaredMakingCharge)?f(o.declaredMakingCharge):'—';
-   tr.append(who,element('td','p',f(o.listedPrice).replace(' جنيه','')),element('td','d',o.inStock===false?'مش متوفر':o.listedPrice===min?'الأرخص':'+'+f(o.listedPrice-min).replace(' جنيه','')),element('td','m',mk.replace(' جنيه','')));
+   tr.append(who,element('td','p',f(cost).replace(' جنيه','')),element('td','d',o.inStock===false?'مش متوفر':cost===min?'الأرخص':'+'+f(cost-min).replace(' جنيه','')),element('td','m',mk.replace(' جنيه','')+(addsMaking(o)?' *':'')));
    body.append(tr);});
-  table.append(body);host.append(table,element('p','x-note','الأرقام بالجنيه. المصنعية زي ما المحل كاتبها، وممكن تكون جوه السعر.'));
+  table.append(body);host.append(table,element('p','x-note','الأرقام بالجنيه. السعر هنا شامل المصنعية. * المحل ده كاتب المصنعية لوحدها برّه السعر، فضفناها علشان المقارنة تبقى عادلة.'));
+ }
+ // Net-gram view: the cheapest in-stock offer of every product, divided by its pure gold (weight × karat ÷ 24).
+ function netGramRows(data,now=Date.now()){
+  return (data.catalog||[]).filter(c=>BASIC_KINDS.has(c.kind)).map(c=>{
+   const best=productRows(data,c.id).filter(o=>displayable(o,now)&&o.inStock!==false&&o.priceKind!=='indicative').sort((a,b)=>totalCost(a)-totalCost(b))[0];
+   if(!best)return null;const pure=c.weight*c.karat/24;
+   return {id:c.id,name:c.name,kind:c.kind,karat:c.karat,weight:c.weight,price:totalCost(best),store:best.store,pure,perGram:totalCost(best)/pure};
+  }).filter(Boolean).sort((a,b)=>a.perGram-b.perGram);
+ }
+ function renderNetGram(data,c){
+  const host=$('netGram');host.replaceChildren();const rows=netGramRows(data);
+  if(!rows.length){host.append(element('p','notice','مفيش أسعار متاحة دلوقتي للمقارنة.'));return;}
+  const min=rows[0].perGram,table=element('table','mc-table ng-table'),head=element('tr');
+  ['المنتج','للجرام الصافي','أغلى بـ'].forEach(h=>{const th=element('th','',h);th.scope='col';head.append(th);});
+  const thead=element('thead');thead.append(head);table.append(thead);const body=element('tbody');
+  rows.forEach((r,i)=>{const tr=element('tr',(i===0?'best':'')+(c&&r.id===c.id?' me':''));
+   const who=element('th');who.scope='row';const a=element('a','',r.name);a.href=(window.DHB_BASE||'')+'products/'+r.id+'/';who.append(a,element('small','',(r.kind==='ounce'?'31.1 جم':r.weight+' جم')+' • عيار '+r.karat+' • '+storeName(r.store)));
+   const pct=(r.perGram-min)/min*100;
+   tr.append(who,element('td','p',f(r.perGram).replace(' جنيه','')),element('td','d',i===0?'الأرخص':'+'+f(r.perGram-min).replace(' جنيه','')+(pct>=0.1?' ('+pct.toFixed(1)+'%)':'')));body.append(tr);});
+  table.append(body);
+  const pound=rows.find(r=>r.id==='pound'),bar=rows.find(r=>r.id==='bar10'),out=[table];
+  if(pound&&bar){const d=pound.perGram-bar.perGram;out.push(element('p','ng-say','الجنيه الدهب '+(d>0?'أغلى':'أرخص')+' من سبيكة 10 جرام بـ '+f(Math.abs(d))+' في كل جرام صافي، يعني '+f(Math.abs(d)*pound.pure)+' في الجنيه كله.'));}
+  out.push(element('p','x-note','الأرقام بالجنيه، وده سعر الشراء بس. المنتجات الصغيرة مصنعيتها أعلى للجرام، وإعادة البيع بتختلف من محل لمحل.'));
+  host.append(...out);
+ }
+ function renderSilverValues(q,now=Date.now()){
+  const cells=document.querySelectorAll('#silverProducts td.sv');if(!cells.length)return;
+  const at=Date.parse(q?.sourceTime),ok=q&&q.status==='available'&&q.currency==='EGP'&&q.unit==='gram'&&q.grades&&Number.isFinite(at)&&now-at<=86400000&&at-now<=120000;
+  cells.forEach(td=>{const g=Number(td.dataset.g),p=ok&&q.grades[td.dataset.grade]?.sell;td.textContent=p>0&&g>0?f(g*p):'غير متاح';});
+  const n=document.getElementById('silverValueNote');if(n&&ok)n.textContent='قيمة الفضة = الوزن × سعر بيع الجرام من آي صاغة ('+t(q.sourceTime)+' القاهرة)، من غير مصنعية، فسعر المنتج في المحل هيبقى أعلى.';
  }
  function renderRetailers(data,c){
   // Coverage answers "who sells THIS product": price or "no price", then how many other products the store has.
   const host=$('retailerCoverage');host.replaceChildren();
   const rows=c?productRows(data,c.id).filter(o=>displayable(o)):[];
   [...new Set((data.offers||[]).filter(o=>displayable(o)).map(o=>o.store))].sort((x,y)=>rows.some(o=>o.store===y)-rows.some(o=>o.store===x)).forEach(name=>{
-   const mine=rows.filter(o=>o.store===name).sort((a,b)=>a.listedPrice-b.listedPrice),other=(data.offers||[]).filter(o=>o.store===name&&displayable(o)&&(!c||o.productId!==c.id)).length;
+   const mine=rows.filter(o=>o.store===name).sort((a,b)=>totalCost(a)-totalCost(b)),other=(data.offers||[]).filter(o=>o.store===name&&displayable(o)&&(!c||o.productId!==c.id)).length;
    const card=element('article','retailer-status'+(mine.length?' available':''));
-   card.append(element('h3','',storeName(name)),element('p','',mine.length?(mine.length>1?'من ':'')+f(mine[0].listedPrice):'مفيش سعر للمنتج ده'),element('span','x-note',(storeVia(name)?storeVia(name)+' • ':'')+(other?other+' منتجات تانية بسعر':'مفيش منتجات تانية بسعر')));
+   card.append(element('h3','',storeName(name)),element('p','',mine.length?(mine.length>1?'من ':'')+f(totalCost(mine[0])):'مفيش سعر للمنتج ده'),element('span','x-note',(storeVia(name)?storeVia(name)+' • ':'')+(other?other+' منتجات تانية بسعر':'مفيش منتجات تانية بسعر')));
    host.append(card);
   });
  }
@@ -139,6 +173,9 @@
   const D=window.DHB_DATA||'data/';
   if(productPage||document.getElementById('productSummary')){
    try{offers(await load(D+'offers.json'));}catch(_){catalogError('تعذر تحميل أسعار المنتجات.');}
+  }
+  if(document.querySelector('#silverProducts td.sv')){
+   try{renderSilverValues((await load(D+'quotes.json')).sources?.isagha_silver);}catch(_){renderSilverValues(null);}
   }
   if(document.getElementById('telegramStatus')){
    try{telegram(await load(D+'alert-state.json'));}catch(_){$('telegramStatus').textContent='حالة التنبيهات غير متاحة.';}
