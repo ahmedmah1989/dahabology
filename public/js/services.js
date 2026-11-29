@@ -43,7 +43,7 @@
   document.querySelectorAll('#storeFilter .merchant-choice').forEach(l=>{const i=l.querySelector('input'),has=priced.has(i.value);i.disabled=!has;i.checked=has&&selectedStores.has(i.value);l.classList.toggle('off',!has);l.style.order=has?0:1;});
   const selectedRows=productRows(data,c.id).filter(o=>displayable(o)&&selectedStores?.has(o.store)&&(!$('stockOnly').checked||o.inStock===true));
   $('offersStatus').textContent=selectedRows.length?'أسعار المنتج بالجنيه المصري • راجع شمول الرسوم قبل الشراء':'السعر غير متاح حاليًا لهذا المنتج';
-  renderRetailers(data,c);
+  renderRetailers(data,c);renderMerchantComparison(selectedRows,c);
   const cards=$('productOfferCards');cards.replaceChildren();
   const sorted=[...selectedRows].sort((a,b)=>(a.inStock===false)-(b.inStock===false)||a.listedPrice-b.listedPrice);
   const cheapest=sorted.filter(o=>o.inStock!==false).length>1?sorted[0]:null;
@@ -66,6 +66,21 @@
   if(!selectedRows.length)cards.append(element('p','notice','لا يوجد عرض موثق وحديث لهذا المنتج مع الفلاتر الحالية. لا نعرض أسعارًا تقديرية بدلًا منه.'));
  }
 
+ function renderMerchantComparison(rows,c){
+  // One compact row per offer, cheapest first, sized to fit a phone without sideways scrolling.
+  const host=$('merchantComparison');host.replaceChildren();
+  if(!rows.length){host.append(element('p','notice',selectedStores?.size?'مفيش أسعار للمحلات المختارة للمنتج ده.':'اختار محل واحد أو أكتر علشان تظهر الأسعار جنب بعض.'));return;}
+  const list=[...rows].sort((a,b)=>(a.inStock===false)-(b.inStock===false)||a.listedPrice-b.listedPrice),min=list[0].listedPrice;
+  const table=element('table','mc-table'),head=element('tr');['المحل','السعر','الفرق','المصنعية'].forEach(h=>{const th=element('th','',h);th.scope='col';head.append(th);});
+  const thead=element('thead');thead.append(head);table.append(element('caption','',c.name+' • '+weight(c)+' • عيار '+c.karat),thead);
+  const body=element('tbody');
+  list.forEach((o,i)=>{const tr=element('tr',o.inStock!==false&&o.listedPrice===min&&list.length>1?'best':(o.inStock===false?'out':''));
+   const who=element('th');who.scope='row';who.append(element('b','',storeName(o.store)));if(o.brand)who.append(element('small','',brandName(o.brand)));
+   const mk=Number.isFinite(o.makingAndVAT)?f(o.makingAndVAT):Number.isFinite(o.declaredMakingCharge)?f(o.declaredMakingCharge):'—';
+   tr.append(who,element('td','p',f(o.listedPrice).replace(' جنيه','')),element('td','d',o.inStock===false?'مش متوفر':o.listedPrice===min?'الأرخص':'+'+f(o.listedPrice-min).replace(' جنيه','')),element('td','m',mk.replace(' جنيه','')));
+   body.append(tr);});
+  table.append(body);host.append(table,element('p','x-note','الأرقام بالجنيه. المصنعية زي ما المحل كاتبها، وممكن تكون جوه السعر.'));
+ }
  function renderRetailers(data,c){
   // Coverage answers "who sells THIS product": price or "no price", then how many other products the store has.
   const host=$('retailerCoverage');host.replaceChildren();
