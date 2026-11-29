@@ -632,3 +632,10 @@ body.app-shell main #faq>details>summary,body.app-shell main #method>details>sum
 .x-chip .x-chip-note{display:block;margin-top:2px;font-size:12px;line-height:1.5;color:var(--x-muted);overflow-wrap:anywhere}.x-chip .x-chip-note:empty{display:none}
 /* Footer entry that opens the floating assistant: looks like the footer links around it. */
 footer .dhb-footer-link{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;min-height:0;box-shadow:none}
+
+/* Form review: labelled choice rows, description label above its box, Arabic picker button instead of the browser's file input. */
+.ivx .lab.gl{min-height:0;margin:14px 0 0}
+#walNoteWrap{flex-direction:column;align-items:stretch!important;gap:4px}
+.invpick{position:relative;display:flex;justify-content:center;align-items:center;min-height:48px;margin-top:8px;cursor:pointer}
+.invpick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.invpick:focus-within{outline:2px solid var(--x-gold-hot);outline-offset:2px}

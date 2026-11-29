@@ -19,3 +19,10 @@
  .merchant-table-scroll.hs-more-start:not(.hs-more-end){-webkit-mask-image:none;mask-image:none}
  .merchant-table-scroll.hs-more-start.hs-more-end{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - var(--hs-fade)),transparent);mask-image:linear-gradient(to left,#000 calc(100% - var(--hs-fade)),transparent)}
 }
+
+/* Store picker follows the chosen product */
+
+.merchant-choice .merchant-none{display:none}
+.merchant-choice.off{opacity:.55;cursor:not-allowed}
+.merchant-choice.off .merchant-none{display:block;font-size:12px;color:var(--x-hint);flex-basis:100%}
+.merchant-choice.off{flex-wrap:wrap}
