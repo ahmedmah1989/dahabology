@@ -9,6 +9,9 @@
 <div id="walTable" hidden><div class="x-items ivx" id="walRows"></div><div class="x-actions"><button type="button" class="x-btn" id="walExport">نزّل نسخة من دهبي (ملف CSV)</button><button type="button" class="x-btn" id="walShare" hidden>شارك الملف</button></div><p class="x-msg" id="walExportMsg" role="status"></p></div>
 <p class="x-note" id="walEmpty">لم تضف أي قطعة بعد. أضف أول قطعة من هنا.</p>
 
+<section class="x-card" id="walSignIn" style="margin-top:20px" hidden><h2>سجّل مشترياتك</h2>
+<p class="x-note">علشان قطعك تتحفظ في حسابك الخاص ومحدش غيرك يشوفها، سجّل الدخول أو اعمل حساب مجاني الأول. وبعدها هترجع هنا على طول.</p>
+<div class="x-actions"><a class="x-btn" href="../account-preview/?next=wallet">سجّل الدخول أو أنشئ حساب</a></div></section>
 <form class="x-card ivx" id="walForm" style="margin-top:20px;scroll-margin-top:84px"><h2>سجّل مشترياتك</h2>
 <p class="sub" style="font-size:14px;color:#a9b8d0;margin:4px 0 0;line-height:1.7">اكتب اللي في فاتورتك. أي خانة تسيبها فاضية تفضل «غير معروف».</p>
 <div class="x-field" id="invBox" style="margin-top:12px"><span>عندك فاتورة؟ صوّرها وراجع القيم قبل ما تحفظ (اختياري)</span><input id="invFile" type="file" aria-label="صورة الفاتورة (اختياري)" accept="image/*"><p class="x-msg" id="invMsg" role="status"></p><div id="invPanel" hidden><div id="invBody"></div></div></div>
@@ -33,7 +36,7 @@
 </div>
 <div class="x-actions"><button type="submit" class="save" id="walAdd" disabled>احفظ الفاتورة</button><button type="button" class="x-btn" id="walCancel" hidden>إلغاء التعديل</button></div><p class="x-msg" id="walMsg" role="status"></p>
 <p class="x-note">تقدر تشوف الصفحة والأسعار من غير تسجيل. الحفظ بس محتاج حساب، علشان قطعك تتحفظ في حسابك الخاص وقواعد الحماية تمنع أي مستخدم آخر من قراءتها.</p>
-<p class="x-note" id="walLogin" hidden><a href="../account-preview/">سجّل الدخول أو أنشئ حساب</a> ثم ارجع لهذه الصفحة.</p></form>
+<p class="x-note" id="walLogin" hidden><a href="../account-preview/?next=wallet">سجّل الدخول أو أنشئ حساب</a> ثم ارجع لهذه الصفحة.</p></form>
 <p class="x-note" id="walUnpriced" hidden></p>
 
 <section class="x-card" id="waBox" style="margin-top:20px;scroll-margin-top:84px" hidden><h2>انقل قطعة من جهازك إلى حسابك</h2>
@@ -47,7 +50,7 @@
 <div style="display:flex;gap:22px;justify-content:center;margin-top:8px"><label style="display:flex;align-items:center;gap:8px"><input type="radio" name="waP" value="adornment" style="width:22px;height:22px;margin:0"> زينة</label><label style="display:flex;align-items:center;gap:8px"><input type="radio" name="waP" value="saving" style="width:22px;height:22px;margin:0"> ادخار / استثمار</label></div></fieldset>
 <div class="x-actions"><button type="button" class="x-btn" id="waSave">انقل هذه القطعة إلى حسابي</button></div>
 <p class="x-msg" id="waMsg" role="status"></p>
-<p class="x-note" id="waLogin" hidden><a href="../account-preview/">سجّل الدخول أو أنشئ حساب</a> ثم ارجع لهذه الصفحة.</p>
+<p class="x-note" id="waLogin" hidden><a href="../account-preview/?next=wallet">سجّل الدخول أو أنشئ حساب</a> ثم ارجع لهذه الصفحة.</p>
 </section>
 
 <p class="x-note">القيمة بسعر شراء التاجر للجرام المعروض، والسعر الفعلي يحدده التاجر بعد فحص القطعة. استرداد جزء من المصنعية يخضع لشروط المنتج والتغليف؛ التقدير هنا لقيمة الذهب فقط. القطع المحفوظة في حسابك تُخزَّن في حسابك الخاص، أما القطع القديمة على جهازك فتبقى في متصفحك ولا تُرسل لأي خادم إلا لو اخترت نقلها.</p>

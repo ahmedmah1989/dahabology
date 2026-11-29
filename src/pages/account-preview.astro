@@ -62,11 +62,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 </div>
 
 <div id="inn" class="x-card" hidden>
-<h2>ذهبي</h2>
+<h2>حسابك</h2>
 <p id="who" class="x-note"></p>
-<p class="x-note">سجّل قطع ذهبك هنا لتبقى محفوظة في حسابك فقط. لا يُحسب شيء من الزكاة في هذه الصفحة.</p>
-<ul id="list" class="items"></ul>
-<form id="itemForm" novalidate>
+<p class="x-note">قطعك وفواتيرك بتتسجل وتتعدل في «دهبي»، وهناك كمان بتشوف قيمتها ومكسبك.</p>
+<div class="row"><a class="x-btn" href="../wallet/">افتح دهبي</a></div>
+<!-- The old add-piece form stays in the page, hidden, because account-ui.js still wires it; Dahabi is the one place to add pieces. -->
+<ul id="list" class="items" hidden></ul>
+<form id="itemForm" novalidate hidden>
 <h3 id="formTitle" style="margin:16px 0 0">إضافة قطعة</h3>
 <label class="x-field">الاسم (اختياري)<input id="iLabel" class="txt" maxlength="60"></label>
 <label class="x-field">المعدن<select id="iMetal"><option value="gold">ذهب</option><option value="silver">فضة</option></select></label>
