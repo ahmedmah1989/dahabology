@@ -88,7 +88,7 @@
     if (mode === 'has') ['pre', 'vat', 'post'].forEach(k => { const el = $('t_' + k); if (el && document.activeElement !== el) el.value = tax[k]; el && el.classList.toggle('calc', !!calc[k]); });
     const cn = mode === 'has' && ['pre', 'vat', 'post'].some(k => calc[k]); $('calcNote').innerHTML = cn ? '<span class="tag">محسوب</span> الخانة المحسوبة بخط منقط. اكتب فوقها لو الفاتورة مختلفة.' : '';
     const bad = mode === 'has' && [figs.pre, figs.vat, figs.post].every(Number.isFinite) && P(figs.pre) + P(figs.vat) !== P(figs.post);
-    $('taxMsg').innerHTML = bad ? '<span style="color:#f0ca78">قبل الضريبة + الضريبة لازم يساوي بعد الضريبة. راجع الأرقام مع الفاتورة، أو امسح خانة واحدة وهتتحسب لوحدها. ما اتغيّر أي رقم كتبته.</span>' : 'اكتب رقمين والتالت بيتحسب. بنسجّل اللي في فاتورتك فقط.';
+    $('taxMsg').innerHTML = bad ? '<span style="color:var(--x-gold)">قبل الضريبة + الضريبة لازم يساوي بعد الضريبة. راجع الأرقام مع الفاتورة، أو امسح خانة واحدة وهتتحسب لوحدها. ما اتغيّر أي رقم كتبته.</span>' : 'اكتب رقمين والتالت بيتحسب. بنسجّل اللي في فاتورتك فقط.';
     $('taxSum').textContent = { unknown: 'غير معروفة', none: 'بدون ضريبة', has: 'حسب الفاتورة' }[mode];
     $('h14').hidden = mode !== 'has';
     const row = (l, v, u) => '<div class="sr"><span>' + l + '</span><b' + (u ? ' class="u0"' : '') + '>' + v + '</b></div>';
@@ -127,7 +127,7 @@
     if (mode === 'has') ['pre', 'vat', 'post'].forEach(k => { const el = $('t_' + k); if (el && document.activeElement !== el) el.value = tax[k]; el && el.classList.toggle('calc', !!calc[k]); });
     $('calcNote').innerHTML = mode === 'has' && ['pre', 'vat', 'post'].some(k => calc[k]) ? '<span class="tag">محسوب</span> الخانة المحسوبة بخط منقط. اكتب فوقها لو الفاتورة مختلفة.' : '';
     const bad = mode === 'has' && [figs.pre, figs.vat, figs.post].every(Number.isFinite) && P(figs.pre) + P(figs.vat) !== P(figs.post);
-    $('taxMsg').innerHTML = bad ? '<span style="color:#f0ca78">قبل الضريبة + الضريبة لازم يساوي بعد الضريبة. راجع الأرقام مع الفاتورة، أو امسح خانة واحدة وهتتحسب لوحدها. ما اتغيّر أي رقم كتبته.</span>' : 'اكتب رقمين والتالت بيتحسب. بنسجّل اللي في فاتورتك فقط.';
+    $('taxMsg').innerHTML = bad ? '<span style="color:var(--x-gold)">قبل الضريبة + الضريبة لازم يساوي بعد الضريبة. راجع الأرقام مع الفاتورة، أو امسح خانة واحدة وهتتحسب لوحدها. ما اتغيّر أي رقم كتبته.</span>' : 'اكتب رقمين والتالت بيتحسب. بنسجّل اللي في فاتورتك فقط.';
     $('taxSum').textContent = { unknown: 'غير معروفة', none: 'بدون ضريبة', has: 'حسب الفاتورة' }[mode]; $('h14').hidden = mode !== 'has';
     const paids = invMode.paids, sumP = paids.every(Number.isFinite) ? paids.reduce((a, x) => a + P(x), 0) / 100 : NaN, lines = [];
     lines.push('قطع الفاتورة: ' + paids.length + (Number.isFinite(sumP) ? ' • مجموع ما دفعته فيها ' + fm(sumP) + ' جنيه' : ''));

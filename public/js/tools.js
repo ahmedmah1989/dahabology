@@ -150,7 +150,7 @@
       g.ix.forEach(ix => {
         const r = items[ix], rec = recs[ix], v = L.valuation(rec, pm), q = L.qtyOf(rec), key = g.k + '|' + r.id, isOpen = openKey === key;
         const row = document.createElement('button'); row.type = 'button'; row.className = 'pr'; row.setAttribute('aria-expanded', String(isOpen));
-        const gs = piece('span', 'g', ''); if (q > 1) { gs.append(q + ' × ' + nf(L.unitGramsOf(rec), 3)); const sm = piece('small', '', '= ' + nf(r.g, 3)); sm.style.cssText = 'display:block;font-size:12px;color:#a9b8d0'; gs.append(sm); } else gs.textContent = nf(r.g, 3);
+        const gs = piece('span', 'g', ''); if (q > 1) { gs.append(q + ' × ' + nf(L.unitGramsOf(rec), 3)); const sm = piece('small', '', '= ' + nf(r.g, 3)); sm.style.cssText = 'display:block;font-size:12px;color:var(--x-muted)'; gs.append(sm); } else gs.textContent = nf(r.g, 3);
         row.append(piece('span', 'n', TN[rec.type] || (r.note || 'ذهب')), piece('span', 'k', String(r.k)), gs, (Number.isFinite(r.paid) ? piece('span', 'p', f2(r.paid)) : piece('span', 'p u0', 'غير معروف')));
         row.addEventListener('click', () => { openKey = isOpen ? '' : key; walletRender(); });
         card.append(row);
