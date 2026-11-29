@@ -4,11 +4,10 @@ import AssistantPanel from '../components/AssistantPanel.astro';
 import Head from '../components/Head.astro';
 import Brand from '../components/Brand.astro';
 import Watermark from '../components/Watermark.astro';
-import { B, DATA, PAGES, page, ASSET_VERSION } from '../lib/site.js';
+import { B, DATA, PAGES, MERGED, page, ASSET_VERSION } from '../lib/site.js';
 // The account preview is home-only for now (not in PAGES, so not in the dock, nav or sitemap).
 /* الفاتورة/التحليل/الرسم الحي live inside الحاسبة/السوق as tabs now - one orb per screen,
      with the merged features named under the parent. Old addresses keep working (redirects). */
-const MERGED = ['invoice', 'analysis', 'live'];
 const HOME_PAGES = [...PAGES.filter(p => !MERGED.includes(p.k)), page('about'), { k: 'account-preview', t: 'حسابي', d: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0' }];
 const logo = `url(${B}assets/logo-900.webp?v=${ASSET_VERSION})`;
 const emblem = `url(${B}assets/emblem.webp?v=${ASSET_VERSION})`;
@@ -141,7 +140,8 @@ body::after{
 .play .halo{animation:raysIn .8s .2s both, breathe 3.6s 1s ease-in-out infinite}
 .play .bolt{animation:flash .55s both; animation-delay:calc(.75s + var(--i)*.13s)}
 .play .orb{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both; animation-delay:calc(.85s + var(--i)*.13s)}
-.play .hero-price,.play .ticker{animation:rise .6s 1.7s both}
+/* The price is what people come for: show it right away, not after the intro animation. */
+.play .hero-price,.play .ticker{animation:rise .5s .15s both}
 .play .top{animation:rise .6s .1s both}
 @keyframes coreIn{from{scale:0; opacity:0; filter:brightness(3)}}
 @keyframes raysIn{from{scale:0; opacity:0}}

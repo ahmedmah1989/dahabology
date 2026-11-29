@@ -87,7 +87,8 @@
     $('fetchStatus').textContent=(state.busy?'تحميل الأسعار… • ':'')+window.DHB_QUOTE.connection(state.transport);
     if (!state.dealerEdited) $('dealer').value=usable(a)?a['21'].sell:'';
     calculator();
-    window.dispatchEvent(new CustomEvent('gold-board-updated',{detail:{sources:state.sources,quality,result,transport:state.transport}}));
+    // localSources: same sources, with iSagha swapped for the Dahab Zaman sell-only backup when iSagha is unusable or far behind. Only the calculator's buy price reads it.
+    window.dispatchEvent(new CustomEvent('gold-board-updated',{detail:{sources:state.sources,localSources:window.DHB_QUOTE.withLocal({sources:state.sources,crosschecks:state.crosschecks}).sources,quality,result,transport:state.transport}}));
   }
   async function json(url) {
     const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),15000);
@@ -100,7 +101,7 @@
     const [snapshot,global]=await Promise.allSettled([json(quotesURL+'?t='+Date.now()),json('https://api.gold-api.com/price/XAU')]);
     const previousGold=state.sources.gold;
     if(snapshot.status==='fulfilled'&&snapshot.value.schemaVersion===1) {
-      state.sources=snapshot.value.sources||{};state.generatedAt=snapshot.value.generatedAt;
+      state.sources=snapshot.value.sources||{};state.crosschecks=snapshot.value.crosschecks||{};state.generatedAt=snapshot.value.generatedAt;
       const observed=snapshot.value._dhbTransport;
       state.transport={mode:observed.mode,offline:navigator.onLine===false,lastOnline:observed.lastOnline||(observed.mode==='network'?new Date().toISOString():state.transport?.lastOnline)};
       if(state.transport.lastOnline)try{localStorage.setItem('dhb-last-online',state.transport.lastOnline);}catch(_){}

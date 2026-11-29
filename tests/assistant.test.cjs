@@ -13,3 +13,7 @@ test('guide has safe internal paths, no unsupported autonomous functions',()=>{
  for(const t of H.topics){assert.match(t.path,/^(account-preview|wallet|invoice|calculator|market|analysis|products|guide|assistant)\/$|^market\/#(analysis|live)$|^calculator\/#invoice$/);assert.ok(t.text.length>70);}
  assert.match(H.find('دهبي').text,/الحفظ الجديد يحتاج تسجيل الدخول/);
 });
+test('karat difference and buying questions reach their own answers',()=>{
+ for(const [q,id] of [['ايه الفرق بين عيار 21 و 24','karat'],['عيار 24 أحسن ولا 21؟','karat'],['عايز اشتري جنيه ذهب','buy'],['اجيب سبيكة منين ارخص','buy'],['إزاي أضيف قطعة؟','add']])assert.equal(H.find(q)?.id,id,q);
+ assert.match(H.topics.find(t=>t.id==='karat').text,/87\.5%/);
+});

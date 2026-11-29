@@ -58,7 +58,7 @@
   function line(dl, label, value, cls) { const d = document.createElement('div'); if (cls) d.className = cls; const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = label; dd.textContent = value; d.append(dt, dd); dl.append(d); }
 
   function render() {
-    $('cQuoteStatus').textContent=(state.edited?'سعر أدخلته بنفسك؛ ليس سعرًا حيًا.':window.DHB_QUOTE.describe(state.quote));
+    $('cQuoteStatus').textContent=(state.edited?'سعر أدخلته بنفسك؛ ليس سعرًا حيًا.':state.quote?.backup&&window.DHB_QUOTE.assess(state.quote).usable?'سعر البيع من مصدر احتياطي (دهب زمان) لأن آي صاغة متأخر. سعر الشراء منك مش متاح منه، فحساب البيع محتاج تكتب السعر بنفسك.':window.DHB_QUOTE.describe(state.quote));
     const buy = state.mode === 'buy', by = buy ? $('cBy').value : 'grams';
     document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
     document.querySelectorAll('.buy-only').forEach(e => e.hidden = !buy);
@@ -67,7 +67,7 @@
     $('cAmount').placeholder = by === 'money' ? 'مثال: 100000' : 'مثال: 10';
     const q = quote({ mode: state.mode, by, price: num($('cPrice').value), amount: num($('cAmount').value), making: $('cMaking').value.trim()?num($('cMaking').value):0, stamp: $('cStamp').value.trim()?num($('cStamp').value):0, vat: $('cVat').value.trim()?num($('cVat').value):0 });
     const dl = $('cBreak'); dl.replaceChildren();
-    $('cExplain').textContent=!q?'اكتب المبلغ أو الوزن وسعر الجرام. الرسوم الاختيارية يجب أن تكون أرقامًا صفر أو أكبر.':q.mode==='sell'?'هذا تقدير لقيمة الذهب بسعر شراء التاجر، قبل أي خصومات عند الفحص.':(by==='money'?'التكلفة الفعلية':'الإجمالي')+' = قيمة الذهب + المصنعية + الدمغة والرسوم + الضريبة التي أدخلتها.';
+    $('cExplain').textContent=!q?'اكتب المبلغ أو الوزن وسعر الجرام. المصنعية والدمغة والضريبة اختيارية.':q.mode==='sell'?'هذا تقدير لقيمة الذهب بسعر شراء التاجر، قبل أي خصومات عند الفحص.':(by==='money'?'التكلفة الفعلية':'الإجمالي')+' = قيمة الذهب + المصنعية + الدمغة والرسوم + الضريبة التي أدخلتها.';
     $('cPriceNote').textContent = state.edited ? 'الحساب بالسعر الذي أدخلته.' : state.prices ? 'الحساب بسعر الجرام المعروض' + ($('cKarat').value === '18' ? '، وعيار 18 محسوب من عيار 24.' : '.') : 'في انتظار السعر؛ تقدر تكتب السعر بنفسك.';
     if (!q) { $('cResultLabel').textContent = buy ? (by === 'money' ? 'تشتري تقريبًا' : 'التكلفة التقريبية') : 'تستلم تقريبًا'; $('cResult').textContent = '—'; return; }
     if (!buy) {
@@ -96,7 +96,7 @@
   $('cBy').addEventListener('input',()=>{if(state.by!==$('cBy').value){state.by=$('cBy').value;$('cAmount').value='';}render();});
   ['cAmount', 'cMaking', 'cStamp', 'cVat'].forEach(id => $(id).addEventListener('input', render));
   window.addEventListener('gold-board-updated', e => {
-    const a = e.detail.sources.isagha;state.quote=a;
+    const a = (e.detail.localSources || e.detail.sources).isagha;state.quote=a;
     state.prices = window.DHB_QUOTE.assess(a).usable ? a : null;
     fillPrice(); render();
   });

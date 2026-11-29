@@ -78,7 +78,7 @@
     if (!$('invOut')) return;
     const a = local(), k = $('invKarat').value, p = a ? prices(a, k) : null;
     if (!$('invPrice').dataset.edited) $('invPrice').value = p ? Math.round(p.sell * 100) / 100 : '';
-    set('invQuoteStatus',($('invPrice').dataset.edited?'تقسيم الفاتورة بسعر أدخلته بنفسك ليوم الشراء، وليس سعرًا حيًا. ':'')+'تقييم إعادة البيع الآن: '+window.DHB_QUOTE.describe(last?.sources?.isagha));
+    set('invQuoteStatus',($('invPrice').dataset.edited?'تقسيم الفاتورة بسعر أدخلته بنفسك ليوم الشراء، وليس سعرًا حيًا. ':'')+(window.DHB_QUOTE.describe(last?.sources?.isagha)?'تقييم إعادة البيع الآن: '+window.DHB_QUOTE.describe(last?.sources?.isagha):'تقييم إعادة البيع بسعر شراء التاجر الحالي.'));
     const sell = num($('invPrice').value);
     const r = inspect({ sell, buy: p ? p.buy : NaN, grams: num($('invGrams').value), total: num($('invTotal').value), vat: $('invVat').value.trim()?num($('invVat').value):0 });
     set('invNote', $('invPrice').dataset.edited ? 'الحساب بسعر الجرام الذي أدخلته.' : a ? 'الحساب بسعر الجرام المعروض.' : 'في انتظار السعر؛ تقدر تكتب سعر الجرام يوم الشراء بنفسك.');
@@ -117,7 +117,7 @@
   let openKey = '';
   function walletRender() {
     if (!$('walRows')) return;
-    set('walQuoteStatus','تقدير قيمة دهبك بسعر شراء التاجر منك • '+window.DHB_QUOTE.describe(last?.sources?.isagha));
+    set('walQuoteStatus',['تقدير قيمة دهبك بسعر شراء التاجر منك',window.DHB_QUOTE.describe(last?.sources?.isagha)].filter(Boolean).join(' • '));
     const items = allItems(), isg = local(), L = window.DHB_LEDGER, body = $('walRows');
     const pm = {}; ['18', '21', '24'].forEach(k => { const p = prices(isg, k); if (p) pm[k] = p; });
     const recOf = it => it.rec || { id: it.id, karat: Number(it.k), grams: it.g, paid: it.paid, label: it.note }; // device rows have no stones choice: not counted
