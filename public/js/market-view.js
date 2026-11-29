@@ -36,14 +36,15 @@
 
   function render() {
     document.querySelectorAll('.x-karat').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.karat === karat)));
-    const a = last && last.sources.isagha, q = usable(a) ? D.karat(a, karat) : null;
+    // localSources swaps in the Dahab Zaman sell-only backup when iSagha is unusable or far behind (see quote-state.js withLocal).
+    const a = last && (last.localSources || last.sources).isagha, q = usable(a) ? D.karat(a, karat) : null, hasBuy = q && Number.isFinite(q.buy);
     $('heroPrice').textContent = q ? nf(q.sell) : '—';
-    $('heroBuy').textContent = q ? nf(q.buy) : '—';
-    $('heroSpread').textContent = q ? nf(q.sell - q.buy) + ' (' + nf((q.sell - q.buy) / q.sell * 100) + '%)' : '—';
+    $('heroBuy').textContent = hasBuy ? nf(q.buy) : '—';
+    $('heroSpread').textContent = hasBuy ? nf(q.sell - q.buy) + ' (' + nf((q.sell - q.buy) / q.sell * 100) + '%)' : '—';
     $('heroTime').textContent = !last ? 'تحميل السعر…' : !q ? 'السعر غير متاح الآن.' :
-      'بدون مصنعية • آخر تحديث للسعر في المصدر: ' + when(a.sourceTime) + ' بتوقيت القاهرة' + (karat === '18' ? ' • عيار 18 محسوب من عيار 24' : '');
+      (a.backup ? 'سعر البيع من مصدر احتياطي (' + a.name + ')؛ سعر الشراء غير متاح • ' : '') + 'بدون مصنعية • آخر تحديث للسعر في المصدر: ' + when(a.sourceTime) + ' بتوقيت القاهرة' + (karat === '18' ? ' • عيار 18 محسوب من عيار 24' : '');
     const c = $('heroChange'), base = karat === '18' ? '24' : karat;
-    const ch = q && history ? D.change(history, base, a[base].sell, new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' })) : null;
+    const ch = q && history && !a.backup ? D.change(history, base, a[base].sell, new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' })) : null;
     c.className = 'chg' + (ch ? (ch.diff > 0 ? ' up' : ch.diff < 0 ? ' dn' : '') : '');
     c.replaceChildren();
     if (ch) {
