@@ -36,7 +36,7 @@ const name = heading || find(page)?.t || 'دهبولوجي';
   {!informational && <p class="x-status" role="status" aria-live="polite"><span id="fetchStatus">تحميل الأسعار…</span></p>}
   <div id={'panel-' + page} data-panel={page}><slot /></div>
 </main>
-<footer><div class="wrap"><span class="dhb-footer-brand">دهبولوجي.. افهم الدهب قبل ما تشتريه.</span>منصة معلوماتية وتحليلية؛ ليست جهة لبيع الذهب أو تقديم توصيات استثمارية شخصية. <a href={B + 'assistant/'}>المساعد الذكي</a> · <a href={B + 'about/'}>حكايتنا</a> · <a href={B + 'guide/'}>الأسئلة وطريقة الحساب</a></div></footer>
+<footer><div class="wrap"><span class="dhb-footer-brand">دهبولوجي.. افهم الدهب قبل ما تشتريه.</span>منصة معلوماتية وتحليلية؛ ليست جهة لبيع الذهب أو تقديم توصيات استثمارية شخصية. <a href={B + 'assistant/'}>المساعد الذكي</a> · <a href={B + 'about/'}>حكايتنا</a> · <a href={B + 'guide/'}>الأسئلة وطريقة الحساب</a> · <a href={B + 'privacy/'}>الخصوصية والشروط</a></div></footer>
 
 <div class="x-dock" role="navigation" aria-label="التنقل">
   {BAR.map(k => k === null
