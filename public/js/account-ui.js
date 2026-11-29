@@ -173,3 +173,6 @@ A.onChange((u) => { const k = keyOf(u); if (k === shownKey) return; if ((u?.uid 
 shownKey = keyOf(A.currentUser());
 setMode("in"); view();
 A.validateSession();
+
+// Show / hide the password so a phone user can check what they typed.
+(function(){const e=document.getElementById('pwEye'),p=document.getElementById('pw');if(!e||!p)return;e.addEventListener('click',()=>{const show=p.type==='password';p.type=show?'text':'password';e.textContent=show?'إخفاء':'إظهار';e.setAttribute('aria-pressed',String(show));e.setAttribute('aria-label',show?'إخفاء كلمة السر':'إظهار كلمة السر');});})();

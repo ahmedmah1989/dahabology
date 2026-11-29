@@ -37,14 +37,22 @@ function find(question,previous){
  const ranked=topics.map(t=>({t,n:t.keys.reduce((sum,k)=>sum+(words.includes(k)?1:0),0)})).sort((a,b)=>b.n-a.n);
  return ranked[0].n?ranked[0].t:null;
 }
-function priceAnswer(sources,Q,now){
- const lines=[],g=sources?.isagha,fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
- if(Q.assess(g,now).usable){for(const k of ['21','24']){const v=g?.[k]?.sell;if(Number.isFinite(v)&&v>0)lines.push('بيع عيار '+k+': '+fmt(v)+' جنيه/جرام');}if(g?.['24']?.sell>0)lines.push('عيار 18 (مشتق من 24): '+fmt(g['24'].sell*18/24)+' جنيه/جرام');lines.push(g.backup?'المحلي: مصدر احتياطي (دهب زمان) لأن آي صاغة متأخر، سعر بيع بس، وقت الفحص '+Q.when(g.sourceTime):'المحلي: آي صاغة، وقت المصدر '+Q.when(g.sourceTime));}
- else lines.push('الذهب المحلي غير متاح أو أقدم من 24 ساعة؛ لا أستخدمه في حساب حالي.');
- const fx=Q.reference(sources,now);lines.push(fx?'المركزي: '+fx.value+' جنيه/دولار. '+fx.text+'؛ مرجع مؤرّخ وليس لحظيًا.':'مرجع المركزي غير متاح أو خارج حد العرض؛ لا بديل تلقائي.');
- const implied=Q.implied(sources,now);if(Number.isFinite(implied)){lines.push('دولار الصاغة المحسوب: '+fmt(implied)+' جنيه/دولار، ليس سعر صرف معلنًا.');lines.push('الأونصة: '+Q.when(sources.gold.sourceTime));}
- const silver=sources?.isagha_silver,sv=silver?.grades?.['999']?.sell;if(Q.assess(silver,now).usable&&Number.isFinite(sv)&&sv>0){lines.push('فضة 999 محلي: بيع '+fmt(sv)+' جنيه/جرام (وحدة الجرام مستنتجة)، آي صاغة '+Q.when(silver.sourceTime));}else lines.push('الفضة المحلية غير متاحة أو أقدم من 24 ساعة.');
- lines.push('هذه أسعار استرشادية من الملف العام، بلا مصنعية. فتح السوق يعطيك العرض وتفاصيل المصادر والاتصال.');return lines.join('\n');
+function priceAnswer(sources,Q,now,question){
+ // The number the person asked about comes first, in one line; one short source line follows.
+ const q=norm(question||''),g=sources?.isagha,ok=Q.assess(g,now).usable,fmt=n=>Math.round(n).toLocaleString('en-US'),s21=ok?g?.['21']?.sell:NaN,s24=ok?g?.['24']?.sell:NaN,lines=[];
+ const src=ok?(g.backup?'المصدر: دهب زمان (احتياطي)، '+Q.when(g.sourceTime):'المصدر: آي صاغة، '+Q.when(g.sourceTime)):'';
+ const coin=[[/ربع جنيه|ربع الجنيه/,'ربع الجنيه الذهب',2],[/نص جنيه|نصف جنيه|نص الجنيه|نصف الجنيه/,'نص الجنيه الذهب',4],[/جنيه (?:ال)?ذهب|(?:ال)?جنيه الذهب/,'الجنيه الذهب',8]].find(([r])=>r.test(q));
+ const bar=/سبيك|سبايك|سبائك/.test(q)?(Number((q.match(/(\d+(?:\.\d+)?)\s*(?:جرام|جم|g)?/)||[])[1])||10):null;
+ if(coin&&s21>0){lines.push(coin[1]+' ('+coin[2]+' جرام عيار 21): ذهبه بحوالي '+fmt(coin[2]*s21)+' جنيه.');lines.push('ده سعر الذهب من غير مصنعية المحل. سعر كل محل في صفحة المنتجات.');}
+ else if(bar&&s24>0){lines.push('سبيكة '+bar+' جرام عيار 24: ذهبها بحوالي '+fmt(bar*s24)+' جنيه.');lines.push('ده سعر الذهب من غير مصنعية. سعر كل محل في صفحة المنتجات.');}
+ else if(/دولار|مركزي|بنك/.test(q)){const fx=Q.reference(sources,now),imp=Q.implied(sources,now);lines.push(fx?'الدولار بالمركزي: '+fx.value+' جنيه ('+fx.text+').':'سعر المركزي مش متاح دلوقتي.');if(Number.isFinite(imp))lines.push('دولار الصاغة (محسوب من الذهب): '+imp.toLocaleString('en-US',{maximumFractionDigits:2})+' جنيه.');}
+ else if(/فضه/.test(q)){const sv=sources?.isagha_silver;const v=sv?.grades?.['999']?.sell;lines.push(Q.assess(sv,now).usable&&v>0?'فضة 999: بيع '+v.toLocaleString('en-US',{maximumFractionDigits:2})+' جنيه للجرام ('+Q.when(sv.sourceTime)+').':'سعر الفضة المحلي مش متاح دلوقتي.');}
+ else if(!ok)lines.push('سعر الذهب المحلي مش متاح دلوقتي أو أقدم من 24 ساعة، فمش هقولك رقم.');
+ else{const k=(q.match(/\b(18|21|24)\b/)||[])[1];const sell={21:s21,24:s24,18:s24*18/24};
+  if(k)lines.push('جرام عيار '+k+': '+fmt(sell[k])+' جنيه (سعر البيع).');
+  else{lines.push('جرام عيار 21: '+fmt(s21)+' جنيه (سعر البيع).');lines.push('عيار 24: '+fmt(s24)+' • عيار 18: '+fmt(s24*18/24)+' جنيه.');}}
+ if(src&&!/دولار|مركزي|بنك|فضه/.test(q))lines.push(src+((coin||bar)?'.':'. من غير مصنعية.'));
+ return lines.join('\n');
 }
 const api={norm,topics,find,priceAnswer};if(typeof module!=='undefined')module.exports=api;else root.DHB_HELP=api;
 })(typeof window==='undefined'?globalThis:window);
