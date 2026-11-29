@@ -1,5 +1,6 @@
 <section id="wallet">
 <p class="x-lead">سجّل ذهبك واعرف قيمته ومكسبك كل يوم.</p>
+<p class="x-note" style="text-align:center;margin-top:6px"><a href="../account-preview/">حسابي: الدخول والخروج ومسح الحساب</a></p>
 <div class="x-hero sm" style="margin-top:16px"><div class="x-rays"></div><div class="x-ring" aria-live="polite"><span class="lbl">قيمة ذهبك الآن</span><b class="val fit" id="walNow">—</b><span class="chg" id="walDiff"></span><span class="chg-scope" id="walScope"></span></div></div>
 <p id="walQuoteStatus" class="x-note" role="status"></p>
 <div class="x-pair"><div class="x-chip"><span>ما دفعته</span><b id="walPaid">—</b><small class="x-chip-note" id="walPaidNote"></small></div><div class="x-chip"><span>الوزن</span><b id="walWeight">—</b></div></div>
@@ -14,7 +15,7 @@
 <div class="x-actions"><a class="x-btn" href="../account-preview/?next=wallet">سجّل الدخول أو أنشئ حساب</a></div></section>
 <form class="x-card ivx" id="walForm" style="margin-top:20px;scroll-margin-top:84px"><h2>سجّل مشترياتك</h2>
 <p class="sub" style="font-size:14px;color:var(--x-muted);margin:4px 0 0;line-height:1.7">اكتب اللي في فاتورتك. أي خانة تسيبها فاضية تفضل «غير معروف».</p>
-<div class="x-field" id="invBox" style="margin-top:12px"><span>عندك فاتورة؟ صوّرها وراجع القيم قبل ما تحفظ (اختياري)</span><input id="invFile" type="file" aria-label="صورة الفاتورة (اختياري)" accept="image/*"><p class="x-msg" id="invMsg" role="status"></p><div id="invPanel" hidden><div id="invBody"></div></div></div>
+<div class="x-field" id="invBox" style="margin-top:12px"><span>عندك فاتورة؟ صوّرها وراجع القيم قبل ما تحفظ (اختياري)</span><label class="x-btn ghost invpick"><input id="invFile" type="file" aria-label="صورة الفاتورة (اختياري)" accept="image/*">صوّر الفاتورة أو اختار صورة</label><p class="x-msg" id="invMsg" role="status"></p><div id="invPanel" hidden><div id="invBody"></div></div></div>
 <div id="invForm">
 <h3 style="margin:14px 0 8px;font-size:16px;color:var(--x-gold-hot)">١. الفاتورة (كلها)</h3>
 <div class="date" role="group" aria-label="تاريخ الشراء"><div><span class="lab" style="min-height:0">يوم</span><input class="in" id="walDD" aria-label="يوم الشراء" inputmode="numeric" maxlength="2" placeholder="يوم" autocomplete="off"></div><div><span class="lab" style="min-height:0">شهر</span><input class="in" id="walMM" aria-label="شهر الشراء" inputmode="numeric" maxlength="2" placeholder="شهر" autocomplete="off"></div><div><span class="lab" style="min-height:0">سنة</span><input class="in" id="walYY" aria-label="سنة الشراء" inputmode="numeric" maxlength="4" placeholder="سنة" autocomplete="off"></div>

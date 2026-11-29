@@ -33,6 +33,9 @@
   document.querySelectorAll('[data-product-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.productKind===c.kind)));
   $('barWeightControl').hidden=c.kind!=='bars';if(c.kind==='bars')$('barWeight').value=c.id;
   $('productPermalink').href=(window.DHB_BASE||'')+'products/'+c.id+'/';
+  // The picker follows the chosen product: a store with no price for it is shown greyed, unticked and disabled, after the priced ones.
+  const priced=new Set(productRows(data,c.id).filter(o=>displayable(o)).map(o=>o.store));
+  document.querySelectorAll('#storeFilter .merchant-choice').forEach(l=>{const i=l.querySelector('input'),has=priced.has(i.value);i.disabled=!has;i.checked=has&&selectedStores.has(i.value);l.classList.toggle('off',!has);l.style.order=has?0:1;});
   const selectedRows=productRows(data,c.id).filter(o=>displayable(o)&&selectedStores?.has(o.store)&&(!$('stockOnly').checked||o.inStock===true));
   $('offersStatus').textContent=selectedRows.length?'أسعار المنتج بالجنيه المصري • راجع شمول الرسوم قبل الشراء':'السعر غير متاح حاليًا لهذا المنتج';
   renderRetailers(data);renderMerchantComparison(selectedRows,c);
@@ -82,7 +85,7 @@
    const names=[...new Set(data.offers.map(o=>o.store))].sort();
    if(selectedStores===null)selectedStores=new Set(names);else selectedStores=new Set([...selectedStores].filter(name=>names.includes(name)));
    const host=$('storeFilter');host.replaceChildren();
-   names.forEach(name=>{const label=element('label','merchant-choice'),input=element('input');input.type='checkbox';input.value=name;input.checked=selectedStores.has(name);input.addEventListener('change',()=>{if(input.checked)selectedStores.add(name);else selectedStores.delete(name);persistMerchantSelection();renderProduct();});label.append(input,element('span','',name));host.append(label);});
+   names.forEach(name=>{const label=element('label','merchant-choice'),input=element('input');input.type='checkbox';input.value=name;input.checked=selectedStores.has(name);input.addEventListener('change',()=>{if(input.checked)selectedStores.add(name);else selectedStores.delete(name);persistMerchantSelection();renderProduct();});label.append(input,element('span','',name),element('small','merchant-none','مفيش سعر للمنتج ده'));host.append(label);});
   }
   const weights=$('barWeight');weights.replaceChildren();data.catalog.filter(c=>c.kind==='bars').forEach(c=>{const o=element('option','',c.weight+' جرام • عيار '+c.karat);o.value=c.id;weights.append(o);});
   weights.value='bar10';
@@ -126,7 +129,7 @@
   refreshBusy=false;if(productPage){$('refresh').disabled=false;$('fetchStatus').textContent='';}
  }
  function persistMerchantSelection(){try{sessionStorage.setItem('dhb-merchant-selection',JSON.stringify([...selectedStores]));}catch(_){}}
- function chooseAllStores(all){selectedStores=new Set(all?(catalogData?.offers||[]).map(o=>o.store):[]);persistMerchantSelection();document.querySelectorAll('#storeFilter input').forEach(input=>input.checked=selectedStores.has(input.value));renderProduct();}
+ function chooseAllStores(all){selectedStores=new Set(all?(catalogData?.offers||[]).map(o=>o.store):[]);persistMerchantSelection();renderProduct();}
  if(productPage){$('storesAll').addEventListener('click',()=>chooseAllStores(true));$('storesNone').addEventListener('click',()=>chooseAllStores(false));$('stockOnly').addEventListener('change',renderProduct);$('refresh').addEventListener('click',refresh);}
  refresh();setInterval(refresh,60000);
 })();

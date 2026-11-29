@@ -292,15 +292,15 @@
     if (keep && items.some(i => i.id === keep)) sel.value = keep;
     $('waBox').hidden = items.length === 0;
   }
-  $('waType').addEventListener('change', () => { $('waPur').hidden = !$('waType').value; });
+  $('waType').addEventListener('change', () => { $('waPur').hidden = $('waType').value !== 'jewelry'; });
   $('waPiece').addEventListener('focus', fillPieces);
   new MutationObserver(fillPieces).observe($('walRows'), { childList: true });
   fillPieces();
   $('waSave').addEventListener('click', async () => {
     const btn = $('waSave'); if (btn.disabled) return;
     const l = locals().find(i => i.id === $('waPiece').value);
-    if (!(document.querySelector('input[name=waP]:checked') || {}).value) return say('waMsg', 'اختر غرض الاقتناء: زينة أو ادخار / استثمار.', 'err');
-    const b = buildRecord(l && { id: l.id, k: l.k, g: l.g, paid: l.paid, note: l.note }, { type: $('waType').value, date: $('waDate').value || '', purpose: (document.querySelector('input[name=waP]:checked') || {}).value });
+    if ($('waType').value === 'jewelry' && !(document.querySelector('input[name=waP]:checked') || {}).value) return say('waMsg', 'اختر غرض الاقتناء: زينة أو ادخار / استثمار.', 'err');
+    const b = buildRecord(l && { id: l.id, k: l.k, g: l.g, paid: l.paid, note: l.note }, { type: $('waType').value, date: $('waDate').value || '', purpose: $('waType').value === 'jewelry' ? (document.querySelector('input[name=waP]:checked') || {}).value : undefined });
     if (b.error) return say('waMsg', b.error, 'err');
     btn.disabled = true; say('waMsg', '');
     try {

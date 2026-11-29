@@ -650,3 +650,9 @@ footer .dhb-footer-link{background:none;border:0;padding:0;margin:0;font:inherit
 .ivx .invd{border-top:1px dashed #ffffff22}
 .ivx .invd>summary{padding:10px 12px;font-size:14px;font-weight:700;color:var(--x-gold-hot);cursor:pointer;min-height:44px}
 .ivx .invd .invf{margin-top:0}
+/* Form review: labelled choice rows, description label above its box, Arabic picker button instead of the browser's file input. */
+.ivx .lab.gl{min-height:0;margin:14px 0 0}
+#walNoteWrap{flex-direction:column;align-items:stretch!important;gap:4px}
+.invpick{position:relative;display:flex;justify-content:center;align-items:center;min-height:48px;margin-top:8px;cursor:pointer}
+.invpick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.invpick:focus-within{outline:2px solid var(--x-gold-hot);outline-offset:2px}
