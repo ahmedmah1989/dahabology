@@ -680,3 +680,4 @@ footer .dhb-footer-link{background:none;border:0;padding:0;margin:0;font:inherit
 @media(max-width:600px){#calculator>.x-hero.sm{display:none}.x-livecalc:not([hidden]){font-size:15px;padding:10px 14px}.x-livecalc b{font-size:22px}}
 #calculator>.x-card:has(#cBreak:empty){display:none}
 @media(max-width:600px){main.wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))}}
+.x-livecalc b{direction:rtl!important}
