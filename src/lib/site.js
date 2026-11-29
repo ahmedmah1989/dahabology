@@ -19,7 +19,7 @@ export const PAGES = [
 ];
 // Old standalone pages that now redirect into a tab (calculator#invoice, market#analysis, market#live).
 export const MERGED = ['invoice', 'analysis', 'live'];
-export const page = k => k === 'assistant' ? { k: 'assistant', t: 'المساعد الذكي', d: 'M4 4h16v12H9l-5 4zM8 9h.01M12 9h.01M16 9h.01' } : k === 'about' ? { k: 'about', t: 'حكايتنا', d: 'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5' } : k === 'contact' ? { k: 'contact', t: 'تواصل معانا', d: 'M4 5h16v12H4zM4 7l8 6 8-6' } : PAGES.find(p => p.k === k);
+export const page = k => k === 'assistant' ? { k: 'assistant', t: 'المساعد الذكي', d: 'M4 4h16v12H9l-5 4zM8 9h.01M12 9h.01M16 9h.01' } : k === 'about' ? { k: 'about', t: 'حكايتنا', d: 'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5' } : k === 'contact' ? { k: 'contact', t: 'تواصل معانا', d: 'M4 5h16v12H4zM4 7l8 6 8-6' } : k === 'zakat' ? { k: 'zakat', t: 'زكاة الذهب', d: 'M12 3v18M7 7h7.5a3 3 0 010 6H9a3 3 0 000 6h8' } : PAGES.find(p => p.k === k);
 
 // Product catalog as of the last check; used only if the live catalog cannot be read while building.
 const CATALOG_FALLBACK = [
