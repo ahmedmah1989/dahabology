@@ -4,11 +4,14 @@ import AssistantPanel from '../components/AssistantPanel.astro';
 import Head from '../components/Head.astro';
 import Brand from '../components/Brand.astro';
 import Watermark from '../components/Watermark.astro';
-import { B, DATA, PAGES, MERGED, page, ASSET_VERSION } from '../lib/site.js';
-// The account preview is home-only for now (not in PAGES, so not in the dock, nav or sitemap).
+import { B, DATA, page, ASSET_VERSION } from '../lib/site.js';
+
 /* الفاتورة/التحليل/الرسم الحي live inside الحاسبة/السوق as tabs now - one orb per screen,
      with the merged features named under the parent. Old addresses keep working (redirects). */
-const HOME_PAGES = [...PAGES.filter(p => !MERGED.includes(p.k)), page('about')];
+// Same destinations, in the same order, as the bottom bar (its four buttons, then المزيد) so both lists match.
+const HOME_PAGES = ['market', 'calculator', 'wallet', 'products', 'zakat', 'guide', 'about', 'contact'].map(page);
+// Two names are too long for a circle on a phone; the bottom bar's menu keeps the full names.
+const SHORT = { zakat: 'الزكاة', contact: 'تواصل' };
 const logo = `url(${B}assets/logo-900.webp?v=${ASSET_VERSION})`;
 const emblem = `url(${B}assets/emblem.webp?v=${ASSET_VERSION})`;
 ---
@@ -287,16 +290,12 @@ body.page-away *,body.page-away *::before,body.page-away *::after{animation-play
     const angle=(-90+i*360/HOME_PAGES.length)*Math.PI/180;
     return <a class="orb" href={B + tab.k + '/'} style={`--i:${i};left:${50+38.5*Math.cos(angle)}%;top:${50+38.5*Math.sin(angle)}%`}>
       <svg class="zap" viewBox="-60 -60 120 120" aria-hidden="true"><path class="ring"/><path class="spk"/></svg>
-      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={tab.d}/></svg></span><span class="lbl">{tab.t}</span>
+      <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={tab.d}/></svg></span><span class="lbl">{SHORT[tab.k] || tab.t}</span>
     </a>;
   })}
 </main>
 <p class="home-hint">اختار دائرة لفتح القسم اللي تحتاجه</p>
 <p class="home-legend">السوق: الأسعار والتحليل · الحاسبة: الحساب وفحص الفاتورة · دهبي: قطعك وقيمتها النهارده</p>
-<nav class="home-shortcuts" aria-label="ابدأ من هنا">
-  <a href={B+'products/'}><strong>اختار منتجك</strong><span>سبائك وجنيهات</span></a>
-  <a href={B+'about/'}><strong>حكايتنا</strong><span>اعرف دهبولوجي</span></a>
-</nav>
 
 
 <button class="install" id="install" type="button" hidden>ثبّت دهبولوجي على جهازك</button>
