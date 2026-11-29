@@ -1,5 +1,7 @@
 # Zakat method: sources and open gaps (internal, not published)
 
+**Owner decision 2026-11-29: Al-Azhar is the primary reference ("الأزهر هو الأساس").** Where an Al-Azhar (or Dar al-Ifta) ruling exists it wins; Elewa's method fills only what Al-Azhar does not address (fixed personal zakat date, pooled snapshot). Nisab: 85 g of 21k (`nisabBasis: '21k-azhar'`, set in `public/js/zakat-view.js`). Cases with no Al-Azhar ruling stay blocked with no amount.
+
 Status: preparation only. Not a fatwa, not reviewed by a scholar. The calculator is not wired into any public page.
 Method name in code: `elewa-annual-date`. Built on Dr. Basem Elewa's individual-zakat approach, chosen by the site owner.
 
