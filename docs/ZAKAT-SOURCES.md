@@ -79,3 +79,25 @@ Engine: unchanged. Repair is blocked, recasting-and-sell computes. The recast/so
 ## Hijri day 30
 
 Design handling, not a fatwa scope: the engine already returns "blocked, no amount" when the user's Hijri day does not exist in a year. Searched IslamWeb 310993, 40803 and calculators: they say the due day is the same Hijri day and month; none addresses a missing day 30. Stays a documented design limitation.
+
+## Al-Azhar and Dar al-Ifta, read 2026-11-29 (primary pages)
+Requested by the owner: settle open cases from Al-Azhar and Elewa. Pages read in full:
+- Al-Azhar Fatwa Center, "فتوى: حكم زكاة الحلي" (2020-02-23, https://azhar.eg/fatwacenter/%D8%A7%D9%84%D8%B1%D8%A6%D9%8A%D8%B3%D9%8A%D8%A9/ArtMID/12814/ArticleID/49664/): Hanafi: zakat on jewelry always; majority (Maliki, Shafii, Hanbali): none, on condition it is for use and adornment and within a reasonable amount without excess. Chosen for fatwa: jewelry for personal use/adornment is exempt; following the Hanafi view is allowed ("الخروج من الخلاف مستحب").
+- Al-Azhar Fatwa Center, "ما هو نصاب زكاة المال؟" (https://azhar.eg/fatwacenter/fatwadetails/ArtMID/7551/ArticleID/41527/): nisab of gold is 85 g of **21k**, or its equivalent in money; silver 595 g; 2.5%.
+- Al-Azhar Fatwa Center, "في 15 نقطة .. أحكام زكاة المال" (https://azhar.eg/fatwacenter/fatwa/moamalaat/ArtMID/7986/ArticleID/91309/): full ownership, Hijri year, net of debt; nisab 85 g of 21k; savings, deposits and gold/silver held for saving, or jewelry beyond customary adornment, are added to the money; due debts are deducted, guaranteed receivables added; **money gained during the year is added to the nisab money and zakated once at the end of the hawl (al-rajih)**; zakat is due at once when due; may be paid in instalments for need.
+- Dar al-Ifta Egypt, fatwa 8426 (2024-08-11, Shawki Allam, https://www.dar-alifta.org/ar/fatwa/details/21692/): the fatwa chooses 21k for the nisab (not 18 or 24), following custom and the views of a group of jurists, balancing rich and poor.
+
+Secondary (owner-supplied, not used as rulings): njbaa.sa/posts/17 (85 g of 24k, adornment disputed, refer to a mufti); store.quranb.org.sa News/1361 (85 g pure, majority exempt adornment, value on the hawl day, gold and cash pooled); albagshijewelry.com "الزكاة على الذهب" (85 g of 24k, hawl from reaching nisab and keeping it through the year; its claim that Saudi scholars follow the Hanafi school is not reliable). A press item (elbalad 6604035) restates the Azhar jewelry answer.
+
+### What this settles, and what it does not
+| Case | Before | After these pages |
+|---|---|---|
+| Nisab karat | 85 g of 24k (owner's 18:04 text, Elewa) | **Conflict:** Al-Azhar and Dar al-Ifta say 85 g of **21k** (= 74.375 g pure). Owner decision needed; engine unchanged until then |
+| Additions during the year | Open (schools split) | Settled for the pooled method: added and zakated once at the hawl end (Al-Azhar, al-rajih), same as Elewa's fixed-date snapshot |
+| Worn jewelry for adornment | Open | Settled: exempt within a customary amount (Al-Azhar chosen view; Dar al-Ifta 20631), matches the engine's adornment checks |
+| Jewelry beyond customary amount | Blocked (symposium: excess only) | Al-Azhar adds it to savings, wording does not say whole or excess. Stays blocked |
+| First-year dip below nisab | Blocked unless confirmed | Not addressed by these pages. Stays blocked |
+| Broken jewelry kept for repair | Blocked | Not addressed by Al-Azhar or Dar al-Ifta pages found. Stays blocked |
+| Hijri day 30 | Blocked | Not addressed. Stays blocked |
+
+Elewa: no further primary text could be read (LinkedIn and the book "الزكاة" listings are not readable from here; the Petroli podcast page lists "أحكام ونصاب زكاة الذهب" as a topic only). His book is the likely full source for his cases and should be read before publishing.
