@@ -18,7 +18,7 @@ Test preview only (`/account-preview/`, noindex, not in the navigation).
 If the Firebase project is suspended or unreachable, `account.js` raises `SERVICE_UNAVAILABLE` and the UI says the service is unavailable. A saved session is kept in that case (users are not signed out); only a real permission or token refusal clears it. Pieces already on the device stay on the device.
 
 ## Access rules
-`firebase/firestore.rules`: only a signed-in user with a verified email may read or write their own `users/{uid}/**`. Everything else is denied.
+`firebase/firestore.rules`: only a signed-in user with a verified email may read, write or delete their own `users/{uid}/gold/items` and `users/{uid}/gold/inv_{id}`, and only as a JSON string field (`json`, up to 1,000,000 characters) plus the `guard` stamp. Listing, other users and every other path are denied. Tests: `tests/firestore-rules/` (run with `npm run test:rules`, needs Java). To publish: Firebase console > Firestore > Rules, paste the file, Publish.
 
 ## Moving later
 1. Export: read each `users/{uid}/gold/items` document and keep the JSON as is (uid and item ids unchanged).

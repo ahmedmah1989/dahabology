@@ -1,0 +1,30 @@
+rules_version = '2';
+// Dahabology account data. Only a signed-in user with a verified email can touch their own documents,
+// and only the two shapes the site writes (see docs/ACCOUNT-DATA.md):
+//   users/{uid}/gold/items        the pieces list
+//   users/{uid}/gold/inv_{id}     one invoice photo
+// Every document is a single JSON string field `json` (plus the small `guard` stamp the atomic commit touches).
+// Everything else, including listing other users or any other path, is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email_verified == true;
+    }
+    function knownDoc(doc) {
+      return doc == 'items' || doc.matches('inv_[A-Za-z0-9_-]{1,64}');
+    }
+    function validBody() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['json', 'guard'])
+        && d.json is string
+        && d.json.size() <= 1000000
+        && (!('guard' in d) || d.guard is string);
+    }
+    match /users/{uid}/gold/{doc} {
+      allow get, delete: if isOwner(uid) && knownDoc(doc);
+      allow create, update: if isOwner(uid) && knownDoc(doc) && validBody();
+    }
+  }
+}
