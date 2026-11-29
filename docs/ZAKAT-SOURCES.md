@@ -61,3 +61,15 @@ Neither side is chosen here. No amount is shown for a case without a recorded so
 | Worn jewelry | silent | schools split; Elewa by purchase intent | Open |
 | Broken jewelry for repair | silent | schools and Malik exempt repair-intent pieces; the symposium item as fetched does not mention repair intent, so whether it covers it is unresolved (not shown to contradict); Elewa silent | Coverage unresolved, engine blocks |
 | Hijri day 30 | silent | none | Open, engine blocks |
+
+## Broken jewelry kept for repair: Shafii primary text (added 2026-11-29)
+
+Source: al-Mawardi, al-Hawi al-Kabir, "Bab zakat al-hulli" (https://www.islamweb.net/ar/library/content/94/1275/), commentary on al-Shafii's "if her jewelry breaks, no zakat in it". Three cases:
+- Small break, still wearable: same as sound jewelry (follows the jewelry ruling, which has two Shafii sayings).
+- Large break that prevents wearing: (1) owner treats it as hoarded wealth: zakat due, one saying; (2) owner intends to repair and add work: it keeps the ruling of jewelry; (3) no intent to repair or keep: al-Shafii's text keeps it as jewelry, his companions say it is hoarded wealth and zakat is due.
+Status: "intent to repair" is a Shafii-supported case (jewelry ruling), consistent with Malik (Muwatta). The Dar al-Ifta press item (youm7, 2024-11-14, secondary) says a broken piece loses the exemption, without discussing repair intent: silent, not a contradiction. The product needs an explicit "intent to repair" answer from the user; undecided means no amount.
+Not found: a primary Dar al-Ifta page on repair intent. Fetched and checked: Dar al-Ifta 22484 (2025-12-28, adornment exempt, savings/investment zakatable, no broken-jewelry discussion).
+
+## Hijri day 30
+
+Design handling, not a fatwa scope: the engine already returns "blocked, no amount" when the user's Hijri day does not exist in a year. Searched IslamWeb 310993, 40803 and calculators: they say the due day is the same Hijri day and month; none addresses a missing day 30. Stays a documented design limitation.
