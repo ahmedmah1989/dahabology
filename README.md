@@ -18,21 +18,14 @@ npm run build    # يبني الموقع في مجلد dist
 `npm run build` ثم ارفع مجلد `dist` كما هو على أي استضافة ملفات ثابتة (مثل Netlify Drop أو Cloudflare Pages).
 هذا البناء «تجريبي»: فيه `noindex` فلا يظهر في جوجل، ومناسب للتجربة على الموبايل.
 
-### 2) النشر الحقيقي على GitHub Pages
+### 2) النشر الحقيقي على GitHub Pages (تلقائي)
 
-الموقع منشور على `https://ahmedmah1989.github.io/dahabology/` من فرع `gh-pages`.
-لنشر أي تعديل، من مجلد المشروع:
+الموقع منشور على `https://ahmedmah1989.github.io/dahabology/` عن طريق GitHub Actions (`.github/workflows/deploy.yml`).
+- كل Pull Request: الاختبارات والبناء بيشتغلوا من غير نشر.
+- كل دمج في `main`: الاختبارات، ثم البناء بالعنوان الحقيقي، ثم النشر. لو فشل اختبار مفيش نشر.
+- رقم النسخة المنشورة بيظهر في روابط الملفات (`?v=<commit>`)، فتقدر تتأكد إن الموقع على آخر commit.
 
-```bash
-powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
-```
-
-السكربت يشغّل الاختبارات، يبني الموقع بعنوانه الحقيقي، ويرفع الناتج إلى `gh-pages`. لو فشل اختبار لا يُنشر شيء.
-الكود نفسه في فرع `main` ويُرفع بـ `git push` كالعادة.
-
-**نشر تلقائي (اختياري):** الملف `deploy/github-actions-deploy.yml` جاهز. لتفعيله انقله إلى
-`.github/workflows/deploy.yml` واختر **Settings → Pages → Source → GitHub Actions**؛
-رفعه يحتاج صلاحية `workflow` لحساب GitHub على الجهاز (`gh auth refresh --scopes workflow`).
+أي تعديل يمر بـ Pull Request وموافقة المالك قبل الدمج. فرع `gh-pages` وسكربت `scripts/deploy.ps1` من طريقة النشر اليدوية القديمة، ومبقوش مستخدمين.
 
 للنشر على دومين خاص من استضافة أخرى، ابنِ بالعنوان الحقيقي:
 
@@ -53,3 +46,13 @@ SITE_URL=https://example.com BASE_PATH=/ npm run build
 | `public/sw.js` | العمل بدون إنترنت |
 | `tests/` | اختبارات الحسابات |
 | `scripts/images.mjs` | توليد نسخ اللوجو الخفيفة من الصورة الأصلية |
+
+## حالة المنتج (للمطور اللي هيكمل)
+
+| الجزء | الحالة |
+|---|---|
+| الأسعار والسوق والمنتجات والحاسبة وفحص الفاتورة ودهبي (على الجهاز) | منشورة |
+| الحسابات والمزامنة (Firebase) | تجريبية في `/account-preview/` فقط، خارج التنقل ومحركات البحث |
+| صلاحيات Firestore | مذكورة في `docs/ACCOUNT-DATA.md` لكن ملف القواعد مش في الريبو. لازم تتراجع وتتحفظ هنا قبل إطلاق الحسابات |
+| محرك الزكاة `public/js/zakat.js` | جاهز ومختبر، مش متوصل بأي صفحة. المصادر والحالات المفتوحة في `docs/ZAKAT-SOURCES.md` |
+| الأسعار | من مستودع `gold-board` (تجميع كل 5 دقايق على GitHub Actions) |
