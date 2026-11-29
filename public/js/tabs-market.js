@@ -7,8 +7,8 @@
   const tabs = Array.from(document.querySelectorAll('.market-tabs [role="tab"]'));
   if (!tabs.length) return;
   const panes = {}, META = {
-    market: { h: 'سعر الذهب الآن', t: 'سعر الذهب اليوم في مصر | عيار 21 و24 و18 والدولار الضمني — دهبولوجي' },
-    analysis: { h: 'تحليل الذهب', t: 'تحليل الذهب: قراءة اليوم والاتجاه والمتوسطات — دهبولوجي' },
+    market: { h: 'السوق', t: 'سعر الذهب اليوم في مصر | عيار 21 و24 و18 والدولار الضمني — دهبولوجي' },
+    analysis: { h: 'التحليل', t: 'تحليل الذهب: قراءة اليوم والاتجاه والمتوسطات — دهبولوجي' },
     live: { h: 'الرسم الحي', t: 'رسم الذهب العالمي المباشر XAUUSD — دهبولوجي' }
   };
   tabs.forEach(t => { panes[t.getAttribute('data-pane')] = document.getElementById('pane-' + t.getAttribute('data-pane')); });

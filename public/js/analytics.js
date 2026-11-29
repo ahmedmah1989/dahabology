@@ -120,7 +120,7 @@
     var S=SERIES, y=M.year, start=S.indexOf(y[0]);
     var pts=y.map(function(p,i){var gi=start+i; return {v:p.provisional?null:p.usd, m200:rollMean(S,gi,200), m50:rollMean(S,gi,50)}});
     var all=y.map(p=>p.usd); pts.forEach(function(p){if(p.v!==null)all.push(p.v); if(p.m200) all.push(p.m200); if(p.m50) all.push(p.m50)});
-    var W=660,H=240,Lm=56,R=12,T=14,B=30, mn=Math.min.apply(null,all), mx=Math.max.apply(null,all), pad=(mx-mn)*0.06; mn-=pad; mx+=pad;
+    var W=660,H=300,Lm=96,R=12,T=20,B=44, mn=Math.min.apply(null,all), mx=Math.max.apply(null,all), pad=(mx-mn)*0.06; mn-=pad; mx+=pad;
     if(mx===mn){mn-=1;mx+=1;}
     var X=function(i){return Lm+(W-Lm-R)*days(y[0].d,y[i].d)/Math.max(1,days(y[0].d,M.last.d))}, Y=function(v){return T+(H-T-B)*(1-(v-mn)/(mx-mn))};
     var NS="http://www.w3.org/2000/svg", svg=document.createElementNS(NS,"svg");
@@ -128,8 +128,8 @@
     svg.setAttribute("aria-label","سعر الأونصة اليومي خلال 12 شهر من "+fmt(y[0].usd)+" إلى "+fmt(M.last.usd)+" دولار، وأعلى سعر مرجعي يومي "+fmt(M.hi.usd));
     var cs=getComputedStyle($("chart").closest('.chart')), C=function(n){return cs.getPropertyValue(n).trim()};
     function line(x1,y1,x2,y2,st){var l=document.createElementNS(NS,"line"); l.setAttribute("x1",x1); l.setAttribute("x2",x2); l.setAttribute("y1",y1); l.setAttribute("y2",y2); l.setAttribute("stroke",st); svg.appendChild(l)}
-    function text(x,y,t,anc){var e=document.createElementNS(NS,"text"); e.setAttribute("x",x); e.setAttribute("y",y); e.setAttribute("text-anchor",anc); e.setAttribute("font-size","12"); e.setAttribute("fill",C("--ink")); e.textContent=t; svg.appendChild(e)}
-    for(var g=0;g<=3;g++){var v=mn+(mx-mn)*g/3; line(Lm,Y(v),W-R,Y(v),C("--line")); text(Lm-6,Y(v)+4,fmt(v),"end")}
+    function text(x,y,t,anc){var e=document.createElementNS(NS,"text"); e.setAttribute("x",x); e.setAttribute("y",y); e.setAttribute("text-anchor",anc); e.setAttribute("font-size","22"); e.setAttribute("fill",C("--ink")); e.textContent=t; svg.appendChild(e)}
+    for(var g=0;g<=3;g++){var v=mn+(mx-mn)*g/3; line(Lm,Y(v),W-R,Y(v),C("--line")); text(Lm-8,Y(v)+8,fmt(v),"end")}
     function path(key,color,w,dash){
       var d="",on=false; pts.forEach(function(p,i){var v=p[key]; if(v==null){on=false;return} d+=(on?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)+" "; on=true});
       if(!d) return; var e=document.createElementNS(NS,"path"); e.setAttribute("d",d); e.setAttribute("fill","none"); e.setAttribute("stroke",color); e.setAttribute("stroke-width",w); if(dash) e.setAttribute("stroke-dasharray",dash); e.setAttribute("stroke-linejoin","round"); svg.appendChild(e);
@@ -240,8 +240,9 @@
     $('analysisChartBasis').textContent=labels.basis;
     var delta=point&&base?(point.usd/base.usd-1)*100:null;
     $('analysisMove').textContent=delta===null?'—':sg(delta,2);
-    $('analysisMoveLabel').textContent=base?'عن القراءة اليومية '+base.d:'انتظار السجل اليومي';
-    $('analysisBasis').textContent=point?'النقطة والخط الأصفر المتقطع يحددان مستوى آخر قراءة خلال اليوم، لا مسار حركة اليوم. التحويل الحالي للجنيه بمرجع المركزي '+(point.fxDate||'غير المتاح')+'، بينما التاريخي من سلسلة أسعار الصرف اليومية، وليس سجلًا للمركزي. المتوسطات الدولارية مبدئية؛ التذبذب من القراءات اليومية السابقة فقط.':'الرسم التاريخي يظل متاحًا للفهم، ولا يُقدّم كسعر اليوم.';
+    $('analysisMoveLabel').textContent=base?'عن '+Q.day(base.d):'انتظار السجل اليومي';
+    {const a=liveSources&&liveSources.isagha,ok=a&&Q.assess(a).usable&&a['21']&&a['21'].sell>0;$('analysis21').textContent=ok?Math.round(a['21'].sell).toLocaleString('en-US'):'—';}
+    $('analysisBasis').textContent=point?'النقطة والخط الأصفر المتقطع يحددان مستوى آخر قراءة خلال اليوم، لا مسار حركة اليوم. التحويل الحالي للجنيه بمرجع المركزي '+(point.fxDate?Q.day(point.fxDate):'غير المتاح')+'، بينما التاريخي من سلسلة أسعار الصرف اليومية، وليس سجلًا للمركزي. المتوسطات الدولارية مبدئية؛ التذبذب من القراءات اليومية السابقة فقط.':'الرسم التاريخي يظل متاحًا للفهم، ولا يُقدّم كسعر اليوم.';
     if(!HISTORY){render();return;}
     SERIES=withToday(HISTORY,liveSources);
     if(!SERIES.length){$('chart').textContent='القراءات غير متاحة حاليًا.';render();return;}

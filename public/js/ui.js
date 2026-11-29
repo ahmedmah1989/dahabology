@@ -21,7 +21,7 @@
     const o = e.target.closest('[data-open]');
     if (o) {
       const d = document.getElementById(o.dataset.open);
-      if (d) { d.open = true; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
+      if (d) { const pane = d.classList.contains('read-pane'); d.open = pane ? !d.open : true; document.querySelectorAll('[data-open]').forEach(b => { const t = document.getElementById(b.dataset.open); if (t && t.classList.contains('read-pane')) b.setAttribute('aria-pressed', String(t.open)); }); if (pane && !d.open) return; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
     }
   });
   document.addEventListener('input', sync);
