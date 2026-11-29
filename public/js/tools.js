@@ -44,7 +44,7 @@
     };
   }
   function percentageSuffix(value, format) {
-    return Number.isFinite(value) ? ' (' + format(value) + '%)' : ' (النسبة غير متاحة)';
+    return Number.isFinite(value) ? ' (\u2066' + format(value) + '%\u2069)' : ' (النسبة غير متاحة)';
   }
   // Headline value of the wallet. With no valued pieces it is 0 only when the account has nothing; unpriced pieces make it unknown, never 0.
   const walletNowText = (items, unpriced, showNow, text) => (items ? (showNow ? text : '—') : (unpriced ? '—' : '0 جنيه'));
@@ -83,19 +83,19 @@
     const r = inspect({ sell, buy: p ? p.buy : NaN, grams: num($('invGrams').value), total: num($('invTotal').value), vat: $('invVat').value.trim()?num($('invVat').value):0 });
     set('invNote', $('invPrice').dataset.edited ? 'الحساب بسعر الجرام الذي أدخلته.' : a ? 'الحساب بسعر الجرام المعروض.' : 'في انتظار السعر؛ تقدر تكتب سعر الجرام يوم الشراء بنفسك.');
     const share = r && !r.belowGold ? Math.min(100, Math.max(0, r.extraPercent)) : 0, donut = $('invDonut');
-    if (donut) { donut.style.strokeDasharray = share + ' ' + (100 - share); set('invDonutPct', r && !r.belowGold ? nf(r.extraPercent, 1) + '%' : '—'); }
+    if (donut) { donut.closest('svg').classList.toggle('empty', !r); donut.style.strokeDasharray = share + ' ' + (100 - share); set('invDonutPct', r && !r.belowGold ? nf(r.extraPercent, 1) + '%' : '—'); }
     const v = $('invVerdict');
     const vatTxt = $('invVat').value.trim(), vatBad = vatTxt !== '' && !(num($('invVat').value) >= 0);
     if (vatBad) { v.textContent = 'نسبة الضريبة لازم تكون صفر أو رقم أكبر. سيبها فاضية لو مش عارفها.'; v.className = 'x-verdict warn'; ['invGold', 'invExtra', 'invPerGram', 'invMaking', 'invTax', 'invResale', 'invLoss'].forEach(id => set(id, '—')); set('invSplitNote', ''); return; }
     if (!r) { v.textContent = 'اكتب الوزن والمبلغ لتظهر النتيجة'; v.className = 'x-verdict'; ['invGold', 'invExtra', 'invPerGram', 'invMaking', 'invTax', 'invResale', 'invLoss'].forEach(id => set(id, '—')); set('invSplitNote', ''); return; }
     if (r.belowGold) { v.textContent = 'المبلغ أقل من قيمة الذهب بهذا السعر. راجع الوزن أو العيار أو سعر الجرام. الأرقام تحت تقدير من اللي كتبته، مش فاتورة متحقق منها.'; v.className = 'x-verdict warn'; }
     else { v.textContent = 'دفعت ' + egp(r.extra) + ' فوق قيمة الذهب'; v.className = 'x-verdict'; }
-    set('invGold', egp(r.gold)); set('invExtra', r.belowGold ? '—' : egp(r.extra) + ' (' + nf(r.extraPercent, 1) + '%)'); set('invPerGram', r.belowGold ? '—' : egp(r.extraPerGram, 2));
+    set('invGold', egp(r.gold)); set('invExtra', r.belowGold ? '—' : egp(r.extra) + ' (\u2066' + nf(r.extraPercent, 1) + '%\u2069)'); set('invPerGram', r.belowGold ? '—' : egp(r.extraPerGram, 2));
     const vatBlank = $('invVat').value.trim() === '', vatPct = num($('invVat').value);
     // Blank VAT stays unknown: the split is not shown. A typed percentage (including 0) gives a conditional split, stated next to it.
     set('invMaking', r.belowGold ? '—' : vatBlank ? 'غير مفصول' : egp(r.makingPerGram, 2)); set('invTax', r.belowGold ? '—' : vatBlank ? 'غير محدد' : egp(r.taxPerGram, 2));
     set('invSplitNote', r.belowGold ? '' : vatBlank ? 'المؤكد من الأرقام هو الزيادة الكلية فقط. لم تكتب نسبة ضريبة، فلا نعرف كم منها مصنعية أو ضريبة أو رسوم أخرى.' : 'هذا التقسيم افتراض: يحسب كل الزيادة على أنها مصنعية مضافًا إليها ضريبة بنسبة ' + nf(vatPct, vatPct % 1 ? 2 : 0) + '% على المصنعية فقط، من غير أي رسوم أخرى. لو الفاتورة فيها بنود غير ذلك، تتغير الأرقام.');
-    set('invResale', r.resale === null ? 'غير متاح' : egp(r.resale)); set('invLoss', r.loss === null || r.belowGold ? '—' : (r.loss<0?'زيادة ':'نقص ')+egp(Math.abs(r.loss))+' ('+nf(Math.abs(r.lossPercent),1)+'%)');
+    set('invResale', r.resale === null ? 'غير متاح' : egp(r.resale)); set('invLoss', r.loss === null || r.belowGold ? '—' : (r.loss<0?'زيادة ':'نقص ')+egp(Math.abs(r.loss))+' (\u2066'+nf(Math.abs(r.lossPercent),1)+'%\u2069)');
   }
   if ($('invOut')) {
     ['invKarat', 'invGrams', 'invTotal', 'invVat'].forEach(id => $(id).addEventListener('input', () => { if (id === 'invKarat') delete $('invPrice').dataset.edited; invoice(); }));
@@ -159,7 +159,7 @@
         tags.append(piece('span', 'tg', rec.stones === 'with' ? 'بفصوص' : rec.stones === 'without' ? 'بدون فصوص' : 'الفصوص غير محددة'), feeTag('المصنعية' + (q > 1 ? ' (للـ ' + q + ' كلهم)' : ''), rec.making), feeTag('الدمغة' + (q > 1 ? ' (للـ ' + q + ' كلهم)' : ''), rec.stamp)); more.append(tags);
         if (r.note) more.append(piece('div', '', r.note));
         more.append(piece('div', '', (cloud ? 'في حسابك' : 'على جهازك') + (Math.abs(r.g * 1000 - Math.round(r.g * 1000)) > 1e-6 ? ' • المحفوظ بالظبط: \u2066' + r.g + '\u2069 جرام' : '')));
-        more.append(piece('div', '', v.B ? 'قيمة الذهب بسعر شراء التاجر: ' + egp(v.B.value) + (v.B.diff === null ? ' • الربح أو الخسارة غير متاح: سعر الشراء غير معروف' : ' (' + signed(v.B.diff) + percentageSuffix(v.B.percent, x => signed(x, 1)) + ')') : WHY[v.whyNoB] || ''));
+        more.append(piece('div', '', v.B ? 'قيمة الذهب بسعر شراء التاجر: ' + egp(v.B.value) + (v.B.diff === null ? ' • الربح أو الخسارة غير متاح: سعر الشراء غير معروف' : ' • ' + (v.B.diff >= 0 ? 'مكسب ' : 'خسارة ') + egp(Math.abs(v.B.diff)) + percentageSuffix(v.B.percent, x => signed(x, 1))) : WHY[v.whyNoB] || ''));
         if (v.A) more.append(piece('div', '', 'سعر جرام الذهب وقت الشراء ' + egp(v.A.perGram, 0) + '، بسعر البيع الآن تغيّر ' + signed(v.A.percent, 1) + '%'));
         if (v.promise) more.append(piece('div', '', 'لو البائع التزم بوعده: ' + egp(v.promise.value) + ' (وعد البائع مش مضمون، وما اتحسبش في الإجمالي)'));
         if (rec.invoiceImage && imgUse[rec.invoiceImage.id] > 1) more.append(piece('div', '', 'من نفس صورة الفاتورة: ' + imgUse[rec.invoiceImage.id] + ' قطع'));
@@ -226,7 +226,7 @@
     x.textAlign = 'center'; x.fillStyle = '#d8e3f0'; x.font = F(600, 36);
     x.font=F(500,23);
     const extras=[];
-    {const fx=window.DHB_QUOTE.reference(s);if(fx)extras.push('المركزي (مرجع بيع مؤرّخ) '+nf(fx.sell)+' • '+fx.quoteDate);}
+    {const fx=window.DHB_QUOTE.reference(s);if(fx)extras.push('المركزي (مرجع بيع مؤرّخ) '+nf(fx.sell)+' • '+window.DHB_QUOTE.day(fx.quoteDate));}
     if(usable(s.gold)&&Number.isFinite(s.gold.sell))extras.push('الأونصة '+nf(s.gold.sell)+' $ • '+window.DHB_QUOTE.when(s.gold.sourceTime)+' القاهرة');
     extras.forEach((text,i)=>x.fillText(text,540,1080+i*32));
     x.fillStyle='#e7bf67';x.font=F(600,25);

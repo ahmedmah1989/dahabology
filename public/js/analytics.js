@@ -99,18 +99,18 @@
     [["أسبوع",7],["شهر",30],["3 شهور",91],["6 شهور",182],["سنة",365],["سنتين",730]].forEach(function(x){
       var p=asOf(S,iso(addDays(new Date(L.d+"T00:00:00Z"),-x[1]))); if(!p) return;
       var tr=document.createElement("tr"), a=(L.usd/p.usd-1)*100, b=(f(L)/f(p)-1)*100;
-      tr.appendChild(cell(x[0]+" ("+p.d+")"));
+      tr.appendChild(cell(x[0]+" ("+Q.day(p.d)+")"));
       tr.appendChild(cell(fmt(p.usd)+" $")); tr.appendChild(cell(sg(a),a>=0?"up":"dn"));
       tr.appendChild(cell(fmt(f(p))+" ج")); tr.appendChild(cell(sg(b),b>=0?"up":"dn"));
       tb.appendChild(tr);
     });
-    $("perNote").textContent="المقارنة تنتهي بآخر قراءة متاحة ("+L.d+"): الأونصة "+fmt(L.usd)+" دولار، وعيار 21 بالقيمة العالمية "+fmt(f(L))+" جنيه. عمود عيار 21 بيشمل أثر تغير الدولار. التاريخي من سلسلة يومية؛ قراءة اليوم فقط بمرجع المركزي "+(L.fxDate||'غير متاح')+"، مش سلسلة تاريخية للمركزي.";
+    $("perNote").textContent="المقارنة تنتهي بآخر قراءة متاحة ("+Q.day(L.d)+"): الأونصة "+fmt(L.usd)+" دولار، وعيار 21 بالقيمة العالمية "+fmt(f(L))+" جنيه. عمود عيار 21 بيشمل أثر تغير الدولار. التاريخي من سلسلة يومية؛ قراءة اليوم فقط بمرجع المركزي "+(L.fxDate||'غير متاح')+"، مش سلسلة تاريخية للمركزي.";
 
     $("iA50").textContent=m.sma50===null?'غير متاح — أقل من 50 قراءة':fmt(m.sma50)+" دولار ("+(L.usd>m.sma50?"السعر فوقه":"السعر تحته")+")";
     $("iA200").textContent=m.sma200===null?'غير متاح — أقل من 200 قراءة':fmt(m.sma200)+" دولار ("+(L.usd>m.sma200?"السعر فوقه":"السعر تحته")+")";
     $("iHL").textContent="من "+fmt(m.lo.usd)+" لـ "+fmt(m.hi.usd)+" دولار";
-    var nowP=L.usd; $("iDD").textContent="−"+fmt(Math.max(0,(m.hi.usd-nowP)/m.hi.usd*100),1)+"% عن قمة "+fmt(m.hi.usd)+" دولار يوم "+m.hi.d;
-    $("iMDD").textContent="−"+fmt(m.mdd*100,1)+"% (من "+m.mddPk.d+" لـ "+m.mddTr.d+")";
+    var nowP=L.usd; $("iDD").textContent="−"+fmt(Math.max(0,(m.hi.usd-nowP)/m.hi.usd*100),1)+"% عن قمة "+fmt(m.hi.usd)+" دولار يوم "+Q.day(m.hi.d);
+    $("iMDD").textContent="−"+fmt(m.mdd*100,1)+"% (من "+Q.day(m.mddPk.d)+" لـ "+Q.day(m.mddTr.d)+")";
     $("iVol").textContent=m.volA===null?'غير متاح — عوائد يومية ناقصة':fmt(m.volA*100,1)+"% سنويًا";
     drawChart();
   }
@@ -149,7 +149,7 @@
       label.setAttribute('font-size','20');label.setAttribute('font-weight','700');label.setAttribute('fill',C('--gold'));
       label.setAttribute('direction','ltr');label.textContent=fmt(y[i].usd,2)+' $';svg.appendChild(label);
     }
-    text(X(0),H-8,y[0].d,"start"); text(X(pts.length-1),H-8,M.last.d,"end");
+    text(X(0),H-8,Q.day(y[0].d),"start"); text(X(pts.length-1),H-8,Q.day(M.last.d),"end");
     var box=$("chart"); box.textContent=""; box.appendChild(svg);
   }
 
@@ -166,7 +166,7 @@
       lines.forEach(function(t,i){var d=document.createElement("div"); if(i===0) d.className="v"; d.textContent=t; li.appendChild(d)});
       var s=document.createElement("span"); s.className="ev"; s.textContent=src; li.appendChild(s); box.appendChild(li);
     }
-    var basis='الأونصة المستخدمة '+fmt(oz)+' دولار، والدولار '+fmt(usd,2)+' جنيه. '+(num($("oz").value)>0&&num($("usd").value)>0?'مرجع بيع متوسط سوق المركزي بتاريخ '+(Q.reference(liveSources)?.quoteDate||'غير متاح')+'؛ ليس سعر صرف لحظيًا. الأونصة والذهب بأوقاتهما.':'مرجع يومي '+M.last.d+'، وسعر صرف ضمني من نفس السلسلة؛ ليس سعر البنك الحالي.')+' السعر المحوّل ليس سعر منتج محلي نهائي.';
+    var basis='الأونصة المستخدمة '+fmt(oz)+' دولار، والدولار '+fmt(usd,2)+' جنيه. '+(num($("oz").value)>0&&num($("usd").value)>0?'مرجع بيع متوسط سوق المركزي بتاريخ '+(Q.day(Q.reference(liveSources)?.quoteDate)||'غير متاح')+'؛ ليس سعر صرف لحظيًا. الأونصة والذهب بأوقاتهما.':'مرجع يومي '+M.last.d+'، وسعر صرف ضمني من نفس السلسلة؛ ليس سعر البنك الحالي.')+' السعر المحوّل ليس سعر منتج محلي نهائي.';
     if(sm!==null)item("1) سيناريو تذبذب لشهر — ليس توقعًا مضمونًا",
       ["القيمة العالمية المحوّلة لجرام 21 بين "+fmt(k21(a1,usd))+" و"+fmt(k21(b1,usd))+" جنيه (الأونصة "+fmt(a1)+"–"+fmt(b1)+" $)",
        "نطاق ±انحراف معياري للعوائد اللوغاريتمية، بصفر انجراف وثبات الدولار والتذبذب؛ ليس احتمالًا مُعايرًا لنتيجة السوق. نطاق ±انحرافين: "+fmt(k21(a2,usd))+"–"+fmt(k21(b2,usd))+" جنيه."],basis);
@@ -175,7 +175,7 @@
       ["النتيجة تتأثر بحركة السعر وفرق البيع والشراء والرسوم."],"قراءة للمخاطر وليست توصية شراء");
     item("3) اختبار ضغط: لو تكرر أسوأ هبوط في السنة",
       ["عيار 21 ممكن يوصل حوالي "+fmt(k21(stress,usd))+" جنيه (الأونصة "+fmt(stress)+" $، −"+fmt(M.mdd*100,1)+"%)",
-       "إعادة تطبيق نسبة الهبوط المرصودة في السلسلة المرجعية بين "+M.mddPk.d+" و"+M.mddTr.d+". قد تكون الخسارة الفعلية أكبر، والمطابقة التاريخية المستقلة لم تكتمل."],basis);
+       "إعادة تطبيق نسبة الهبوط المرصودة في السلسلة المرجعية بين "+Q.day(M.mddPk.d)+" و"+Q.day(M.mddTr.d)+". قد تكون الخسارة الفعلية أكبر، والمطابقة التاريخية المستقلة لم تكتمل."],basis);
   }
 
   /* ===== القرار ===== */
@@ -231,7 +231,7 @@
 
   function applyAnalysis(){
     var labels=readingLabels(HISTORY,liveSources),point=labels.point,base=labels.base;
-    const fx=Q.reference(liveSources);$('analysisFxBasis').textContent=fx?'التحويل الحالي للجنيه: مرجع بيع متوسط سوق المركزي '+fx.quoteDate+'، مش سعر صرف لحظي. التاريخي من سلسلة صرف يومية منفصلة.':'التحويل الحالي للجنيه غير متاح؛ لا نستخدم بنكًا بديلاً تلقائيًا. التاريخي من سلسلة صرف يومية منفصلة.';
+    const fx=Q.reference(liveSources);$('analysisFxBasis').textContent=fx?'التحويل الحالي للجنيه: مرجع بيع متوسط سوق المركزي '+Q.day(fx.quoteDate)+'، مش سعر صرف لحظي. التاريخي من سلسلة صرف يومية منفصلة.':'التحويل الحالي للجنيه غير متاح؛ لا نستخدم بنكًا بديلاً تلقائيًا. التاريخي من سلسلة صرف يومية منفصلة.';
     $('analysisDate').textContent='تحليل اليوم • '+new Date().toLocaleDateString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',year:'numeric'});
     $('analysisNow').textContent=point?fmt(point.usd,2)+' $':'—';
     $('analysisDayState').textContent=labels.state;

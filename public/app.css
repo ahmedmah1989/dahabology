@@ -632,3 +632,8 @@ body.app-shell main #faq>details>summary,body.app-shell main #method>details>sum
 .x-chip .x-chip-note{display:block;margin-top:2px;font-size:12px;line-height:1.5;color:var(--x-muted);overflow-wrap:anywhere}.x-chip .x-chip-note:empty{display:none}
 /* Footer entry that opens the floating assistant: looks like the footer links around it. */
 footer .dhb-footer-link{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;min-height:0;box-shadow:none}
+
+/* Ring values hold a number and its unit ("150,335 جنيه"): read right to left so the number comes first, as everywhere else. */
+.x-ring .val{direction:rtl}
+/* Invoice check before any input: a neutral ring, not a full gold one that reads as "all gold". */
+.x-donut svg.empty .gold{stroke:var(--x-edge);opacity:.45}

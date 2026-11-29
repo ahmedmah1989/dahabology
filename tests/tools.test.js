@@ -30,8 +30,8 @@ w = wallet([{k:'21',g:10,paid:0}], {'21':{buy:5500,sell:5550}});
 assert.equal(w.now,55000);assert.equal(w.diff,55000);assert.equal(w.percent,null);assert.equal(w.rows[0].percent,null);
 assert.equal(percentageSuffix(w.percent,String),' (النسبة غير متاحة)');
 assert.equal(percentageSuffix(null,String),' (النسبة غير متاحة)');
-assert.equal(percentageSuffix(0,String),' (0%)');
-assert.equal(percentageSuffix(-5,String),' (-5%)');
+assert.equal(percentageSuffix(0,String),' (\u20660%\u2069)');
+assert.equal(percentageSuffix(-5,String),' (\u2066-5%\u2069)');
 
 const test2 = require('node:test');
 test2('wallet headline: 0 only for an empty account; unpriced pieces make it unknown; valued pieces show the value', () => {
@@ -98,4 +98,11 @@ test2('wallet notes name what each total covers', () => {
   assert.match(js, /نسبة الضريبة لازم تكون صفر أو رقم أكبر/);
   const b = inspect({ sell: 5810, buy: 5750, grams: 10, total: 1000, vat: 14 });
   assert.equal(b.belowGold, true); assert.ok(b.extra < 0); // the model flags it; the view must not render extra or loss
+}
+{
+  // One date style across the app.
+  const { day } = require('../public/js/quote-state.js');
+  assert.equal(day('2026-01-29'), '29 يناير 2026');
+  assert.equal(day('2026-11-28', false), '28 نوفمبر');
+  assert.equal(day('bad'), 'bad');
 }
