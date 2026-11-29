@@ -9,6 +9,12 @@
 
 <div id="walTable" hidden><div class="x-items ivx" id="walRows"></div><div class="x-actions"><button type="button" class="x-btn" id="walExport">نزّل نسخة من دهبي (ملف CSV)</button><button type="button" class="x-btn" id="walShare" hidden>شارك الملف</button></div><p class="x-msg" id="walExportMsg" role="status"></p></div>
 <p class="x-note" id="walEmpty">لم تضف أي قطعة بعد. أضف أول قطعة من هنا.</p>
+<div class="ivx wal-restore" id="walRestore" hidden><details class="d"><summary><span>رجّع نسخة من دهبي من ملف</span><small>لو مسحت حسابك أو قطع اتمسحت</small></summary><div>
+<p class="hint">اختار ملف CSV اللي نزّلته قبل كده من زر «نزّل نسخة من دهبي». هتشوف الأول إيه اللي هيتضاف، ومفيش حاجة بتتحفظ غير لما تضغط «ضيفهم لحسابي». القطع اللي في حسابك بالفعل مش بتتكرر.</p>
+<label class="x-btn ghost invpick"><input id="walRestoreFile" type="file" accept=".csv,text/csv" aria-label="ملف النسخة">اختار ملف النسخة</label>
+<div id="walRestorePlan" aria-live="polite"></div>
+<button type="button" class="save" id="walRestoreGo" hidden>ضيفهم لحسابي</button>
+<p class="x-msg" id="walRestoreMsg" role="status"></p></div></details></div>
 
 <section class="x-card" id="walSignIn" style="margin-top:20px" hidden><h2>سجّل مشترياتك</h2>
 <p class="x-note">علشان قطعك تتحفظ في حسابك الخاص ومحدش غيرك يشوفها، سجّل الدخول أو اعمل حساب مجاني الأول. وبعدها هترجع هنا على طول.</p>

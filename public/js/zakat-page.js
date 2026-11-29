@@ -8,18 +8,45 @@
   var TYPES = [['jewelry', 'مشغولات (حليّ)'], ['bar', 'سبيكة'], ['coin', 'جنيه ذهب'], ['scrap', 'كسر ذهب للبيع'], ['broken', 'حليّ مكسور']];
   var n = 0;
   function opts(list, sel) { return list.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === sel ? ' selected' : '') + '>' + o[1] + '</option>'; }).join(''); }
-  function addRow() {
+  // Two-choice questions as the same segmented buttons used in «دهبي»; the value sits in a hidden input read like before.
+  function seg(f, list) { return '<input type="hidden" data-f="' + f + '"><div class="sg" role="group">' + list.map(function (o) { return '<button type="button" data-seg="' + f + '" data-v="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>'; }).join('') + '</div>'; }
+  function setSeg(scope, f, v) { var i = scope.querySelector('[data-f=' + f + ']') || $(f); if (!i) return; i.value = v; [].forEach.call(scope.querySelectorAll('[data-seg=' + f + ']'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); }); }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-seg]'); if (!b) return; var scope = b.closest('.row') || document; setSeg(scope, b.dataset.seg, b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.v); var r = b.closest('.row'); if (r) sync(r); });
+  function addRow(pre) {
     n++; var d = document.createElement('div'); d.className = 'row'; d.dataset.id = 'p' + n;
-    d.innerHTML = '<b>القطعة ' + n + '</b>' +
-      '<div class="grid"><label>النوع<select data-f="type">' + opts(TYPES, 'jewelry') + '</select></label>' +
-      '<label>العيار<select data-f="karat">' + opts([['24', '24'], ['22', '22'], ['21', '21'], ['18', '18']], '21') + '</select></label>' +
-      '<label>الوزن بالجرام<input data-f="grams" inputmode="decimal"></label>' +
-      '<label>تاريخ الشراء<input data-f="date" type="date"></label></div>' +
-      '<div data-j><label>نية الشراء<select data-f="purpose"><option value="">اختر</option><option value="adornment">للزينة واللبس</option><option value="saving">للادخار</option></select></label>' +
-      '<div data-a hidden><label>هل هو في حد الزينة المعتاد بلا إسراف؟<select data-f="custom"><option value="">اختر</option><option value="yes">نعم</option><option value="no">لا، أكثر من المعتاد</option></select></label>' +
-      '<label>لو غيّرت نيتك بعد ذلك إلى الادخار، متى؟ (اتركه فارغاً إن لم يحدث)<input data-f="change" type="date"></label></div></div>' +
-      '<div class="acts"><button type="button" class="x-btn ghost" data-del>حذف</button></div>';
+    d.innerHTML = '<div class="rh"><span data-t></span><button type="button" class="del" data-del>احذف</button></div>' +
+      '<div class="g4"><div><span class="lab">النوع</span><select class="in" data-f="type">' + opts(TYPES, 'jewelry') + '</select></div>' +
+      '<div><span class="lab">العيار</span><select class="in" data-f="karat">' + opts([['24', '24'], ['22', '22'], ['21', '21'], ['18', '18']], '21') + '</select></div>' +
+      '<div><span class="lab">الوزن (جرام)</span><input class="in" data-f="grams" inputmode="decimal" placeholder="0"></div>' +
+      '<div><span class="lab">تاريخ الشراء</span><input class="in" data-f="date" type="date"></div></div>' +
+      '<div data-j><span class="lab gl">نية الشراء</span>' + seg('purpose', [['adornment', 'زينة ولبس'], ['saving', 'ادخار']]) +
+      '<div data-a hidden><span class="lab gl">في حد الزينة المعتاد من غير إسراف؟</span>' + seg('custom', [['yes', 'أيوه'], ['no', 'لا، أكتر من المعتاد']]) +
+      '<span class="lab gl">لو غيّرت النية للادخار بعد كده، إمتى؟ (سيبها فاضية لو محصلش)</span><input class="in" data-f="change" type="date"></div></div>';
+    d.querySelector('[data-t]').textContent = 'القطعة ' + n + (pre && pre.label ? ' • ' + pre.label : '');
+    if (pre) { d.dataset.wallet = '1'; ['type', 'karat', 'grams', 'date', 'purpose'].forEach(function (k) { if (pre[k] != null && pre[k] !== '') { if (k === 'purpose') setSeg(d, k, String(pre[k])); else d.querySelector('[data-f=' + k + ']').value = String(pre[k]); } }); }
     $('zkRows').append(d); sync(d);
+  }
+  // Pieces from «دهبي»: read once from the signed-in account, filled into the rows for review. Nothing is saved back.
+  var src = document.currentScript && document.currentScript.src;
+  var SESSION = 'dahabology.session.v1';
+  function fromWallet() {
+    var btn = $('zkFromWallet'), msg = $('zkWalletMsg'); btn.disabled = true; msg.textContent = 'بنجيب قطعك من دهبي…';
+    import(new URL('account.js' + new URL(src).search, src).href).then(function (A) {
+      return A.validateSession().then(function () {
+        var u = A.currentUser();
+        if (!u || !u.emailVerified) throw { ar: 'سجّل الدخول الأول من صفحة حسابي، وبعدين ارجع هنا.' };
+        return A.loadDoc('gold/items');
+      });
+    }).then(function (d) {
+      var list = (d && Array.isArray(d.items) ? d.items : []).filter(function (i) { return i && Number(i.grams) > 0 && [18, 21, 22, 24].indexOf(Number(i.karat)) >= 0; });
+      if (!list.length) { msg.textContent = 'مفيش قطع ذهب في دهبي لسه.'; return; }
+      [].forEach.call(document.querySelectorAll('#zkRows .row'), function (r) { if (r.dataset.wallet || !r.querySelector('[data-f=grams]').value) r.remove(); });
+      n = document.querySelectorAll('#zkRows .row').length;
+      list.forEach(function (i) { addRow({ label: i.label, type: ['bar', 'coin', 'jewelry', 'scrap'].indexOf(i.type) >= 0 ? i.type : 'jewelry', karat: Number(i.karat), grams: i.grams, date: i.purchaseDate || '', purpose: i.purpose || '' }); });
+      var miss = list.filter(function (i) { return i.type === 'jewelry' && !i.purpose; }).length;
+      msg.textContent = 'اتجاب ' + list.length + ' قطعة من دهبي. راجعها' + (miss ? '، وحدد نية الشراء لـ ' + miss + ' مصوغات' : '') + '، وبعدين اضغط «احسب». مفيش حاجة بتتغيّر في دهبي.';
+    }).catch(function (e) { msg.textContent = (e && e.ar) || 'تعذّر جلب قطعك من دهبي. حاول تاني.'; })
+      .then(function () { btn.disabled = false; });
   }
   function sync(d) {
     var t = d.querySelector('[data-f=type]').value, p = d.querySelector('[data-f=purpose]').value;
@@ -47,7 +74,8 @@
     });
     var out = $('zkOut'); out.innerHTML = V.azharHtml(r, labels); out.hidden = false; out.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  $('zkAdd').addEventListener('click', addRow);
+  $('zkAdd').addEventListener('click', function () { addRow(); });
+  if ($('zkFromWallet')) { var has = false; try { has = !!localStorage.getItem(SESSION); } catch (_) {} $('zkFromWallet').hidden = false; $('zkFromWallet').addEventListener('click', function () { if (!has) { $('zkWalletMsg').innerHTML = ''; var a = document.createElement('a'); a.href = (window.DHB_BASE || '/') + 'account-preview/?next=wallet'; a.textContent = 'سجّل الدخول'; $('zkWalletMsg').append(a, ' علشان نجيب قطعك من دهبي.'); return; } fromWallet(); }); }
   $('zkRows').addEventListener('change', function (e) { var d = e.target.closest('.row'); if (d) sync(d); });
   $('zkRows').addEventListener('click', function (e) { if (e.target.closest('[data-del]')) e.target.closest('.row').remove(); });
   $('zkCash').addEventListener('input', function () { $('zkNisabL').hidden = !(num($('zkCash').value) > 0); });

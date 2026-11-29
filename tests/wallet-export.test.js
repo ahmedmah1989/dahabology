@@ -18,7 +18,24 @@ assert.deepEqual(L[4].split(',').slice(4, 10), ['', '', '', '', '', ''], 'unreco
 assert.ok(csv.includes('غير مسجلة، وليست صفرًا'));
 assert.ok(!/token|data:image/i.test(csv));
 assert.equal(X.filename(day), 'dahabology-wallet-2026-11-28.csv');
-assert.equal(X.cell('a,b'), '"a,b"'); assert.equal(X.cell('say "hi"'), '"say ""hi"""');
+assert.equal(X.cell('a,b'), '"a,b"');
+// Restore: the exported file reads back; incomplete rows are listed with a reason, never guessed.
+{ const P = X.parseBackup(csv);
+  assert.equal(P.items.length, 2);
+  const ring = P.items[0];
+  assert.deepEqual([ring.label, ring.type, ring.karat, ring.grams, ring.purchaseDate, ring.paid, ring.making, ring.tax, ring.stamp, ring.stones, ring.invoiceId], ['خاتم', 'jewelry', 21, 8, '2026-01-15', 48000, 2000, 0, 100, 'without', 'inv-1']);
+  assert.equal(P.items[1].label, '=HYPERLINK("http://evil")', 'formula guard removed on the way back');
+  assert.equal(P.skipped.length, 2); assert.ok(P.skipped.every(k => k.why));
+  assert.equal(X.parseBackup(csv).items[0].id, ring.id, 'same row, same id');
+  const plan = X.planRestore([{ ...ring, id: 'other' }], P.items);
+  assert.equal(plan.add.length, 1); assert.equal(plan.same.length, 1, 'same piece already in the account is not added twice');
+  assert.equal(X.planRestore([], P.items.concat(P.items)).add.length, 2, 'duplicates inside the file collapse');
+  assert.ok(X.parseBackup('a,b\n1,2').error, 'a foreign file is refused');
+  const purpose = X.parseBackup(X.buildCsv([{ ...items[0], rec: { ...items[0].rec, purpose: 'saving' } }], day)).items[0];
+  assert.equal(purpose.purpose, 'saving');
+  const noPaid = X.parseBackup(X.buildCsv([items[3]].map(i => ({ ...i, rec: { ...i.rec, purchaseDate: '2026-02-02' } })), day)).items[0];
+  assert.equal(noPaid.paid, undefined, 'blank paid stays unknown'); }
+ assert.equal(X.cell('say "hi"'), '"say ""hi"""');
 
 // Fake DOM for the click paths. Each run re-requires the module with fresh globals.
 function run({ canShare, shareImpl, cloud, local }) {

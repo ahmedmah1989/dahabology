@@ -60,7 +60,7 @@
   }
   function clearCloud() { gen++; owner = null; window.DHB_CLOUD_ITEMS = []; window.DHB_CLOUD_UNPRICED = []; window.DHB_CLOUD_INVOICES = []; $('walUnpriced').hidden = true; $('walUnpriced').replaceChildren(); paint(); }
   // Saving needs a verified account, so a signed-out visitor sees the sign-in card instead of a form they cannot save.
-  function gate(ok) { $('walForm').hidden = !ok; $('walSignIn').hidden = ok; }
+  function gate(ok) { $('walForm').hidden = !ok; $('walSignIn').hidden = ok; if ($('walRestore')) $('walRestore').hidden = !ok; }
   async function refresh() {
     const g = ++gen;
     if (!localStorage.getItem(SESSION)) { gate(false); if (owner) clearCloud(); return; }
@@ -311,6 +311,44 @@
     } catch (e) { say('waMsg', (e && e.ar) || 'تعذّر النقل. القطعة لسه على جهازك، حاول مرة أخرى.', 'err'); }
     finally { btn.disabled = false; }
   });
+
+  // ---- restore a backup file into the account: preview first, then one write on the user's tap ----
+  let restoreItems = null;
+  const TN = { bar: 'سبيكة', coin: 'جنيه', jewelry: 'مصوغات', scrap: 'كسر' };
+  const line = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+  function showPlan(parsed) {
+    const box = $('walRestorePlan'), R = window.DHB_RESTORE; box.replaceChildren(); restoreItems = null; $('walRestoreGo').hidden = true;
+    if (parsed.error) return say('walRestoreMsg', parsed.error, 'err');
+    const plan = R.planRestore((window.DHB_CLOUD_ITEMS || []).map(i => i.rec || {}), parsed.items);
+    const head = t => { const h = document.createElement('p'); h.className = 'lab gl'; h.textContent = t; return h; };
+    box.append(head(plan.add.length ? 'هيتضاف ' + plan.add.length + ' قطعة' : 'مفيش قطع جديدة تتضاف'));
+    plan.add.forEach(r => { const row = document.createElement('div'); row.className = 'row';
+      const rh = document.createElement('div'); rh.className = 'rh'; rh.append(line('span', r.label || TN[r.type]), line('span', Number.isFinite(r.paid) ? r.paid.toLocaleString('en-US') + ' جنيه' : 'المدفوع مش مكتوب'));
+      row.append(rh, line('p', TN[r.type] + ' • عيار ' + r.karat + ' • ' + r.grams + ' جرام • ⁦' + r.purchaseDate.split('-').reverse().join('/') + '⁩'));
+      row.lastChild.className = 'hint'; box.append(row); });
+    if (plan.same.length) box.append(Object.assign(line('p', plan.same.length + ' قطعة موجودة في حسابك بالفعل، ومش هتتكرر.'), { className: 'hint' }));
+    const noPurpose = plan.add.filter(r => r.type === 'jewelry' && !r.purpose).length;
+    if (noPurpose) box.append(Object.assign(line('p', noPurpose + ' مصوغات من غير غرض (زينة ولا ادخار). بعد الإضافة افتحها وحدد الغرض.'), { className: 'hint' }));
+    if (parsed.skipped.length) { const d = document.createElement('details'); d.className = 'd'; const sm = document.createElement('summary'); sm.append(line('span', parsed.skipped.length + ' سطر مش هيرجع'), line('small', 'اعرف ليه')); d.append(sm); const inner = document.createElement('div'); parsed.skipped.forEach(k => inner.append(Object.assign(line('p', 'سطر ' + k.line + (k.label ? ' (' + k.label + ')' : '') + ': ' + k.why), { className: 'hint' }))); d.append(inner); box.append(d); }
+    say('walRestoreMsg', '');
+    if (plan.add.length) { restoreItems = plan.add; $('walRestoreGo').hidden = false; }
+  }
+  if ($('walRestoreFile')) {
+    $('walRestoreFile').addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      if (f.size > 2e6) return say('walRestoreMsg', 'الملف كبير أوي على إنه نسخة من دهبي.', 'err');
+      const rd = new FileReader(); rd.onload = () => showPlan(window.DHB_RESTORE.parseBackup(rd.result)); rd.onerror = () => say('walRestoreMsg', 'تعذّر قراءة الملف.', 'err'); rd.readAsText(f);
+    });
+    $('walRestoreGo').addEventListener('click', async () => {
+      const btn = $('walRestoreGo'), items = restoreItems; if (btn.disabled || !items) return; btn.disabled = true;
+      try {
+        let added = 0;
+        const r = await writeAccount(cur => { const p = window.DHB_RESTORE.planRestore(cur, items); added = p.add.length; return { items: (Array.isArray(cur) ? cur : []).concat(p.add) }; }, 'walRestoreMsg', 'walLogin');
+        if (r) { $('walRestorePlan').replaceChildren(); btn.hidden = true; restoreItems = null; $('walRestoreFile').value = ''; say('walRestoreMsg', added ? 'اتضاف ' + added + ' قطعة لحسابك.' : 'كل القطع كانت موجودة بالفعل. ما اتغيّرش حاجة.', 'ok'); }
+      } catch (e) { say('walRestoreMsg', (e && e.ar) || 'تعذّر الحفظ. ما اتضافش حاجة، حاول مرة أخرى.', 'err'); }
+      finally { btn.disabled = false; }
+    });
+  }
 
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { fillPieces(); refresh(); } });
   window.addEventListener('storage', e => { if (e.key === SESSION) refresh(); });

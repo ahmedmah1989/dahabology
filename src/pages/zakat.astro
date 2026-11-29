@@ -6,36 +6,39 @@ import Base from '../layouts/Base.astro';
 <Base page="wallet" path="zakat/" informational={true} heading="زكاة الذهب" scripts={['zakat', 'zakat-view', 'zakat-page']}
   title="زكاة الذهب حسب فتاوى الأزهر ودار الإفتاء — دهبولوجي" description="احسب زكاة ذهبك حسب فتاوى الأزهر الشريف ودار الإفتاء المصرية، مع نص كل فتوى ورابطها.">
 <meta name="robots" content="noindex" slot="head" />
-<style>
-#zk{text-align:right;padding-bottom:200px;overflow-wrap:anywhere}#zk *{max-width:100%;box-sizing:border-box}
-#zk .x-card{text-align:right;margin-bottom:14px}
-#zk label{display:block;margin-top:10px;font-size:15px}
-#zk input,#zk select{display:block;width:100%;margin-top:6px;padding:11px;font:inherit;font-size:17px;color:var(--x-text,#f4f1e8);background:var(--x-glass,#020f3b);border:1px solid var(--x-line);border-radius:12px}
-#zk .row{border:1px solid var(--x-line);border-radius:14px;padding:12px;margin-top:12px}
-#zk .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#zk .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+<style is:global>
+#zk{padding-bottom:40px;overflow-wrap:anywhere}
+#zk .x-card{margin-bottom:14px}
+#zk .x-card>h2{margin:0 0 6px}
+#zk .g4>div:nth-child(4){grid-column:auto}#zk input[type=date].in{direction:ltr;font-size:15px;padding:0 4px;min-width:0}
+#zk .fr input[type=date].in{direction:ltr;font-size:15px}
+#zk .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.acts>.x-btn{flex:1}
 #zk blockquote{margin:8px 0;padding:8px 12px;border-inline-start:3px solid var(--x-gold-hot,#e9c46a);background:#ffffff08;border-radius:8px}
 #zk details{margin-top:8px}
 </style>
-<div id="zk">
+<div id="zk" class="ivx">
   <section class="x-card">
     <h2>زكاة الذهب</h2>
-    <p class="x-note">الحساب هنا مبني على فتاوى الأزهر الشريف ودار الإفتاء المصرية فقط، ونص كل فتوى ورابطها يظهران تحت النتيجة. الحالات التي لم نجد فيها نصاً لا نعطي فيها رقماً ونحيلك لدار الإفتاء (107).</p>
+    <p class="x-note">الحساب هنا مبني على فتاوى الأزهر الشريف ودار الإفتاء المصرية بس، ونص كل فتوى ورابطها بيظهروا تحت النتيجة. الحالات اللي ملقيناش فيها نص مش بنديك فيها رقم، وبنحيلك لدار الإفتاء (107).</p>
     <p id="zkPrice" class="x-note" aria-live="polite">تحميل سعر الذهب…</p>
   </section>
   <section class="x-card">
     <h2>قطع الذهب</h2>
+    <button type="button" class="save" id="zkFromWallet" hidden>هات قطعي من دهبي</button>
+    <p id="zkWalletMsg" class="x-note" aria-live="polite"></p>
     <div id="zkRows"></div>
-    <div class="acts"><button type="button" class="x-btn ghost" id="zkAdd">+ أضف قطعة</button></div>
+    <button type="button" class="add" id="zkAdd">+ أضف قطعة</button>
   </section>
   <section class="x-card">
     <h2>باقي المال والأسئلة</h2>
-    <label>المال المدخر الآخر (نقد وودائع) بعد خصم الديون التي حلّ وقت سدادها، بالجنيه<input id="zkCash" inputmode="decimal" value="0"></label>
-    <label id="zkNisabL" hidden>التاريخ الذي بلغ فيه مجموع مالك النصاب<input id="zkNisab" type="date"></label>
-    <label>هل ظل مالك فوق النصاب طوال آخر عام هجري؟<select id="zkStayed"><option value="">اختر</option><option value="yes">نعم</option><option value="no">لا، نزل عنه في أثناء العام</option></select></label>
-    <label>هل كانت عليك زكاة في سنة سابقة؟<select id="zkEarlier"><option value="">اختر</option><option value="none">لا، هذه أول مرة</option><option value="settled">نعم، ودفعتها</option></select></label>
-    <label>سعر جرام الذهب عيار 24 بالجنيه (يمكنك تعديله)<input id="zkPrice24" inputmode="decimal"></label>
-    <div class="acts"><button type="button" class="x-btn" id="zkCalc">احسب</button></div>
+    <div class="fr"><label class="lab" for="zkCash">فلوس تانية مدّخرة (نقدي وودائع) بعد الديون اللي جه ميعادها، بالجنيه</label><input class="in" id="zkCash" inputmode="decimal" value="0"></div>
+    <div class="fr" id="zkNisabL" hidden><label class="lab" for="zkNisab">التاريخ اللي مجموع مالك وصل فيه للنصاب</label><input class="in" id="zkNisab" type="date"></div>
+    <span class="lab gl">مالك فضل فوق النصاب طول آخر سنة هجرية؟</span>
+    <input type="hidden" id="zkStayed"><div class="sg" role="group"><button type="button" data-seg="zkStayed" data-v="yes" aria-pressed="false">أيوه</button><button type="button" data-seg="zkStayed" data-v="no" aria-pressed="false">لا، نزل في نص السنة</button></div>
+    <span class="lab gl">كان عليك زكاة في سنة قبل كده؟</span>
+    <input type="hidden" id="zkEarlier"><div class="sg" role="group"><button type="button" data-seg="zkEarlier" data-v="none" aria-pressed="false">لا، دي أول مرة</button><button type="button" data-seg="zkEarlier" data-v="settled" aria-pressed="false">أيوه، ودفعتها</button></div>
+    <div class="fr"><label class="lab" for="zkPrice24">سعر جرام عيار 24 بالجنيه (تقدر تعدّله)</label><input class="in" id="zkPrice24" inputmode="decimal"></div>
+    <button type="button" class="save" id="zkCalc">احسب الزكاة</button>
   </section>
   <section class="x-card" id="zkOut" aria-live="polite" hidden></section>
 </div>
