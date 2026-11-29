@@ -138,13 +138,13 @@ details.x-more .line{font-size:16px}
 
 /* ---------- toggles, fields, lists ---------- */
 [hidden]{display:none!important}
-.x-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:6px;border-radius:18px;background:#0a1628;border:1px solid var(--x-line);max-width:420px;margin:16px auto 0}
+.x-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:6px;border-radius:18px;background:var(--x-night);border:1px solid var(--x-line);max-width:420px;margin:16px auto 0}
 .x-seg button{background:none;border:0;color:var(--x-muted);padding:11px 8px;border-radius:13px;font-size:17px;font-weight:700}
 .x-seg button:hover{background:#ffffff12}
 .x-seg button[aria-pressed=true],.x-seg button[aria-pressed=true]:hover{background:linear-gradient(120deg,#eac674,#d4a44a);color:var(--x-on-gold)}
 .x-field{display:block;margin-top:16px;text-align:center;font-size:16px;font-weight:600;color:var(--x-muted)}
 .x-field input{display:block;width:100%;margin-top:8px;padding:14px;font-size:26px;font-weight:700;text-align:center;direction:ltr;
-  background:#0a1628;border:1px solid var(--x-line);border-radius:16px;color:var(--x-gold-hot)}
+  background:var(--x-night);border:1px solid var(--x-line);border-radius:16px;color:var(--x-gold-hot)}
 .x-field input::placeholder{color:var(--x-hint);font-weight:500;font-size:18px}
 .x-field input:focus{border-color:var(--x-gold);box-shadow:0 0 0 3px #efc66c26;outline:none}
 .x-field.sm{font-size:14px}
@@ -215,7 +215,7 @@ details.x-fold .table-wrap{background:none;border:0}
 .x-kinds .x-karat b{font-size:clamp(13px,3.8vw,16px);color:#fff}
 .x-kinds .x-karat[aria-pressed=true] b{color:var(--x-gold)}
 .x-pick{max-width:320px;margin-inline:auto}
-.x-pick select{text-align:center;border-radius:16px;border-color:var(--x-line);background:#0a1628}
+.x-pick select{text-align:center;border-radius:16px;border-color:var(--x-line);background:var(--x-night)}
 .retail-offer-grid{gap:14px;margin-top:16px}
 .retail-card{padding:20px;text-align:center}
 .retail-card h3{font-size:22px;margin:4px 0}
@@ -325,7 +325,7 @@ details.x-fold .table-wrap{background:none;border:0}
 @media(max-width:380px){main.wrap{padding-inline:12px}.x-dock{--d:16.8vw}.x-dock svg{width:20px;height:20px}.x-dock>a,.x-dock>details>summary{font-size:11px}}
 
 /* Keep the portrait canvas centered; decorative rays never widen the document. */
-html{overflow-x:clip;overscroll-behavior-x:none;scrollbar-gutter:stable both-edges;background:#0a1628}
+html{overflow-x:clip;overscroll-behavior-x:none;scrollbar-gutter:stable both-edges;background:var(--x-night)}
 body{min-width:0;width:100%;overflow-x:clip;isolation:isolate;background-position:50% 50%}
 body::after{inset:0;width:100%;height:100%;background-position:50% 50%;background-size:min(100%,760px) auto;transform:none;translate:none}
 main.wrap{width:100%;min-width:0}
@@ -341,7 +341,7 @@ main.wrap{width:100%;min-width:0}
 .compare-card h3{font-size:18px;overflow-wrap:anywhere}.compare-total{font-size:26px;font-weight:700;color:var(--x-gold-hot);font-variant-numeric:tabular-nums}.compare-card .badge{font-size:12px}.compare-card .x-btn{font-size:13px;padding:10px}.compare-best{border-color:#efc66c;box-shadow:0 0 24px #efc66c12}.compare-highlight{font-size:13px;color:var(--x-gold-hot);border-top:1px solid #efc66c33;padding-top:10px}
 .compare-remove{border:0;background:transparent;color:var(--x-muted);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:4px;padding:10px;cursor:pointer}.compare-remove:hover{background:#ffffff09;color:#fff}.compare-empty{border:1px dashed #efc66c4d;border-radius:18px;padding:24px;text-align:center;color:var(--x-muted)}
 .result-explain{padding:14px 16px;background:#efc66c0b;border-inline-start:3px solid #efc66c;border-radius:12px;color:var(--x-muted);font-size:15px;line-height:1.9;margin:16px 0}
-.retail-card>.x-btn{margin-top:14px;width:100%}.compare-tool .x-field select{margin-top:6px;min-height:48px;width:100%;background:#0a1628;color:#fff;border:1px solid #efc66c38;border-radius:12px;padding:10px}
+.retail-card>.x-btn{margin-top:14px;width:100%}.compare-tool .x-field select{margin-top:6px;min-height:48px;width:100%;background:var(--x-night);color:#fff;border:1px solid #efc66c38;border-radius:12px;padding:10px}
 [hidden]{display:none!important}.x-field input:focus-visible,.x-field select:focus-visible{outline:2px solid #f5d58f;outline-offset:3px}
 @media(max-width:540px){.compare-tool{padding:16px}.compare-grid{grid-template-columns:1fr}.compare-card .retail-facts>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.compare-card .retail-facts dd{text-align:end;font-size:14px}.compare-card .retail-facts dt{max-width:52%}}
 
@@ -350,7 +350,7 @@ html[data-motion="paused"] *,html[data-motion="paused"] *::before,html[data-moti
 .today-brief{position:relative;overflow:hidden;border-color:#efc66c66;background:radial-gradient(ellipse at 95% 0%,#efc66c1c,transparent 65%),linear-gradient(145deg,#213958dd,#0a1628ee)}
 .today-brief h2{font-size:clamp(20px,5.5vw,28px)}.today-price{display:block;font-size:clamp(38px,10vw,56px);line-height:1.3;color:var(--x-gold-hot);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;margin-top:14px}
 .today-change{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;color:var(--x-muted);font-size:14px}.today-change b{direction:ltr;font-size:24px;color:#fff;font-variant-numeric:tabular-nums}
-.store-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px}.store-toolbar .x-field{flex:1;min-width:160px;margin:0}.store-toolbar select{width:100%;min-height:48px;background:#0a1628;border:1px solid #efc66c55;border-radius:14px;color:#fff;padding:10px;font:inherit}.store-toolbar .compare-check{margin:28px 0 0}
+.store-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px}.store-toolbar .x-field{flex:1;min-width:160px;margin:0}.store-toolbar select{width:100%;min-height:48px;background:var(--x-night);border:1px solid #efc66c55;border-radius:14px;color:#fff;padding:10px;font:inherit}.store-toolbar .compare-check{margin:28px 0 0}
 .liquidity-note{margin:12px 0;padding:12px;border:1px solid #efc66c33;border-radius:14px;background:#efc66c0b;font-size:14px;line-height:1.85;color:var(--x-gold-hot)}
 
 .retailer-section{margin-top:28px;scroll-margin-top:90px}.retailer-section>h2{text-align:center;color:var(--x-gold-hot)}.retailer-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.retailer-status{min-width:0;padding:16px 12px;border:1px solid #ffffff1c;border-radius:18px;background:#10213b99;text-align:center}.retailer-status.available{border-color:#efc66c55;background:linear-gradient(140deg,#263b59,#0c1a2f)}.retailer-status h3{font-size:18px;color:#fff;margin:0}.retailer-status p{font-size:14px;color:var(--x-gold);margin:8px 0}.retailer-status .x-note{font-size:12px;display:block;line-height:1.8}.retailer-section .retail-card h3{font-size:19px;line-height:1.7}.retailer-section .retail-facts{overflow-wrap:anywhere}
@@ -440,7 +440,7 @@ html{scroll-padding-bottom:150px}
 .ivx .panel{background:var(--x-glass);border:1px solid var(--x-line);border-radius:18px;padding:12px;margin-top:12px}
 .ivx .panel>h3{font-size:16px;margin:0 0 8px;color:var(--x-gold-hot);font-weight:700}
 .ivx .lab{display:block;font-size:13px;font-weight:600;color:var(--x-muted);margin:0 0 4px}
-.ivx .in{width:100%;box-sizing:border-box;height:48px;padding:0 8px;font:inherit;font-size:18px;font-weight:700;text-align:center;direction:ltr;background:#0a1628;border:1px solid var(--x-line);border-radius:12px;color:var(--x-gold-hot)}
+.ivx .in{width:100%;box-sizing:border-box;height:48px;padding:0 8px;font:inherit;font-size:18px;font-weight:700;text-align:center;direction:ltr;background:var(--x-night);border:1px solid var(--x-line);border-radius:12px;color:var(--x-gold-hot)}
 .ivx select.in{direction:rtl;padding:0 4px;font-size:16px}
 .ivx .in:focus{border-color:var(--x-gold);box-shadow:0 0 0 3px #efc66c26;outline:none}
 .ivx .in::placeholder{color:var(--x-hint);font-weight:500;font-size:15px}
@@ -562,8 +562,8 @@ html{scroll-padding-bottom:150px}
 /* wallet: no background mark behind figures */
 body:has(.ivx)::after{display:none}
 /* wallet only: solid top bar and bottom bar so figures never show through */
-body:has(.ivx) header.x-top{background:#0a1628;-webkit-backdrop-filter:none;backdrop-filter:none}
-body:has(.ivx) .x-dock::before{inset:-16px calc(50% - 50vw) calc(-12px - env(safe-area-inset-bottom)) calc(50% - 50vw);background:#0a1628;border-top:1px solid var(--x-line);-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none}
+body:has(.ivx) header.x-top{background:var(--x-night);-webkit-backdrop-filter:none;backdrop-filter:none}
+body:has(.ivx) .x-dock::before{inset:-16px calc(50% - 50vw) calc(-12px - env(safe-area-inset-bottom)) calc(50% - 50vw);background:var(--x-night);border-top:1px solid var(--x-line);-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none}
 #h14[hidden]+#h14note{display:none}
 .silver-t{width:100%;border-collapse:collapse;margin:8px 0}.silver-t th,.silver-t td{padding:8px 6px;text-align:center;border-bottom:1px solid rgba(255,255,255,.12);font-size:15px}#silverCard h3{font-size:15px;margin:12px 0 4px;color:var(--x-gold)}
 .x-bigline{text-align:center;margin:6px 0}.x-bigline b{font-size:34px;color:var(--x-gold)}.x-bigline span{font-size:15px}#impIn{margin:8px 0;padding:0;list-style:none}#impIn li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px}
@@ -619,7 +619,7 @@ body.app-shell main h3{font-size:clamp(18px,4.6vw,21px)!important}
 body.app-shell main #faq>details>summary,body.app-shell main #method>details>summary{color:var(--x-gold-hot);font-size:clamp(18px,4.6vw,20px);font-weight:800;line-height:1.7}
 
 /* Contact page fields: match .x-field input styling; textarea was unstyled browser default. */
-#contactBox textarea{display:block;width:100%;margin-top:8px;padding:14px;font:inherit;font-size:16px;line-height:1.9;text-align:start;background:#0a1628;border:1px solid var(--x-line);border-radius:16px;color:var(--x-ink);resize:vertical}
+#contactBox textarea{display:block;width:100%;margin-top:8px;padding:14px;font:inherit;font-size:16px;line-height:1.9;text-align:start;background:var(--x-night);border:1px solid var(--x-line);border-radius:16px;color:var(--x-ink);resize:vertical}
 #contactBox textarea:focus{border-color:var(--x-gold);box-shadow:0 0 0 3px #efc66c26;outline:none}
 #contactBox .hp-field{position:absolute;left:-9999px}
 

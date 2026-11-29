@@ -68,7 +68,7 @@ select{font:inherit;display:block;width:100%;margin-top:6px;background:#0b192c;c
 /* ---------- calculator ---------- */
 .calc-tabs{display:flex;gap:10px;background:#0c1a2b;padding:10px;border:1px solid var(--x-edge);border-radius:13px;margin:0 0 18px}
 .calc-tabs button{flex:1;border:1px solid var(--x-edge);background:#152a43;color:var(--x-muted);padding:13px;border-radius:9px;font-size:19px;font-weight:700}
-.calc-tabs button[aria-pressed=true]{background:#eac474;color:var(--x-on-gold);border-color:#ffe0a4}
+.calc-tabs button[aria-pressed=true]{background:var(--x-gold);color:var(--x-on-gold);border-color:#ffe0a4}
 .calc{display:grid;grid-template-columns:1.25fr 1fr;gap:30px;align-items:start}
 .calc .fields{grid-template-columns:1fr 1fr}
 .calc label[hidden]{display:none}
