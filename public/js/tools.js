@@ -72,13 +72,16 @@
   const when = v => new Date(v).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
   let last = null;
   const local = () => last && usable(last.sources.isagha) ? last.sources.isagha : null;
+  // The invoice split needs only the dealer's sell price, so it may use the Dahab Zaman sell-only backup (quote-state.js withLocal).
+  const backup = () => { const b = last && last.localSources && last.localSources.isagha; return b && b.backup && usable(b) ? b : null; };
+  const sellOnly = (b, k) => { const s = k === '18' ? b['24'] && b['24'].sell * 0.75 : b[k] && b[k].sell; return Number.isFinite(s) && s > 0 ? { sell: s, buy: NaN } : null; };
 
   /* ---------- invoice check ---------- */
   function invoice() {
     if (!$('invOut')) return;
-    const a = local(), k = $('invKarat').value, p = a ? prices(a, k) : null;
+    const bk = backup(), a = bk || local(), k = $('invKarat').value, p = bk ? sellOnly(bk, k) : a ? prices(a, k) : null;
     if (!$('invPrice').dataset.edited) $('invPrice').value = p ? Math.round(p.sell * 100) / 100 : '';
-    set('invQuoteStatus',($('invPrice').dataset.edited?'تقسيم الفاتورة بسعر أدخلته بنفسك ليوم الشراء، وليس سعرًا حيًا. ':'')+(window.DHB_QUOTE.describe(last?.sources?.isagha)?'تقييم إعادة البيع الآن: '+window.DHB_QUOTE.describe(last?.sources?.isagha):'تقييم إعادة البيع بسعر شراء التاجر الحالي.'));
+    set('invQuoteStatus',($('invPrice').dataset.edited?'تقسيم الفاتورة بسعر أدخلته بنفسك ليوم الشراء، وليس سعرًا حيًا. ':'')+(bk?'سعر البيع من مصدر احتياطي ('+bk.name+')؛ تقييم إعادة البيع غير متاح الآن.':window.DHB_QUOTE.describe(last?.sources?.isagha)?'تقييم إعادة البيع الآن: '+window.DHB_QUOTE.describe(last?.sources?.isagha):'تقييم إعادة البيع بسعر شراء التاجر الحالي.'));
     const sell = num($('invPrice').value);
     const r = inspect({ sell, buy: p ? p.buy : NaN, grams: num($('invGrams').value), total: num($('invTotal').value), vat: $('invVat').value.trim()?num($('invVat').value):0 });
     set('invNote', $('invPrice').dataset.edited ? 'الحساب بسعر الجرام الذي أدخلته.' : a ? 'الحساب بسعر الجرام المعروض.' : 'في انتظار السعر؛ تقدر تكتب سعر الجرام يوم الشراء بنفسك.');

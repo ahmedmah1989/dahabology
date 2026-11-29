@@ -51,20 +51,21 @@
 
   function render(detail) {
     last = detail;
-    const a = detail.sources.isagha, ok = usable(a), r = detail.result;
+    const a = (detail.localSources || detail.sources).isagha, ok = usable(a), r = detail.result;
     set('headPrice21', ok ? nf(a['21'].sell) : '—');
 
     ['24', '21', '18'].forEach(k => {
       const q = ok ? karat(a, k) : null;
-      set('buy' + k, q ? egp(q.buy) : 'غير متاح');
-      set('spread' + k, q ? egp(q.sell - q.buy) + ' (' + nf((q.sell - q.buy) / q.sell * 100) + '%)' : '—');
+      const hasBuy = q && Number.isFinite(q.buy);
+      set('buy' + k, hasBuy ? egp(q.buy) : 'غير متاح');
+      set('spread' + k, hasBuy ? egp(q.sell - q.buy) + ' (' + nf((q.sell - q.buy) / q.sell * 100) + '%)' : '—');
       if (k === '18') {
         const e = $('price18');
         if (e) { e.replaceChildren(); if (q) { e.append(nf(q.sell)); const s = document.createElement('small'); s.className = 'price-unit'; s.textContent = 'جنيه / جرام'; e.append(s); } else e.textContent = 'غير متاح'; }
       }
       const c = $('chg' + k);
       if (c) {
-        const ch = q && history ? change(history, k === '18' ? '24' : k, k === '18' ? a['24'].sell : q.sell, cairoDay()) : null;
+        const ch = q && history && !a.backup ? change(history, k === '18' ? '24' : k, k === '18' ? a['24'].sell : q.sell, cairoDay()) : null;
         c.className = 'chg' + (ch ? (ch.diff > 0 ? ' up' : ch.diff < 0 ? ' dn' : '') : '');
         c.textContent = ch ? (ch.diff > 0 ? '▲ ' : ch.diff < 0 ? '▼ ' : '') + signed(ch.percent) + '%' : '';
         c.title = ch ? 'عن آخر إغلاق مسجل يوم ' + ch.date : '';
@@ -83,7 +84,7 @@
     const out = $('myrefOut'); if (!out) return;
     const k = $('myrefKarat').value, paid = num($('myrefPrice').value), grams = num($('myrefGrams').value);
     try { localStorage.setItem('dhb-myref', JSON.stringify({ k, p: $('myrefPrice').value, g: $('myrefGrams').value })); } catch (_) {}
-    const a = last && last.sources.isagha, q = a && usable(a) ? karat(a, k) : null;
+    const a = last && (last.localSources || last.sources).isagha, q0 = a && usable(a) ? karat(a, k) : null, q = q0 && Number.isFinite(q0.buy) ? q0 : null;
     set('myrefNow', q ? egp(q.buy) : 'غير متاح');
     const c = q ? compare(paid, q.buy, grams) : null;
     set('myrefDiff', c ? signed(c.diff) + ' جنيه للجرام (' + signed(c.percent) + '%)' : '—');
