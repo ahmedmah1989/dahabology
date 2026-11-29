@@ -320,14 +320,16 @@
     const box = $('walRestorePlan'), R = window.DHB_RESTORE; box.replaceChildren(); restoreItems = null; $('walRestoreGo').hidden = true;
     if (parsed.error) return say('walRestoreMsg', parsed.error, 'err');
     const plan = R.planRestore((window.DHB_CLOUD_ITEMS || []).map(i => i.rec || {}), parsed.items);
-    const ul = document.createElement('ul'); ul.className = 'restore-list';
-    plan.add.forEach(r => ul.append(line('li', (r.label || TN[r.type]) + ' • عيار ' + r.karat + ' • ' + r.grams + ' جم • \u2066' + r.purchaseDate.split('-').reverse().join('/') + '\u2069' + (Number.isFinite(r.paid) ? ' • دفعت ' + r.paid.toLocaleString('en-US') : ' • المدفوع مش مكتوب'))));
-    box.append(line('p', plan.add.length ? 'هيتضاف ' + plan.add.length + ' قطعة:' : 'مفيش قطع جديدة تتضاف.'));
-    if (plan.add.length) box.append(ul);
-    if (plan.same.length) box.append(line('p', plan.same.length + ' قطعة موجودة في حسابك بالفعل، ومش هتتكرر.'));
+    const head = t => { const h = document.createElement('p'); h.className = 'lab gl'; h.textContent = t; return h; };
+    box.append(head(plan.add.length ? 'هيتضاف ' + plan.add.length + ' قطعة' : 'مفيش قطع جديدة تتضاف'));
+    plan.add.forEach(r => { const row = document.createElement('div'); row.className = 'row';
+      const rh = document.createElement('div'); rh.className = 'rh'; rh.append(line('span', r.label || TN[r.type]), line('span', Number.isFinite(r.paid) ? r.paid.toLocaleString('en-US') + ' جنيه' : 'المدفوع مش مكتوب'));
+      row.append(rh, line('p', TN[r.type] + ' • عيار ' + r.karat + ' • ' + r.grams + ' جرام • ⁦' + r.purchaseDate.split('-').reverse().join('/') + '⁩'));
+      row.lastChild.className = 'hint'; box.append(row); });
+    if (plan.same.length) box.append(Object.assign(line('p', plan.same.length + ' قطعة موجودة في حسابك بالفعل، ومش هتتكرر.'), { className: 'hint' }));
     const noPurpose = plan.add.filter(r => r.type === 'jewelry' && !r.purpose).length;
-    if (noPurpose) box.append(line('p', noPurpose + ' مصوغات من غير غرض (زينة ولا ادخار). بعد الإضافة افتحها وحدد الغرض.'));
-    if (parsed.skipped.length) { const d = document.createElement('details'); d.append(line('summary', parsed.skipped.length + ' سطر مش هيترجع، اعرف ليه')); parsed.skipped.forEach(k => d.append(line('p', 'سطر ' + k.line + (k.label ? ' (' + k.label + ')' : '') + ': ' + k.why))); box.append(d); }
+    if (noPurpose) box.append(Object.assign(line('p', noPurpose + ' مصوغات من غير غرض (زينة ولا ادخار). بعد الإضافة افتحها وحدد الغرض.'), { className: 'hint' }));
+    if (parsed.skipped.length) { const d = document.createElement('details'); d.className = 'd'; const sm = document.createElement('summary'); sm.append(line('span', parsed.skipped.length + ' سطر مش هيرجع'), line('small', 'اعرف ليه')); d.append(sm); const inner = document.createElement('div'); parsed.skipped.forEach(k => inner.append(Object.assign(line('p', 'سطر ' + k.line + (k.label ? ' (' + k.label + ')' : '') + ': ' + k.why), { className: 'hint' }))); d.append(inner); box.append(d); }
     say('walRestoreMsg', '');
     if (plan.add.length) { restoreItems = plan.add; $('walRestoreGo').hidden = false; }
   }

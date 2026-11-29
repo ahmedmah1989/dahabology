@@ -694,5 +694,4 @@ footer .dhb-footer-link{background:none;border:0;padding:0;margin:0;font:inherit
 #chartLegend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:13px;color:var(--x-muted);margin-top:6px}
 #chartLegend .sw{display:inline-block;width:22px;border-top:3px solid;vertical-align:middle;margin-inline-end:6px}
 #chartLegend .gap-line{flex-basis:100%;text-align:center;color:#fff;font-size:14px;font-weight:700;margin:6px 0 0}
-.wal-restore{margin-top:16px}.wal-restore>summary{cursor:pointer;font-weight:700;color:var(--x-gold-hot);min-height:44px;display:flex;align-items:center}
-.wal-restore .invpick{margin-top:8px}.restore-list{margin:6px 0;padding-inline-start:18px;line-height:1.8;font-size:14px}
+.wal-restore{margin-top:16px}.wal-restore .invpick{margin-top:8px;width:100%}.wal-restore .row .hint{margin:2px 0 0}
