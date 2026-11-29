@@ -58,7 +58,9 @@ function withLocal(body,now=Date.now()){
  const use=b&&(!a.usable||!(v>0)||(a.age>LAG&&Math.abs(b['21'].sell/v-1)>=DIFF));
  return {sources:use?{...sources,isagha:b}:sources,backup:!!use};
 }
-const api={assess,when,describe,connection,lastPublished,official,reference,implied,localQuote,withLocal};
+// One date style for the whole app: "29 نوفمبر 2026" (or without the year). Input is a YYYY-MM-DD day.
+function day(v,year=true){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return v||'';return new Date(Date.UTC(+m[1],+m[2]-1,+m[3],12)).toLocaleDateString('ar-EG-u-nu-latn',{timeZone:'UTC',day:'numeric',month:'long',...(year?{year:'numeric'}:{})});}
+const api={day,assess,when,describe,connection,lastPublished,official,reference,implied,localQuote,withLocal};
 if(typeof module!=='undefined')module.exports=api;
 if(typeof window!=='undefined')window.DHB_QUOTE=api;
 })();

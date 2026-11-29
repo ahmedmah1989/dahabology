@@ -56,18 +56,18 @@
 
     ['24', '21', '18'].forEach(k => {
       const q = ok ? karat(a, k) : null;
-      set('buy' + k, q ? egp(q.buy) : 'غير متاح');
-      set('spread' + k, q ? egp(q.sell - q.buy) + ' (' + nf((q.sell - q.buy) / q.sell * 100) + '%)' : '—');
+      set('buy' + k, q ? egp(q.buy, 0) : 'غير متاح');
+      set('spread' + k, q ? egp(q.sell - q.buy, 0) + ' (\u2066' + nf((q.sell - q.buy) / q.sell * 100) + '%\u2069)' : '—');
       if (k === '18') {
         const e = $('price18');
-        if (e) { e.replaceChildren(); if (q) { e.append(nf(q.sell)); const s = document.createElement('small'); s.className = 'price-unit'; s.textContent = 'جنيه / جرام'; e.append(s); } else e.textContent = 'غير متاح'; }
+        if (e) { e.replaceChildren(); if (q) { e.append(nf(q.sell, 0)); const s = document.createElement('small'); s.className = 'price-unit'; s.textContent = 'جنيه / جرام'; e.append(s); } else e.textContent = 'غير متاح'; }
       }
       const c = $('chg' + k);
       if (c) {
         const ch = q && history ? change(history, k === '18' ? '24' : k, k === '18' ? a['24'].sell : q.sell, cairoDay()) : null;
         c.className = 'chg' + (ch ? (ch.diff > 0 ? ' up' : ch.diff < 0 ? ' dn' : '') : '');
         c.textContent = ch ? (ch.diff > 0 ? '▲ ' : ch.diff < 0 ? '▼ ' : '') + signed(ch.percent) + '%' : '';
-        c.title = ch ? 'عن آخر إغلاق مسجل يوم ' + ch.date : '';
+        c.title = ch ? 'عن آخر إغلاق مسجل يوم ' + (window.DHB_QUOTE ? window.DHB_QUOTE.day(ch.date) : ch.date) : '';
       }
     });
 
@@ -86,7 +86,7 @@
     const a = last && last.sources.isagha, q = a && usable(a) ? karat(a, k) : null;
     set('myrefNow', q ? egp(q.buy) : 'غير متاح');
     const c = q ? compare(paid, q.buy, grams) : null;
-    set('myrefDiff', c ? signed(c.diff) + ' جنيه للجرام (' + signed(c.percent) + '%)' : '—');
+    set('myrefDiff', c ? signed(c.diff) + ' جنيه للجرام (\u2066' + signed(c.percent) + '%\u2069)' : '—');
     set('myrefTotal', c && c.total !== null ? signed(c.total, 0) + ' جنيه' : '—');
     const d = $('myrefDiff'); if (d) d.className = c ? (c.diff >= 0 ? 'up' : 'dn') : '';
   }

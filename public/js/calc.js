@@ -86,7 +86,7 @@
     line(dl, 'تكلفة الجرام النهائية', nf(q.perGram) + ' جنيه');
     line(dl, by === 'money' ? 'التكلفة الفعلية' : 'الإجمالي', egp(q.total), 'total');
     if (by === 'money') line(dl, 'المتبقي معك', egp(q.remaining));
-    if (q.extra) line(dl, 'رسوم فوق قيمة الذهب', egp(q.extra) + ' (' + nf(q.extra / q.total * 100, 1) + '%)');
+    if (q.extra) line(dl, 'رسوم فوق قيمة الذهب', egp(q.extra) + ' (\u2066' + nf(q.extra / q.total * 100, 1) + '%\u2069)');
     if (q.grams > 0) line(dl,'سعر شراء التاجر اللازم لتغطية التكلفة',nf(q.total/q.grams)+' جنيه / جرام');
   }
 

@@ -36,7 +36,7 @@
     if (!fx) return {usable:false,fresh:false,reason:'المقارنة معلّقة: مرجع المركزي المؤرّخ غير متاح أو أقدم من 10 أيام. لا نستخدم بنكًا بديلاً تلقائيًا.'};
     if (!quoteUsable(sources?.isagha,now)||!quoteUsable(sources?.gold,now)) return {usable:false,fresh:false,reason:'المقارنة معلّقة: سعر الذهب المحلي أو الأونصة غير متاح أو أقدم من 24 ساعة.'};
     if (![sources.isagha?.['24']?.sell,sources.isagha?.['21']?.sell,sources.gold?.sell].every(v=>Number.isFinite(v)&&v>0)) return {usable:false,fresh:false,reason:'إحدى قيم الأسعار غير صالحة؛ المقارنة معلقة.'};
-    return {usable:true,fresh:false,reference:fx,reason:'مقارنة مرجعية بسعر بيع متوسط سوق المركزي بتاريخ '+fx.quoteDate+'، وليست سعر صرف لحظيًا أو للتنفيذ. لا وقت نشر يومي متاح؛ حد العرض 10 أيام، وليس ضمان حداثة.'};
+    return {usable:true,fresh:false,reference:fx,reason:'مقارنة مرجعية بسعر بيع متوسط سوق المركزي بتاريخ '+Q.day(fx.quoteDate)+'، وليست سعر صرف لحظيًا أو للتنفيذ. لا وقت نشر يومي متاح؛ حد العرض 10 أيام، وليس ضمان حداثة.'};
   }
   function quoteUsableAt(q,now){return quoteUsable(q,now);}
   function quoteUsable(q,now=Date.now()) {const t=validTime(q?.sourceTime)?Date.parse(q.sourceTime):NaN;return q?.status==='available' && Number.isFinite(t) && t<=now+120000 && now-t<=86400000;}
@@ -83,7 +83,7 @@
     $('qualityBadge').textContent=result?'مقارنة مرجعية مؤرّخة':'المقارنة معلقة';
     $('qualityBadge').className='badge'+(result&&quality.fresh?' good':'');
     $('qualityText').textContent=quality.reason;
-    $('referenceBasis').textContent=result?'مقارنة مرجعية بسعر بيع متوسط سوق المركزي بتاريخ '+b.quoteDate+'، مش سعر صرف لحظي.':quality.reason;
+    $('referenceBasis').textContent=result?'مقارنة مرجعية بسعر بيع متوسط سوق المركزي بتاريخ '+Q.day(b.quoteDate)+'، مش سعر صرف لحظي.':quality.reason;
     $('fetchStatus').textContent=(state.busy?'تحميل الأسعار… • ':'')+window.DHB_QUOTE.connection(state.transport);
     if (!state.dealerEdited) $('dealer').value=usable(a)?a['21'].sell:'';
     calculator();

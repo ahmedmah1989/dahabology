@@ -22,7 +22,7 @@ function view() {
 function setMode(m) {
   mode = m; const up = m === "up";
   $("tabIn").className = "x-btn" + (up ? " ghost" : ""); $("tabUp").className = "x-btn" + (up ? "" : " ghost");
-  $("go").textContent = up ? "إنشاء الحساب" : "دخول"; $("pwHint").hidden = !up; $("pw").autocomplete = up ? "new-password" : "current-password";
+  $("go").textContent = up ? "إنشاء الحساب" : "دخول"; if ($("acTitle")) $("acTitle").textContent = up ? "حساب جديد" : "تسجيل الدخول"; $("pwHint").hidden = !up; $("pw").autocomplete = up ? "new-password" : "current-password";
   $("forgot").hidden = up; show($("msg"), "");
 }
 async function run(btn, el, fn) {

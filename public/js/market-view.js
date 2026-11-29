@@ -37,9 +37,9 @@
   function render() {
     document.querySelectorAll('.x-karat').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.karat === karat)));
     const a = last && last.sources.isagha, q = usable(a) ? D.karat(a, karat) : null;
-    $('heroPrice').textContent = q ? nf(q.sell) : '—';
-    $('heroBuy').textContent = q ? nf(q.buy) : '—';
-    $('heroSpread').textContent = q ? nf(q.sell - q.buy) + ' (' + nf((q.sell - q.buy) / q.sell * 100) + '%)' : '—';
+    $('heroPrice').textContent = q ? nf(q.sell, 0) : '—';
+    $('heroBuy').textContent = q ? nf(q.buy, 0) : '—';
+    $('heroSpread').textContent = q ? nf(q.sell - q.buy, 0) + ' (\u2066' + nf((q.sell - q.buy) / q.sell * 100) + '%\u2069)' : '—';
     $('heroTime').textContent = !last ? 'تحميل السعر…' : !q ? 'السعر غير متاح الآن.' :
       'بدون مصنعية • آخر تحديث للسعر في المصدر: ' + when(a.sourceTime) + ' بتوقيت القاهرة' + (karat === '18' ? ' • عيار 18 محسوب من عيار 24' : '');
     const c = $('heroChange'), base = karat === '18' ? '24' : karat;
@@ -51,7 +51,7 @@
       amount.className = 'change-amount'; amount.dir = 'ltr';
       amount.textContent = (ch.diff > 0 ? '▲ ' : ch.diff < 0 ? '▼ ' : '') + signed(ch.percent) + '%';
       reference.className = 'change-reference'; reference.dir = 'rtl';
-      reference.append('عن إغلاق '); date.dir = 'ltr'; date.textContent = ch.date; reference.append(date);
+      reference.append('عن إغلاق '); date.textContent = window.DHB_QUOTE.day(ch.date, false); reference.append(date);
       c.append(amount, reference);
     }
     const s = last ? last.sources : {};
