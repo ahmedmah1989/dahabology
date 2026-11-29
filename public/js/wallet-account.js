@@ -59,13 +59,16 @@
     paint();
   }
   function clearCloud() { gen++; owner = null; window.DHB_CLOUD_ITEMS = []; window.DHB_CLOUD_UNPRICED = []; window.DHB_CLOUD_INVOICES = []; $('walUnpriced').hidden = true; $('walUnpriced').replaceChildren(); paint(); }
+  // Saving needs a verified account, so a signed-out visitor sees the sign-in card instead of a form they cannot save.
+  function gate(ok) { $('walForm').hidden = !ok; $('walSignIn').hidden = ok; }
   async function refresh() {
     const g = ++gen;
-    if (!localStorage.getItem(SESSION)) { if (owner) clearCloud(); return; }
+    if (!localStorage.getItem(SESSION)) { gate(false); if (owner) clearCloud(); return; }
     const L = await lib(); await L.validateSession();
     const u = L.currentUser();
     if (g !== gen) return;
-    if (!u || !u.emailVerified) { clearCloud(); return; }
+    if (!u || !u.emailVerified) { gate(false); clearCloud(); return; }
+    gate(true);
     if (owner && owner !== u.uid) { window.DHB_CLOUD_ITEMS = []; paint(); }
     try {
       const d = await L.loadDoc('gold/items');

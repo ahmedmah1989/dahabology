@@ -17,7 +17,7 @@ function view() {
   if (!(u && u.emailVerified)) { items = []; $("list").innerHTML = ""; }
   $("out").hidden = !!u; $("verify").hidden = !(u && !u.emailVerified); $("inn").hidden = !(u && u.emailVerified);
   if (u && !u.emailVerified) $("vMail").textContent = "البريد: " + u.email;
-  if (u && u.emailVerified) { $("who").textContent = "مسجّل بالبريد: " + u.email; if (loadedFor !== u.uid) { loadedFor = u.uid; loadItems(); } }
+  if (u && u.emailVerified) { $("who").textContent = "مسجّل بالبريد: " + u.email; if (new URLSearchParams(location.search).get("next") === "wallet") { location.replace("../wallet/"); return; } if (loadedFor !== u.uid) { loadedFor = u.uid; loadItems(); } }
 }
 function setMode(m) {
   mode = m; const up = m === "up";

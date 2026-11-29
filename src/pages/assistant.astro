@@ -1,11 +1,8 @@
 ---
-import Base from '../layouts/Base.astro';
+import { B } from '../lib/site.js';
+// The assistant (Tut) is the floating button on every page, so this page only forwards old links home.
+const to = B;
 ---
-<Base page="assistant" informational heading="المساعد الذكي" title="مساعد دهبولوجي المتخصص" description="مساعدة محلية في استخدام أقسام دهبولوجي، وفهم الأسعار والمصادر بدون إرسال محفظتك إلى خدمة ذكاء اصطناعي.">
-  <section class="help-entry">
-    <h2>اسأل توت عن دهبولوجي</h2>
-    <p>المساعد بقى زر صغير معاك في أقسام البرنامج. اضغط عليه واسأل عن خطوة، فاتورة، وزن أو معنى رقم. الرد من دليل البرنامج والأسعار العامة، مش محادثة ChatGPT.</p>
-    <button type="button" data-open-help>افتح المساعد</button>
-    <p>لا يقرأ ممتلكاتك، ولا يحفظ أو يعدّل عنك. الأسئلة لا تُرسل لخدمة ذكاء اصطناعي، والمحادثة مؤقتة في الصفحة.</p>
-  </section>
-</Base>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>المساعد الذكي — دهبولوجي</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content={'0;url=' + to}>
+<style>body{color:#d5e9fa;text-align:center;background:#070f1e;place-items:center;min-height:100vh;margin:0;font-family:sans-serif;display:grid}a{color:#9bd2ed}</style></head>
+<body><script is:inline define:vars={{ to }}>location.replace(to);</script><p>المساعد توت موجود في كل صفحة، اضغط على زرّه تحت. <a href={to}>ارجع للرئيسية</a>.</p></body></html>
