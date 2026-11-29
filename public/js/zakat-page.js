@@ -55,7 +55,7 @@
   addRow();
   // Price: latest local 24k sell from the published snapshot, only if it passes the 24-hour quote gate.
   fetch((window.DHB_DATA || 'data/') + 'quotes.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) {
-    var g = j.sources && j.sources.isagha, Q = window.DHB_QUOTE, v = g && g['24'] && g['24'].sell;
+    var Q = window.DHB_QUOTE, g = Q ? Q.withLocal(j).sources.isagha : j.sources && j.sources.isagha, v = g && g['24'] && g['24'].sell;
     if (Q && Q.assess(g).usable && v > 0) { $('zkPrice24').value = v; $('zkPrice').textContent = 'سعر عيار 24 (بيع): ' + v.toLocaleString('en-US') + ' جنيه، ' + Q.when(g.sourceTime) + ' بتوقيت القاهرة. الزكاة تُحسب بسعر يوم إخراجها، ويمكنك تعديله.'; }
     else $('zkPrice').textContent = 'لا يوجد سعر حديث الآن؛ اكتب سعر جرام عيار 24 بنفسك.';
   }).catch(function () { $('zkPrice').textContent = 'تعذر تحميل السعر؛ اكتب سعر جرام عيار 24 بنفسك.'; });

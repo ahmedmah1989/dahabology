@@ -37,7 +37,7 @@ function find(question,previous){
 }
 function priceAnswer(sources,Q,now){
  const lines=[],g=sources?.isagha,fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
- if(Q.assess(g,now).usable){for(const k of ['21','24']){const v=g?.[k]?.sell;if(Number.isFinite(v)&&v>0)lines.push('بيع عيار '+k+': '+fmt(v)+' جنيه/جرام');}if(g?.['24']?.sell>0)lines.push('عيار 18 (مشتق من 24): '+fmt(g['24'].sell*18/24)+' جنيه/جرام');lines.push('المحلي: آي صاغة، وقت المصدر '+Q.when(g.sourceTime));}
+ if(Q.assess(g,now).usable){for(const k of ['21','24']){const v=g?.[k]?.sell;if(Number.isFinite(v)&&v>0)lines.push('بيع عيار '+k+': '+fmt(v)+' جنيه/جرام');}if(g?.['24']?.sell>0)lines.push('عيار 18 (مشتق من 24): '+fmt(g['24'].sell*18/24)+' جنيه/جرام');lines.push(g.backup?'المحلي: مصدر احتياطي (دهب زمان) لأن آي صاغة متأخر، سعر بيع بس، وقت الفحص '+Q.when(g.sourceTime):'المحلي: آي صاغة، وقت المصدر '+Q.when(g.sourceTime));}
  else lines.push('الذهب المحلي غير متاح أو أقدم من 24 ساعة؛ لا أستخدمه في حساب حالي.');
  const fx=Q.reference(sources,now);lines.push(fx?'المركزي: '+fx.value+' جنيه/دولار. '+fx.text+'؛ مرجع مؤرّخ وليس لحظيًا.':'مرجع المركزي غير متاح أو خارج حد العرض؛ لا بديل تلقائي.');
  const implied=Q.implied(sources,now);if(Number.isFinite(implied)){lines.push('دولار الصاغة المحسوب: '+fmt(implied)+' جنيه/دولار، ليس سعر صرف معلنًا.');lines.push('الأونصة: '+Q.when(sources.gold.sourceTime));}

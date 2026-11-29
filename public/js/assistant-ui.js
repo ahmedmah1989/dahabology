@@ -46,7 +46,7 @@ async function ask(text){
   try{const response=await fetch((window.DHB_DATA||'data/')+'quotes.json',{cache:'no-store',signal:requestController.signal});if(!response.ok)throw Error('unavailable');const body=await response.json();if(body.schemaVersion!==1||!body.sources||!Q)throw Error('invalid');
    if(turn!==revision)return;const mode=response.headers.get('X-DHB-Transport')||(navigator.serviceWorker?.controller?'unverified':'network');
    const transport=mode==='network'&&navigator.onLine!==false?'وصل ملف الأسعار الآن؛ ده لا يجعل تسعيرة المصدر لحظية.':'قد تكون النسخة محفوظة أو لم يُتحقق من اتصالها؛ راجع السوق قبل الاعتماد عليها.';
-   add('assistant',transport+'\n'+H.priceAnswer(body.sources,Q,Date.now()),topic);
+   add('assistant',transport+'\n'+H.priceAnswer(Q.withLocal(body).sources,Q,Date.now()),topic);
   }catch{if(turn===revision)add('assistant','تعذر التحقق من ملف الأسعار الآن. لن أخمّن سعرًا أو أستعمل سعرًا من ذاكرة المحادثة. افتح السوق لمراجعة الاتصال وآخر بيانات متاحة.',topic);}
   finally{clearTimeout(timer);if(turn===revision){busy=false;controller=null;}}
  }else if(topic)add('assistant',topic.text,topic);
