@@ -140,7 +140,8 @@ body::after{
 .play .halo{animation:raysIn .8s .2s both, breathe 3.6s 1s ease-in-out infinite}
 .play .bolt{animation:flash .55s both; animation-delay:calc(.75s + var(--i)*.13s)}
 .play .orb{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both; animation-delay:calc(.85s + var(--i)*.13s)}
-.play .hero-price,.play .ticker{animation:rise .6s 1.7s both}
+/* The price is what people come for: show it right away, not after the intro animation. */
+.play .hero-price,.play .ticker{animation:rise .5s .15s both}
 .play .top{animation:rise .6s .1s both}
 @keyframes coreIn{from{scale:0; opacity:0; filter:brightness(3)}}
 @keyframes raysIn{from{scale:0; opacity:0}}

@@ -58,7 +58,7 @@
   function line(dl, label, value, cls) { const d = document.createElement('div'); if (cls) d.className = cls; const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = label; dd.textContent = value; d.append(dt, dd); dl.append(d); }
 
   function render() {
-    $('cQuoteStatus').textContent=(state.edited?'سعر أدخلته بنفسك؛ ليس سعرًا حيًا.':window.DHB_QUOTE.describe(state.quote));
+    $('cQuoteStatus').textContent=(state.edited?'سعر أدخلته بنفسك؛ ليس سعرًا حيًا.':state.quote?.backup&&window.DHB_QUOTE.assess(state.quote).usable?'سعر البيع من مصدر احتياطي (دهب زمان) لأن آي صاغة متأخر. سعر الشراء منك مش متاح منه، فحساب البيع محتاج تكتب السعر بنفسك.':window.DHB_QUOTE.describe(state.quote));
     const buy = state.mode === 'buy', by = buy ? $('cBy').value : 'grams';
     document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
     document.querySelectorAll('.buy-only').forEach(e => e.hidden = !buy);
@@ -96,7 +96,7 @@
   $('cBy').addEventListener('input',()=>{if(state.by!==$('cBy').value){state.by=$('cBy').value;$('cAmount').value='';}render();});
   ['cAmount', 'cMaking', 'cStamp', 'cVat'].forEach(id => $(id).addEventListener('input', render));
   window.addEventListener('gold-board-updated', e => {
-    const a = e.detail.sources.isagha;state.quote=a;
+    const a = (e.detail.localSources || e.detail.sources).isagha;state.quote=a;
     state.prices = window.DHB_QUOTE.assess(a).usable ? a : null;
     fillPrice(); render();
   });
