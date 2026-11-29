@@ -1,5 +1,4 @@
 <section id="calculator">
-<p class="x-lead">اعرف مبلغك يشتري كام جرام، أو ذهبك يتباع بكام.</p>
 <div class="x-seg" role="group" aria-label="نوع العملية"><button type="button" data-mode="buy" aria-pressed="true">أشتري</button><button type="button" data-mode="sell" aria-pressed="false">أبيع</button></div>
 <div class="x-karats" role="group" aria-label="اختر العيار">
 <button type="button" class="x-karat" data-set="cKarat" data-value="21" aria-pressed="true"><span>عيار<b>21</b></span></button>
@@ -15,11 +14,11 @@
 <p class="x-livecalc empty" id="cLive" role="status" aria-live="polite"><span id="cLiveLbl"></span> <b id="cLiveVal"></b></p>
 <label class="x-field"><span id="cAmountLabel">المبلغ الذي معك بالجنيه</span><input id="cAmount" inputmode="decimal" placeholder="مثال: 100000" autocomplete="off"></label>
 <label class="x-field sm"><span id="cPriceLabel">سعر بيع الجرام لك</span><input id="cPrice" inputmode="decimal" placeholder="انتظار السعر" autocomplete="off"></label>
-<details class="x-more buy-only"><summary>أضف المصنعية والرسوم</summary><div class="x-grid3">
-<label class="x-field sm">مصنعية الجرام<input id="cMaking" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+<label class="x-field sm buy-only">مصنعية الجرام (من المحل)<input id="cMaking" inputmode="decimal" placeholder="مثال: 250" autocomplete="off"></label>
+<details class="x-more buy-only"><summary>دمغة وضريبة (اختياري)</summary><div class="x-grid2">
 <label class="x-field sm">دمغة ورسوم للجرام<input id="cStamp" inputmode="decimal" placeholder="0" autocomplete="off"></label>
-<label class="x-field sm">نسبة ضريبة تفترضها على المصنعية %<input id="cVat" inputmode="decimal" placeholder="0" autocomplete="off"></label>
-</div><p class="x-note">المصنعية والدمغة تختلف من محل لآخر، فاكتبها من عرض التاجر. الضريبة هنا تقدير بحسابك: تُطبَّق على المصنعية فقط بالنسبة التي تفترضها أنت، وليست نسبة مؤكدة ولا حساب فاتورة ضريبية رسمية، وقد تختلف عن طريقة احتسابها الفعلية. المرجع فاتورة التاجر. الخانات الفارغة تُحسب صفرًا.</p></details>
+<label class="x-field sm">ضريبة على المصنعية %<input id="cVat" inputmode="decimal" placeholder="مثال: 14" autocomplete="off"></label>
+</div><p class="x-note">الضريبة هنا تقدير على المصنعية بس، والمرجع فاتورة المحل. الخانة الفاضية بتتحسب صفر.</p></details>
 </div>
 
 <div class="x-card" style="margin-top:16px"><div class="compare-heading"><h2>فلوسك بتروح فين؟</h2><button type="button" class="compare-remove" id="cReset">ابدأ من جديد</button></div><p class="result-explain" id="cExplain" role="status"></p><dl class="retail-facts" id="cBreak"></dl></div>

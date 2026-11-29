@@ -21,9 +21,12 @@
     const o = e.target.closest('[data-open]');
     if (o) {
       const d = document.getElementById(o.dataset.open);
-      if (d) { d.open = true; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
+      if (d) { const pane = d.classList.contains('read-pane'); d.open = pane ? !d.open : true; document.querySelectorAll('[data-open]').forEach(b => { const t = document.getElementById(b.dataset.open); if (t && t.classList.contains('read-pane')) b.setAttribute('aria-pressed', String(t.open)); }); if (pane && !d.open) return; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
     }
   });
   document.addEventListener('input', sync);
   sync();
 })();
+
+// Live filter for question lists: hides entries whose text does not contain what was typed.
+document.querySelectorAll('input[data-filter]').forEach(inp=>{const n=t=>(t||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();inp.addEventListener('input',()=>{const q=n(inp.value.trim());document.querySelectorAll(inp.dataset.filter).forEach(d=>{const hit=!q||n(d.textContent).includes(q);d.hidden=!hit;if(q&&hit)d.open=true;else if(!q)d.open=false;});});});

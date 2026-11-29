@@ -93,7 +93,7 @@ test('clicking افحص الفاتورة switches panes, sets state, hash and ti
   assert.equal(s.tabs[1].tabIndex, 0);
   assert.equal(s.tabs[0].tabIndex, -1);
   assert.equal(s.context.location.hash, '#invoice');
-  assert.equal(s.h1.textContent, 'افحص الفاتورة');
+  assert.equal(s.h1.textContent, 'الفاتورة');
   assert.match(s.context.document.title, /افحص فاتورة الذهب/);
   assert.deepEqual(s.scriptsAppended.map(x => x.src), ['/js/tools.js?v=TESTV']);
   flushLoad(s);

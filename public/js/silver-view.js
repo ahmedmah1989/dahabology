@@ -29,7 +29,7 @@
       else g.textContent = tried ? 'السعر العالمي للفضة غير متاح الآن أو أقدم من 24 ساعة.' : 'تحميل…';
       const l = $('silverLocal'); l.replaceChildren(); const lc = local && localSilver(local);
       const brief=$('silverLocalBrief'), row=lc?.rows.find(r=>r.grade==='999');
-      if(brief)brief.textContent=row?'999 بيع '+nf(row.sell)+' جنيه / جرام · شراء '+nf(row.buy)+' · آي صاغة · وحدة الجرام مستنتجة · '+when(lc.sourceTime)+' القاهرة':'المحلي غير متاح أو أقدم من 24 ساعة؛ لا تحويل من العالمي';
+      if(brief){brief.replaceChildren();if(row){const p=document.createElement('div');p.className='silver-brief';[['بيع',row.sell],['شراء',row.buy]].forEach(([l,v])=>{const c=document.createElement('div');const s=document.createElement('span');s.textContent=l;const b=document.createElement('b');b.textContent=nf(v);c.append(s,b);p.append(c);});const n=document.createElement('p');n.className='x-note';n.textContent='فضة 999 • جنيه للجرام • آي صاغة • '+when(lc.sourceTime);brief.append(p,n);}else brief.textContent='المحلي غير متاح أو أقدم من 24 ساعة؛ لا تحويل من العالمي';}
       if (lc) {
         const t = document.createElement('table'); t.className = 'silver-t';
         const h = t.insertRow(); ['العيار', 'شراء (جنيه/جرام)', 'بيع (جنيه/جرام)'].forEach(x => { const c = document.createElement('th'); c.textContent = x; h.append(c); });

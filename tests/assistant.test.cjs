@@ -6,7 +6,7 @@ test('Arabic guide routes real program questions, unsafe requests and unknown qu
 test('price responses use shared dated reference and exclude missing/stale inputs',()=>{
  const now=Date.parse('2026-11-21T12:00:00Z'),sourceTime='2026-11-21T11:00:00Z',sources={cbe:{status:'available',sell:53.8629,quoteDate:'2026-11-19'},misr:{status:'available',sell:999,sourceTime},isagha:{status:'available',sourceTime,'24':{sell:6400},'21':{sell:5600}},gold:{status:'available',sourceTime,sell:4000}};
  let s=H.priceAnswer(sources,Q,now);assert.match(s,/53.86/);assert.match(s,/5,600/);assert.match(s,/مؤرّخ/);assert.doesNotMatch(s,/999/);
- delete sources.cbe;s=H.priceAnswer(sources,Q,now);assert.match(s,/لا بديل تلقائي/);
+ delete sources.cbe;s=H.priceAnswer(sources,Q,now);assert.match(s,/مفيش بديل تلقائي/);
  sources.isagha.sourceTime='2025-01-01T00:00:00Z';s=H.priceAnswer(sources,Q,now);assert.doesNotMatch(s,/5,600/);assert.match(s,/أقدم من 24 ساعة/);
 });
 test('guide has safe internal paths, no unsupported autonomous functions',()=>{

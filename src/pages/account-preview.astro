@@ -24,6 +24,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 #ac .items .x-btn{padding:7px 14px;font-size:14px}
 #ac details{margin-top:16px;text-align:right}#ac details li{margin-top:6px;line-height:1.8}
 #ac .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+#ac .x-btn.wide{width:100%}
+#ac .link-btn{background:none;border:0;color:#a2dbed;text-decoration:underline;font:inherit;font-size:14px;padding:8px;cursor:pointer;min-height:44px}
+#ac .pw-box{position:relative;display:block}#ac .pw-box input{width:100%;padding-left:70px;padding-right:70px}
+#ac .pw-eye{position:absolute;left:6px;margin-top:4px;top:50%;translate:0 -50%;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--x-line);background:#ffffff0d;color:var(--x-gold-hot);font:inherit;font-size:13px;cursor:pointer}
 #ac{padding-bottom:150px}
 </style>
 <style is:global>
@@ -45,10 +49,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <div class="tabs" role="tablist" style="margin-top:14px"><button type="button" class="x-btn" id="tabIn" role="tab">دخول</button><button type="button" class="x-btn ghost" id="tabUp" role="tab">حساب جديد</button></div>
 <form id="authForm" novalidate>
 <label class="x-field">البريد الإلكتروني<input id="em" class="em" type="email" autocomplete="email" inputmode="email"></label>
-<label class="x-field" id="pwWrap">كلمة السر<input id="pw" class="pw" type="password" autocomplete="current-password"></label>
+<label class="x-field" id="pwWrap">كلمة السر<span class="pw-box"><input id="pw" class="pw" type="password" autocomplete="current-password"><button type="button" class="pw-eye" id="pwEye" aria-label="إظهار كلمة السر" aria-pressed="false">إظهار</button></span></label>
 <p class="x-note" id="pwHint" hidden>8 أحرف على الأقل.</p>
-<div class="row"><button class="x-btn" id="go" type="submit">دخول</button></div>
-<div class="row"><button type="button" class="x-btn ghost" id="forgot">نسيت كلمة السر</button></div>
+<div class="row"><button class="x-btn wide" id="go" type="submit">دخول</button></div>
+<div class="row"><button type="button" class="link-btn" id="forgot">نسيت كلمة السر؟</button></div>
 </form>
 <div id="msg" class="msg" role="status" aria-live="polite" hidden></div>
 </div>

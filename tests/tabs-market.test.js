@@ -21,7 +21,7 @@ function setup(hash = '') {
   const tabs = [mkTab('market'), mkTab('analysis'), mkTab('live')];
   const panes = {};
   ['market', 'analysis', 'live'].forEach(n => { panes['pane-' + n] = { hidden: n !== 'market' }; });
-  const h1 = { textContent: 'سعر الذهب الآن' };
+  const h1 = { textContent: 'السوق' };
   const scriptsAppended = [];
   const scrollCalls = [];
   const rafQueue = [];
@@ -72,7 +72,7 @@ test('clicking التحليل switches panes, sets state, hash and titles, lazy-
   assert.equal(s.tabs[1].tabIndex, 0);
   assert.equal(s.tabs[0].tabIndex, -1);
   assert.equal(s.context.location.hash, '#analysis');
-  assert.equal(s.h1.textContent, 'تحليل الذهب');
+  assert.equal(s.h1.textContent, 'التحليل');
   assert.match(s.context.document.title, /تحليل الذهب/);
   assert.deepEqual(s.scriptsAppended, ['/js/analytics.js?v=TESTV']);
   await tick();
@@ -103,7 +103,7 @@ test('returning to السوق restores its identity', () => {
   assert.equal(s.panes['pane-live'].hidden, false);
   s.tabs[0].click();
   assert.equal(s.panes['pane-market'].hidden, false);
-  assert.equal(s.h1.textContent, 'سعر الذهب الآن');
+  assert.equal(s.h1.textContent, 'السوق');
   assert.match(s.context.document.title, /سعر الذهب اليوم/);
 });
 

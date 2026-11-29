@@ -65,7 +65,7 @@
     cardPrice('price24',a,a?.['24']?.sell,'جنيه / جرام');
     cardPrice('price21',a,a?.['21']?.sell,'جنيه / جرام');
     $('bankLabel').textContent='الدولار بالمركزي';
-    $('priceBank').textContent=b?b.value+' جنيه / دولار':'غير متاح';
+    {const el=$('priceBank');el.replaceChildren();if(b){el.append(String(b.value));const u=document.createElement('small');u.className='price-unit';u.textContent='جنيه للدولار';el.append(u);}else el.textContent='غير متاح';}
     cardPrice('priceOunce',g,g?.sell,'دولار / أونصة');
     const quality=assess(state.sources);
     const result=quality.usable?calculate(g.sell,b.sell,a['24'].sell,a['21'].sell):null;
@@ -74,8 +74,8 @@
     {const imp=result?result.implied:impliedFromGold(state.sources);$('implied').textContent=fmt(imp);$('impliedNote').textContent=Number.isFinite(imp)?'رقم محسوب: سعر بيع جرام 24 عند الصاغة (آي صاغة) ÷ قيمة الجرام العالمي بالدولار. ده المعروف بين الناس بدولار الصاغة، وهو مش سعر دولار مُعلن من أي جهة، وبيتأثر بعرض وطلب سوق الذهب نفسه. مش داخل فيه سعر البنك.':'';}
     if ($('impVal')) {
       const st = impliedStatus(state.sources), when = v => v ? new Date(v).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' (القاهرة)' : 'بدون وقت';
-      $('impVal').textContent = Number.isFinite(st.value) ? st.value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' جنيه للدولار' : 'غير متاح';
-      { const ts = st.parts.map(x => Date.parse(x.time)).filter(Number.isFinite); const el = $('impShort'); if (el) el.textContent = Number.isFinite(st.value) && ts.length ? 'من ذهب عيار 24 عند الصاغة والأونصة العالمية • أقدم قراءة ' + new Date(Math.min(...ts)).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' (القاهرة)' : 'غير محسوب الآن: قراءة ناقصة أو أقدم من ' + st.maxAgeHours + ' ساعة'; }
+      { const el = $('impVal'); el.replaceChildren(); if (Number.isFinite(st.value)) { el.append(st.value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })); const u = document.createElement('small'); u.className = 'price-unit'; u.textContent = 'جنيه للدولار'; el.append(u); } else el.textContent = 'غير متاح'; }
+      { const ts = st.parts.map(x => Date.parse(x.time)).filter(Number.isFinite); const el = $('impShort'); if (el) el.textContent = Number.isFinite(st.value) && ts.length ? 'أقدم قراءة ' + new Date(Math.min(...ts)).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'غير محسوب الآن: قراءة ناقصة أو أقدم من ' + st.maxAgeHours + ' ساعة'; }
       $('impIn').replaceChildren(...st.parts.map(x => { const li = document.createElement('li'); li.textContent = x.label + ': ' + (x.v > 0 ? x.v.toLocaleString('en-US', { maximumFractionDigits: 2 }) + (x.key === 'ounce' ? ' دولار للأونصة' : ' جنيه للجرام') : '—') + ' • وقت المصدر: ' + when(x.time) + (x.ok ? ' • صالح' : ' • ' + x.why); return li; }));
       $('impWhy').textContent = Number.isFinite(st.value) ? 'محسوب من القراءتين فوق فقط، وكلتاهما أحدث من ' + st.maxAgeHours + ' ساعة. مش بيستخدم سعر البنك، فبيظهر حتى لو سعر البنك قديم. المواقع بتختلف: بعضها بيحسبه بسعر البيع وبعضها بسعر الشراء، والحساب هنا بسعر البيع.' : 'مش بنحسبه لأن ' + st.parts.filter(x => !x.ok).map(x => x.label + ' ' + x.why).join(' و') + '. بنحسبه بس لو القراءتين أحدث من ' + st.maxAgeHours + ' ساعة. سعر البنك مش شرط.';
     }

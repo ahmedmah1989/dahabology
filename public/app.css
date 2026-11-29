@@ -411,7 +411,7 @@ html[data-motion="paused"] *,html[data-motion="paused"] *::before,html[data-moti
 main.wrap:has(+footer){padding-bottom:32px}
  /* The fixed Tut launcher reaches ~182px up from the viewport bottom on the left; lift the
     footer's last line fully above it at full scroll so its links stay readable and tappable. */
- footer{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ footer{padding-bottom:12px}
  .x-field input,.x-field select{min-height:46px;font-size:16px}
 }
 
@@ -659,3 +659,25 @@ footer .dhb-footer-link{background:none;border:0;padding:0;margin:0;font:inherit
 .ivx details.invd{background:none!important;border:0!important;border-top:1px dashed #ffffff22!important;box-shadow:none!important;margin:0!important;padding:0!important;border-radius:0!important}
 .ivx details.invd>summary{background:none!important;border:0!important;box-shadow:none!important;min-height:44px!important;padding:10px 12px!important;font-size:14px!important;display:flex;align-items:center}
 .ivx details.invd>p,.ivx details.invd>div{padding:0 12px 10px!important;margin:0!important}
+.ounce-line .price-unit{display:inline!important}.market-reference-grid h2{font-size:16px!important;line-height:1.5}
+/* Analysis: three reads as full-text cards that open their explanation in place */
+.x-reads{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.x-read{aspect-ratio:auto!important;border-radius:14px!important;min-height:84px;padding:10px 6px!important;justify-content:flex-start!important}
+.x-read[aria-pressed=true]{border-color:var(--x-gold-hot);background:#efc66c22}
+.read-pane>summary{display:none!important}
+.read-pane:not([open]){display:none!important}
+.today-unit{display:block;font-size:14px;color:var(--x-muted)}
+.today-oz{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 10px;margin:12px 0 4px;padding-top:10px;border-top:1px solid var(--x-edge);font-size:14px;color:var(--x-muted)}
+.today-oz>b{color:#fff;font-size:18px;direction:ltr;unicode-bidi:isolate}
+.today-oz .today-change{display:inline-flex;gap:4px;font-size:13px}.today-oz .today-change b{font-size:15px}
+#analysis details.x-more h3{font-size:16px;color:var(--x-gold-hot);margin:16px 0 6px}
+/* Indicator list: one clear row each, label then value */
+#analysis ul.ind{display:flex!important;flex-direction:column;gap:0;padding:0;margin:12px 0 0}
+#analysis ul.ind li{display:flex!important;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 4px!important;border:0!important;border-bottom:1px solid var(--x-edge)!important;border-radius:0!important;background:none!important;text-align:start!important;min-height:0!important}
+#analysis ul.ind li b{font-size:15px!important;text-align:end;line-height:1.5}
+#analysis ul.ind li span{font-size:13px!important;color:var(--x-muted);flex:0 0 42%}
+/* Calculator on phones: one live result under the inputs (no second ring), breakdown only once there is a result */
+@media(max-width:600px){#calculator>.x-hero.sm{display:none}.x-livecalc:not([hidden]){font-size:15px;padding:10px 14px}.x-livecalc b{font-size:22px}}
+#calculator>.x-card:has(#cBreak:empty){display:none}
+@media(max-width:600px){main.wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))}}
+.x-livecalc b{direction:rtl!important}

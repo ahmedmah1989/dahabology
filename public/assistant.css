@@ -12,3 +12,10 @@
 /* PR-B tap targets: the help-hint close button keeps its size; an invisible extension toward the pill makes the hit width 40px */
 .help-hint-compact #helpHintDismiss{position:relative}
 .help-hint-compact #helpHintDismiss::after{content:'';position:absolute;top:0;bottom:0;left:-16px;right:0}
+/* Tut in the sticky header on inner pages */
+header.x-top:has(.help-launcher){grid-template-columns:auto minmax(0,1fr) 44px 44px}
+header.x-top:has(.help-launcher):not(:has(.x-refresh)){grid-template-columns:auto minmax(0,1fr) 44px}
+.help-launcher.in-head{position:static;width:44px;height:44px;padding:0;border-radius:50%;animation:none;box-shadow:none;font-family:inherit}
+.help-launcher.in-head img{width:40px;height:40px}
+.help-launcher.in-head span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.help-launcher.in-head.scroll-away,.help-launcher.in-head.field-focus{visibility:visible;opacity:1}

@@ -89,7 +89,7 @@
     if (vatBad) { v.textContent = 'نسبة الضريبة لازم تكون صفر أو رقم أكبر. سيبها فاضية لو مش عارفها.'; v.className = 'x-verdict warn'; ['invGold', 'invExtra', 'invPerGram', 'invMaking', 'invTax', 'invResale', 'invLoss'].forEach(id => set(id, '—')); set('invSplitNote', ''); return; }
     if (!r) { v.textContent = 'اكتب الوزن والمبلغ لتظهر النتيجة'; v.className = 'x-verdict'; ['invGold', 'invExtra', 'invPerGram', 'invMaking', 'invTax', 'invResale', 'invLoss'].forEach(id => set(id, '—')); set('invSplitNote', ''); return; }
     if (r.belowGold) { v.textContent = 'المبلغ أقل من قيمة الذهب بهذا السعر. راجع الوزن أو العيار أو سعر الجرام. الأرقام تحت تقدير من اللي كتبته، مش فاتورة متحقق منها.'; v.className = 'x-verdict warn'; }
-    else { v.textContent = 'دفعت ' + egp(r.extra) + ' فوق قيمة الذهب'; v.className = 'x-verdict'; }
+    else { v.textContent = 'دفعت ' + egp(r.extra) + ' فوق قيمة الذهب، يعني ' + egp(r.extraPerGram) + ' للجرام'; v.className = 'x-verdict'; }
     set('invGold', egp(r.gold)); set('invExtra', r.belowGold ? '—' : egp(r.extra) + ' (\u2066' + nf(r.extraPercent, 1) + '%\u2069)'); set('invPerGram', r.belowGold ? '—' : egp(r.extraPerGram, 2));
     const vatBlank = $('invVat').value.trim() === '', vatPct = num($('invVat').value);
     // Blank VAT stays unknown: the split is not shown. A typed percentage (including 0) gives a conditional split, stated next to it.

@@ -1,6 +1,5 @@
 <section id="analysis" class="analytics">
-<p class="x-lead">ملخص اليوم أولًا، ثم الاتجاه والمخاطر وتفاصيل الأرقام.</p>
-<section class="x-card today-brief" aria-labelledby="analysisDate"><p class="x-sub" id="analysisDate">تحليل اليوم</p><h2>الصورة من آخر حركة للسعر</h2><b class="today-price" id="analysisNow">—</b><p id="analysisDayState" class="x-note" role="status">انتظار قراءة اليوم…</p><div class="today-change"><b id="analysisMove">—</b><span id="analysisMoveLabel">عن آخر قراءة يومية</span></div><details class="x-more today-how"><summary>كيف تُقرأ هذه الأرقام؟</summary><p id="analysisBasis" class="x-note"></p></details></section>
+<section class="x-card today-brief" aria-labelledby="analysisDate"><p class="x-sub" id="analysisDate">تحليل اليوم</p><h2>جرام عيار 21 النهارده</h2><b class="today-price" id="analysis21">—</b><span class="today-unit">جنيه للجرام (سعر البيع)</span><div class="today-oz"><span>الأونصة العالمية</span><b id="analysisNow">—</b><span class="today-change"><b id="analysisMove">—</b> <span id="analysisMoveLabel">عن آخر قراءة يومية</span></span></div><p id="analysisDayState" class="x-note" role="status">انتظار قراءة اليوم…</p><details class="x-more today-how"><summary>كيف تُقرأ هذه الأرقام؟</summary><p id="analysisBasis" class="x-note"></p></details></section>
 <p id="analysisFxBasis" class="x-note"></p>
 <div class="x-reads" role="group" aria-label="قراءات السوق">
 <button type="button" class="x-read" data-open="read1"><span>السعر مقابل العالمي</span><span class="tag none" id="t1">—</span></button>
@@ -10,9 +9,9 @@
 <div class="signal" id="signal" aria-live="polite"><div class="head" id="sigHead">تجهيز القراءة…</div><p id="sigText"></p><ol class="plan" id="plan"></ol></div>
 <div hidden><input id="loc"><input id="bud"><b id="f21"></b><b id="diff"></b><b id="gramsLegacy"></b><input id="oz"><input id="usd"><span id="prog"></span></div>
 
-<details class="x-more" id="read1" name="read"><summary>السعر المحلي قريب من القيمة العالمية؟</summary><p id="c1"></p><p class="x-note" style="text-align:start">مقارنة مرجعية من الأونصة وسعر بيع متوسط سوق المركزي بتاريخ نشره، وليست سعر صرف لحظيًا. حدود 2% و4% تقديرية.</p></details>
-<details class="x-more" id="read2" name="read"><summary>اتجاه السعر (متوسط 50 و200 يوم)</summary><p id="c2"></p><p class="x-note" style="text-align:start">وصف للاتجاه من السلسلة المرجعية؛ ليس اختبارًا لاستراتيجية تداول.</p></details>
-<details class="x-more" id="read3" name="read"><summary>افهم المخاطر قبل القرار</summary><p id="c3"></p><p>الاتجاه الصاعد لا يمنع الهبوط. راجع التذبذب وأكبر تراجع في الفترة، وافصل المبلغ الذي تحتاجه قريبًا عن أي مبلغ تدخره في الذهب.</p></details>
+<details class="x-more read-pane" id="read1" name="read"><summary>السعر المحلي قريب من القيمة العالمية؟</summary><p id="c1"></p><p class="x-note" style="text-align:start">مقارنة مرجعية من الأونصة وسعر بيع متوسط سوق المركزي بتاريخ نشره، وليست سعر صرف لحظيًا. حدود 2% و4% تقديرية.</p></details>
+<details class="x-more read-pane" id="read2" name="read"><summary>اتجاه السعر (متوسط 50 و200 يوم)</summary><p id="c2"></p><p class="x-note" style="text-align:start">وصف للاتجاه من السلسلة المرجعية؛ ليس اختبارًا لاستراتيجية تداول.</p></details>
+<details class="x-more read-pane" id="read3" name="read"><summary>افهم المخاطر قبل القرار</summary><p id="c3"></p><p>الاتجاه الصاعد لا يمنع الهبوط. راجع التذبذب وأكبر تراجع في الفترة، وافصل المبلغ الذي تحتاجه قريبًا عن أي مبلغ تدخره في الذهب.</p></details>
 
 <div class="x-card"><h2>الأونصة في 12 شهر</h2>
   <div class="chart"><div id="chart">تحميل البيانات…</div>
@@ -28,17 +27,6 @@
     <li><b id="iVol">—</b><span>التذبذب محسوبًا لسنة، من آخر 60 قراءة يومية</span></li>
   </ul>
 </div>
-
-<details class="x-more"><summary>مقارنة الفترات</summary>
-  <div class="tblw" style="background:none;border:0;box-shadow:none"><table class="per">
-    <thead><tr><th>من</th><th>الأونصة وقتها</th><th>التغير</th><th>عيار 21 (قيمة عالمية) وقتها</th><th>التغير</th></tr></thead>
-    <tbody id="perBody"><tr><td colspan="5">تحميل البيانات…</td></tr></tbody>
-  </table></div>
-  <p class="muted-note" id="perNote"></p></details>
-
-<details class="x-more"><summary>السعر ممكن يروح فين؟</summary>
-  <p>ثلاث طرق مستقلة، كل واحدة تجاوب على سؤال مختلف. التحويل لعيار 21 لا يشمل علاوة السوق أو رسوم المنتج.</p>
-  <ul class="rng" id="rngBox"><li>تحميل البيانات التاريخية…</li></ul></details>
 
 <details class="x-more"><summary>قارن بسعر شرائك</summary>
   <div class="x-karats" role="group" aria-label="اختر العيار" style="margin-top:6px">
@@ -58,13 +46,25 @@
   </div>
   <p class="x-note" style="text-align:start">المقارنة بسعر شراء التاجر المعروض. أضف الرسوم إلى سعر شرائك لتقدير الفرق عن إجمالي ما دفعته، وراجع أي استرداد للمصنعية حسب شروط المنتج. البيانات على جهازك فقط.</p></details>
 
-<details class="x-more"><summary>راجع نفسك قبل قرار الشراء</summary>
+<details class="x-more"><summary>تفاصيل أكتر</summary>
+<h3>مقارنة الفترات</h3>
+  <div class="tblw" style="background:none;border:0;box-shadow:none"><table class="per">
+    <thead><tr><th>من</th><th>الأونصة وقتها</th><th>التغير</th><th>عيار 21 (قيمة عالمية) وقتها</th><th>التغير</th></tr></thead>
+    <tbody id="perBody"><tr><td colspan="5">تحميل البيانات…</td></tr></tbody>
+  </table></div>
+  <p class="muted-note" id="perNote"></p>
+
+<h3>السعر ممكن يروح فين؟</h3>
+  <p>ثلاث طرق مستقلة، كل واحدة تجاوب على سؤال مختلف. التحويل لعيار 21 لا يشمل علاوة السوق أو رسوم المنتج.</p>
+  <ul class="rng" id="rngBox"><li>تحميل البيانات التاريخية…</li></ul><h3>راجع نفسك قبل قرار الشراء</h3>
   <ul class="plain">
     <li>الفلوس مطلوبة قريبًا لالتزام أساسي. الذهب قد يتراجع وقت احتياجك للبيع، واحتياج السيولة أهم من قراءة المؤشرات.</li>
     <li>الفلوس سلف أو دين.</li>
     <li>الشراء لتعويض خسارة. لا تزد فوق الخطة لما السعر ينزل؛ الخطة تتحدد قبل الشراء وتتنفذ كما هي.</li>
     <li>قارن المصنعية وفرق البيع والشراء وشروط التغليف، ولا تعتمد على سعر الجرام وحده.</li>
   </ul></details>
+
+
 
 <p class="x-note">الخط المتصل والمؤشرات التاريخية من قراءات يومية مرجعية، وليست إغلاقات بورصة موثقة. النقطة والخط المتقطع يمثلان آخر قراءة خلال اليوم عند توفرها. ليست توقعًا مضمونًا ولا نصيحة استثمار شخصية. <a href="#method">طريقة الحساب ←</a></p>
 <span id="historyQuality" hidden></span><span id="historyAuditStatus" hidden></span>
