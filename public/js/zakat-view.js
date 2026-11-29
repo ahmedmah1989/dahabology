@@ -34,14 +34,24 @@
   var RS={'zakatable wealth is below nisab on the zakat date':'المجموع أقل من النصاب (85 جراماً عيار 21، أي 74.375 جراماً ذهباً خالصاً).','no item counts as zakatable under the answers given (adornment exemption)':'لا شيء تجب زكاته وفق الإجابات (إعفاء حلي الزينة).'};
   
   function ar(b) { for (var i = 0; i < AR.length; i++) if (AR[i][0].test(b)) return AR[i][1]; return b; }
-  function D(x) { return '<bdi dir="ltr">' + esc(x) + '</bdi>'; }
+  var GM = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var HM = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+  // '2026-04-10' -> '10 أبريل 2026 (22 شوال 1447 هـ)'. The Hijri date matters because the hawl is Hijri.
+  function D(x) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(x || ''));
+    if (!m) return '<bdi dir="ltr">' + esc(x) + '</bdi>';
+    var g = (+m[3]) + ' ' + GM[+m[2] - 1] + ' ' + m[1];
+    var Z = root.DHB_ZAKAT, h = Z && Z.toHijri ? Z.toHijri(x) : null;
+    return esc(g) + (h ? ' (' + h.d + ' ' + HM[h.m - 1] + ' ' + h.y + ' هـ)' : '');
+  }
+  function money(n) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   // labels: { itemId: 'name' } so a per-item message names the item
   function html(r, labels) {
     labels = labels || {};
     var fix = function (b) { var m = /^([^:]+): /.exec(b); var lab = m && labels[m[1]]; return (lab ? lab + ': ' : '') + ar(m && labels[m[1]] ? b.slice(m[0].length) : b); };
     var h;
     if (r.status === 'blocked') h = '<h2>لا نعطي رقماً الآن</h2><ul>' + r.blockers.map(function (b) { return '<li>' + esc(fix(b)) + '</li>'; }).join('') + '</ul>';
-    else if (r.due) h = '<h2>الزكاة مستحقة وفق هذه القواعد</h2><p class="x-note">المبلغ: <b>' + r.amount.toFixed(2) + '</b> جنيه، وهو 2.5% من المجموع كله (' + r.base.toFixed(2) + ' جنيه).<br>آخر يوم زكاة: ' + D(r.zakatDateOccurrence) + '<br>اكتمل الحول الهجري بتاريخ ' + D(r.hawlCompleteOn) + ' وهو قبل يوم الزكاة، وبلغ النصاب في ' + D(r.nisabReachedOn) + '.</p>';
+    else if (r.due) h = '<h2>الزكاة مستحقة وفق هذه القواعد</h2><p class="x-note">المبلغ: <b>' + money(r.amount) + '</b> جنيه، وهو 2.5% من المجموع كله (' + money(r.base) + ' جنيه).<br>آخر يوم زكاة: ' + D(r.zakatDateOccurrence) + '<br>اكتمل الحول الهجري بتاريخ ' + D(r.hawlCompleteOn) + ' وهو قبل يوم الزكاة، وبلغ النصاب في ' + D(r.nisabReachedOn) + '.</p>';
     else h = '<h2>لا زكاة مستحقة الآن وفق هذه القواعد</h2><p class="x-note">' + esc(RS[r.reason] || (/full Hijri year/.test(r.reason || '') ? 'لم يتم حول هجري كامل من بلوغ النصاب حتى آخر يوم زكاة.' : r.reason) || '') + '</p>';
     if (r.ruleSources) h += '<p class="x-note">ليست فتوى ولم يراجعها عالم. كل قاعدة منسوبة لمصدرها في قسم المصادر، وليست رأياً واحداً لعالم واحد.</p>';
     return h;
@@ -62,7 +72,7 @@
     var fix = function (b) { var m = /^([^:]+): /.exec(b); var lab = m && labels[m[1]]; return lab ? lab + ': ' + b.slice(m[0].length) : b; };
     var h;
     if (r.status === 'blocked') h = '<h2>لا نعطي رقماً الآن</h2><ul>' + r.blockers.map(function (b) { return '<li>' + esc(fix(b)) + '</li>'; }).join('') + '</ul>';
-    else if (r.due) h = '<h2>الزكاة مستحقة</h2><p class="x-note">المبلغ: <b>' + r.amount.toFixed(2) + '</b> جنيه، وهو 2.5% من المجموع (' + r.base.toFixed(2) + ' جنيه).<br>عن الحول المنتهي يوم ' + D(r.zakatDateOccurrence) + '، وبلغ المال النصاب يوم ' + D(r.nisabReachedOn) + '.' + (r.nextHawlEnd ? '<br>الحول القادم يكتمل يوم ' + D(r.nextHawlEnd) + '.' : '') + '<br>لو كنت أخرجت زكاة هذا الحول بالفعل، فلا شيء عليك الآن حتى الحول القادم.</p>';
+    else if (r.due) h = '<h2>الزكاة مستحقة</h2><p class="x-note">المبلغ: <b>' + money(r.amount) + '</b> جنيه، وهو 2.5% من المجموع (' + money(r.base) + ' جنيه).<br>عن الحول المنتهي يوم ' + D(r.zakatDateOccurrence) + '، وبلغ المال النصاب يوم ' + D(r.nisabReachedOn) + '.' + (r.nextHawlEnd ? '<br>الحول القادم يكتمل يوم ' + D(r.nextHawlEnd) + '.' : '') + '<br>لو كنت أخرجت زكاة هذا الحول بالفعل، فلا شيء عليك الآن حتى الحول القادم.</p>';
     else h = '<h2>لا زكاة مستحقة الآن</h2><p class="x-note">' + esc(r.reason || '') + (r.firstEligibleAfter ? '<br>يكتمل الحول يوم ' + D(r.firstEligibleAfter) + '.' : '') + '</p>';
     return h + '<p class="x-note">' + esc(r.notice || 'كل قاعدة هنا منقولة من فتوى للأزهر الشريف أو دار الإفتاء المصرية.') + '</p>' + rulingsHtml(r.rulings);
   }
