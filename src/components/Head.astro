@@ -1,6 +1,6 @@
 ---
 import { B, ASSET_VERSION } from '../lib/site.js';
-const { title, description, path = '', theme = '#0b1729' } = Astro.props;
+const { title, description, path = '', theme = '#020d30' } = Astro.props;
 // SITE_URL is set only for the real address. Without it this is a trial build: keep it out of search engines.
 const published = !!process.env.SITE_URL;
 const url = new URL(B + path, Astro.site).href;
