@@ -12,14 +12,14 @@ Method name in code: `elewa-annual-date`. Built on Dr. Basem Elewa's individual-
 | What exists on the zakat date counts, whether it rose or fell; no hawl per addition | LinkedIn posts 2025-01-02, 2024-09-01 | Yes |
 | Adornment exemption conditions (lawful, present use, customary amount, wearable); broken jewelry zakatable with a new hawl from the break | Contemporary zakat issues symposium (al-Zuhayli, Fiqh al-Islami) | No, borrowed |
 | Change of purpose to saving or trade starts the hawl at the intention date | Dar al-Ifta Egypt fatwa 20631 (quoting Ibn Qudama) | No, borrowed |
-| Broken jewelry kept for repair | Malik (Muwatta 675) vs symposium: they differ | Not addressed, engine blocks |
+| Broken jewelry kept for repair | Separate scopes, no conflict: recasting needed = zakat (encyclopedia, symposium); solder-fixable with repair intent = no zakat (encyclopedia, Malik) | Not addressed by Elewa; engine blocks (no amount) until a fixability answer is modeled |
 | 2-day sighting margin on the hawl end | Dahabology product gate | Not fiqh |
 
 ## Engine behavior on gaps (fails closed, no amount given)
 - First hawl, total may have dipped below nisab: BLOCKED unless the user confirms it stayed at or above nisab. Elewa (Baheth 474403 ~07:01) says not to follow in-year changes when using a fixed date, but nothing found from Elewa addresses a first-year dip, so that statement is quoted here and NOT extended. The schools differ (Kuwaiti Fiqh Encyclopedia vol. 18, "ma yaqta hukm al-hawl": Maliki, Shafii, Hanbali and Zufar require the nisab all year for gold and silver; Hanafi require it at both ends only). None of this is Elewa. Needs a specialist.
 - Later years: earlier years' payment status not modeled; user must confirm settled.
 - Zakat date on Hijri day 30 when the month has 29 days: no source found. The account UI asks for a fixed day 1 to 29 (Elewa tells each person to pick a fixed date, e.g. 1 Ramadan). The engine still blocks if day 30 is given and absent, and if the nisab date is day 30 with no day 30 a year later.
-- Broken jewelry kept for repair: blocked. Shafii sources (al-Bayan; al-Hawi) and Hanbali (Kashshaf al-Qina) differ from each other and from Malik, and all assume intention-of-use rules, not Elewa's intention-at-purchase rule.
+- Broken jewelry kept for repair: blocked (no amount). The sources split by case (recasting needed vs solder-fixable, then intent, see the section below); the engine does not model that split yet. Elewa gives no ruling for broken jewelry.
 - Sold items, debts beyond one net figure, cash history: not modeled.
 - Legacy `zakat()` multi-method function stays as a comparison tool; it has no defaults and blocks unless every method is chosen.
 
@@ -59,16 +59,20 @@ Neither side is chosen here. No amount is shown for a case without a recorded so
 | First-year dip below nisab | silent | schools split; Elewa silent | No source on his side; engine blocks until user confirms stayed above |
 | Additions during the year | silent | schools split; Elewa pools on the fixed day | Open, per-lot kept |
 | Worn jewelry | silent | schools split; Elewa by purchase intent | Open |
-| Broken jewelry for repair | silent | schools and Malik exempt repair-intent pieces; the symposium item as fetched does not mention repair intent, so whether it covers it is unresolved (not shown to contradict); Elewa silent | Coverage unresolved, engine blocks |
+| Broken jewelry for repair | silent | Separate scopes, no conflict: needs melting/recasting = zakat from the break (encyclopedia, symposium item d); solder-fixable with repair intent = no zakat (Maliki, Shafii, Hanbali, Malik); solder-fixable with bullion/hoard intent = zakat; no intent = Shafii zakat, Maliki none. Elewa silent | Engine blocks until a fixability answer is modeled; not implemented |
 | Hijri day 30 | silent | none | Open, engine blocks |
 
-## Broken jewelry kept for repair: Shafii primary text (added 2026-11-29)
+## Broken jewelry: repair versus recasting (corrected 2026-11-29)
 
-Source: al-Mawardi, al-Hawi al-Kabir, "Bab zakat al-hulli" (https://www.islamweb.net/ar/library/content/94/1275/), commentary on al-Shafii's "if her jewelry breaks, no zakat in it". Three cases:
-- Small break, still wearable: same as sound jewelry (follows the jewelry ruling, which has two Shafii sayings).
-- Large break that prevents wearing: (1) owner treats it as hoarded wealth: zakat due, one saying; (2) owner intends to repair and add work: it keeps the ruling of jewelry; (3) no intent to repair or keep: al-Shafii's text keeps it as jewelry, his companions say it is hoarded wealth and zakat is due.
-Status: "intent to repair" is a Shafii-supported case (jewelry ruling), consistent with Malik (Muwatta). The Dar al-Ifta press item (youm7, 2024-11-14, secondary) says a broken piece loses the exemption, without discussing repair intent: silent, not a contradiction. The product needs an explicit "intent to repair" answer from the user; undecided means no amount.
-Not found: a primary Dar al-Ifta page on repair intent. Fetched and checked: Dar al-Ifta 22484 (2025-12-28, adornment exempt, savings/investment zakatable, no broken-jewelry discussion).
+Separate factual scopes, not a conflict. Kuwaiti Fiqh Encyclopedia vol. 18 p. 115, "حكم انكسار الحلي" (https://shamela.ws/book/11430bu/10860 and /10861), among those who exempt worn jewelry:
+- Break does not stop wearing: no effect, no zakat (Shafii, Hanbali; Hanbali adds: unless he intends to stop wearing it).
+- Break stops wearing and needs melting and recasting ("سبك وصوغ"): zakat due, hawl from the break (Maliki, Shafii).
+- Break stops wearing but no recasting needed, fixable by soldering ("الإلحام"): intent to make it bullion or hoard it = zakat from the break (Maliki, Shafii); intent to repair = no zakat (Maliki, Shafii, Hanbali); no intent = zakat per Shafii, none per Maliki, Hanbali none if the break prevents use absolutely.
+Symposium item d (https://shamela.ws/new.php/book/384/7703): zakat on shattered jewelry usable only after melting and recasting, new hawl from the break. Same scope as the recasting case; it does not address soldering. Malik, Muwatta (https://www.islamweb.net/ar/library/content/7/600/): broken gold the owner wants to repair and wear is like household goods, no zakat. Same scope as the soldering plus repair case.
+al-Mawardi, al-Hawi al-Kabir (https://www.islamweb.net/ar/library/content/94/1275/): large break preventing wear: hoard intent = zakat, one saying; intent to repair and add work = the jewelry ruling, which has two Shafii sayings (not an outright exemption); no intent = al-Shafii keeps jewelry status, his companions say zakat. It does not separate soldering from recasting.
+Secondary: youm7 report of a Dar al-Ifta fatwa secretary (2024-11-14) says a broken piece loses the exemption and does not discuss repair intent (silent). Dar al-Ifta 22484 (2025-12-28) does not discuss breakage.
+Elewa-method: Elewa's fetched material has no broken-jewelry ruling. Using these attributed sources to supplement it is an open scope question; nothing here claims Elewa said it.
+Engine: unchanged. Repair is blocked, recasting-and-sell computes. The recast/solder question plus intent is not modeled.
 
 ## Hijri day 30
 
