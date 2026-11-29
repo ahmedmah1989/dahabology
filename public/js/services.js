@@ -29,7 +29,7 @@
  // Names as people say them: Arabic brand names, and "آل حسن" with its price source as a small note.
  const BRAND_AR={'El Galla':'الجلا','BTC':'بي تي سي','Gold Era':'جولد إيرا'};
  const brandName=b=>BRAND_AR[b]||b||'';
- const storeName=s=>String(s||'').replace(/\s*عبر\s+.+$/,'');
+ const storeName=s=>{const n=String(s||'').replace(/\s*عبر\s+.+$/,'');return BRAND_AR[n]||n;};
  const storeVia=s=>{const m=/عبر\s+(.+)$/.exec(s||'');return m?'السعر منقول من '+m[1]:'';};
  const weight=c=>c.kind==='ounce'?'أونصة ترويسية ≈ 31.1035 جرام':c.weight+' جرام';
  async function load(path){const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);try{const r=await fetch(path+'?t='+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)throw Error();return await r.json();}finally{clearTimeout(timer);}}
@@ -147,7 +147,7 @@
    const available=productRows(data,id).filter(o=>displayable(o));
    const representative=available.find(o=>o.inStock===true)||available.find(o=>o.inStock!==false)||available[0];
    const link=element('a','product-summary-card');link.href=(window.DHB_BASE||'')+'products/'+id+'/';
-   link.append(element('span','label',c.name),element('strong','summary-price',representative?f(representative.listedPrice):'غير متاح'),element('span','small',weight(c)+' • عيار '+c.karat),element('span','small',representative?representative.store+' • فحص '+t(representative.checkedAt)+' القاهرة'+(observationDelayed(representative)?' • تحديث متأخر':''):'انتظار السعر'));
+   link.append(element('span','label',c.name),element('strong','summary-price',representative?f(representative.listedPrice):'غير متاح'),element('span','small',weight(c)+' • عيار '+c.karat),element('span','small',representative?storeName(representative.store)+' • فحص '+t(representative.checkedAt)+' القاهرة'+(observationDelayed(representative)?' • تحديث متأخر':''):'انتظار السعر'));
    link.append(element('span','summary-action','تفاصيل المنتج ←'));
    summary.append(link);
   });

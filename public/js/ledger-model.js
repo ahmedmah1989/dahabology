@@ -9,8 +9,11 @@
   const finite = v => typeof v === 'number' && Number.isFinite(v);
   const KARATS = [18, 21, 24];
 
+  // Bars and coins never carry stones: a record of either saved without a stones choice (moved from the device, restored from a file) counts as without stones.
+  const norm = r => (r && r.stones === undefined && (r.type === 'bar' || r.type === 'coin') ? Object.assign({}, r, { stones: 'without' }) : r);
   // Gold weight that resale figures may use. null = not known.
   function netGrams(r) {
+    r = norm(r);
     if (!r || !(r.grams > 0)) return null;
     if (r.stones === 'without') return r.grams;
     if (r.stones === 'with') {
@@ -24,11 +27,13 @@
 
   // Gold-only purchase value from recorded fees. Only for pieces without stones, all three fees recorded, no unexplained legacy amount.
   function goldPart(r) {
+    r = norm(r);
     if (!r || r.stones !== 'without' || !feesKnown(r) || hasLegacyAdditions(r)) return null;
     const g = r.paid - r.making - r.tax - r.stamp;
     return g > 0 ? g : null;
   }
   function whyNoA(r) {
+    r = norm(r);
     if (!finite(r.paid)) return 'no-price';
     if (r.stones === undefined) return 'stones-unset';
     if (r.stones === 'with') return 'stones-cost-unknown';
@@ -38,6 +43,7 @@
   }
   // prices: { 21: { buy, sell }, ... } for today (caller supplies the live board).
   function valuation(r, prices) {
+    r = norm(r);
     const p = prices && prices[r.karat];
     const net = netGrams(r), gold = goldPart(r);
     const out = { net, A: null, B: null, whyNoA: null, whyNoB: null, promise: null };

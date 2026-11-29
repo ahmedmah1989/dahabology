@@ -22,6 +22,9 @@
    const width=Math.max(el.scrollWidth,r.width);
    if(width>max&&base>0)el.style.fontSize=(base*max/width*.97)+'px';
   });
+  // The page title in the top bar stays on one line: long titles ("الخصوصية والشروط") shrink instead of wrapping.
+  const h=document.querySelector('body.app-shell header.x-top h1');
+  if(h&&h.getClientRects().length){h.style.fontSize='';const b=parseFloat(getComputedStyle(h).fontSize);if(h.scrollWidth>h.clientWidth+1&&b>0)h.style.fontSize=Math.max(12,b*h.clientWidth/h.scrollWidth*.97)+'px';}
  }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(fit);}}
  const run=()=>{new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true,characterData:true});schedule();};
