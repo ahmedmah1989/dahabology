@@ -9,7 +9,7 @@
 <div class="x-card" style="margin-top:14px"><div class="x-grid2">
 <label class="x-field" style="margin-top:0">الوزن بالجرام<input id="invGrams" inputmode="decimal" placeholder="مثال: 8" autocomplete="off"></label>
 <label class="x-field" style="margin-top:0">إجمالي الفاتورة<input id="invTotal" inputmode="decimal" placeholder="مثال: 49500" autocomplete="off"></label>
-</div><label class="x-field sm">تاريخ الفاتورة (اختياري)<input id="invDate" type="date" autocomplete="off"></label><p class="x-note" id="invDateNote"></p></div>
+</div><fieldset class="inv-date"><legend>تاريخ الفاتورة (اختياري)</legend><div class="x-grid3"><label class="x-field sm">يوم<input id="invDD" inputmode="numeric" maxlength="2" placeholder="15" autocomplete="off"></label><label class="x-field sm">شهر<input id="invMM" inputmode="numeric" maxlength="2" placeholder="11" autocomplete="off"></label><label class="x-field sm">سنة<input id="invYY" inputmode="numeric" maxlength="4" placeholder="2026" autocomplete="off"></label></div><input id="invDate" type="hidden"></fieldset><p class="x-note" id="invDateNote"></p></div>
 
 <div class="result-explain">ابدأ بالوزن والإجمالي. لو الفاتورة قديمة اكتب تاريخها، وهنحسب بسعر اليوم ده لو عندنا.</div>
 <div id="invOut" aria-live="polite">

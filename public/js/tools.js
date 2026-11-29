@@ -106,11 +106,11 @@
       if (v > 0) { $('invPrice').value = Math.round(v * 100) / 100; $('invPrice').dataset.edited = 'day'; note.textContent = 'بنحسب بسعر بيع عيار ' + k + ' يوم ' + window.DHB_QUOTE.day(d) + ' من سجلنا: ' + egp(v) + ' للجرام.'; }
       else { if ($('invPrice').dataset.edited === 'day') delete $('invPrice').dataset.edited; note.textContent = 'مفيش عندنا سعر لليوم ده' + (days.length ? ' (سجلنا بيبدأ من ' + window.DHB_QUOTE.day(days[0].d) + ')' : '') + '. اكتب سعر الجرام يومها في «تفاصيل أكثر» لو تعرفه.'; }
       invoice(); };
-    $('invDate').addEventListener('change', dayPrice);
+    ['invDD', 'invMM', 'invYY'].forEach(id => $(id).addEventListener('input', () => { const d = +$('invDD').value, m = +$('invMM').value, y = +$('invYY').value, ok = y >= 2000 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31; const v = ok ? y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0') : ''; if (v !== $('invDate').value) { $('invDate').value = v; dayPrice(); } }));
     ['invKarat', 'invGrams', 'invTotal', 'invVat'].forEach(id => $(id).addEventListener('input', () => { if (id === 'invKarat') { if ($('invPrice').dataset.edited === 'day') { dayPrice(); return; } delete $('invPrice').dataset.edited; } invoice(); }));
     $('invToWallet').addEventListener('click', () => { const g = num($('invGrams').value), t = num($('invTotal').value); if (!(g > 0) || !(t > 0)) { $('invGrams').focus(); return; } try { sessionStorage.setItem('dhb-prefill', JSON.stringify({ from: 'invoice', karat: $('invKarat').value, grams: g, paid: t, date: $('invDate').value || '' })); } catch (_) {} location.href = (window.DHB_BASE || '/') + 'wallet/'; });
     $('invPrice').addEventListener('input', () => { $('invPrice').dataset.edited = '1'; invoice(); });
-    $('invReset').addEventListener('click',()=>{['invGrams','invTotal','invVat','invDate'].forEach(id=>$(id).value='');$('invDateNote').textContent='';delete $('invPrice').dataset.edited;invoice();$('invGrams').focus();});
+    $('invReset').addEventListener('click',()=>{['invGrams','invTotal','invVat','invDate','invDD','invMM','invYY'].forEach(id=>$(id).value='');$('invDateNote').textContent='';delete $('invPrice').dataset.edited;invoice();$('invGrams').focus();});
     invoice();
   }
 

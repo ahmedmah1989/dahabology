@@ -689,3 +689,5 @@ footer .dhb-footer-link{background:none;border:0;padding:0;margin:0;font:inherit
 .ivx .wal-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 6px}
 .ivx .wal-filter button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--x-line);background:#ffffff0a;color:var(--x-ink);font:inherit;font-size:14px;font-weight:700}
 .ivx .wal-filter button[aria-pressed=true]{background:var(--x-gold);color:var(--x-on-gold);border-color:#ffe0a4}
+.inv-date{border:0;padding:0;margin:12px 0 0}.inv-date legend{font-size:15px;color:var(--x-muted);margin:0 auto 4px;text-align:center}
+.inv-date .x-grid3{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}.inv-date .x-field{margin-top:0}
