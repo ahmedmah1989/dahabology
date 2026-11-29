@@ -145,19 +145,22 @@
       const meta = g.k.startsWith('i:') ? invs[g.k.slice(2)] : null, cloud = items[g.ix[0]].where === 'account';
       const card = document.createElement('div'); card.className = 'inv';
       const tag = meta ? (meta.vatMode === 'has' && Number.isFinite(meta.total) ? 'إجمالي ' + f2(meta.total) : meta.vatMode === 'none' ? 'بدون ضريبة' : 'الضريبة غير معروفة') : (cloud ? '' : 'على جهازك');
-      const hd = document.createElement('header'); hd.append(piece('span', '', g.date ? L.dmy(g.date) : 'من غير تاريخ'), piece('span', '', tag)); card.append(hd);
-      const cols = document.createElement('div'); cols.className = 'cols'; ['النوع', 'عيار', 'جرام', 'دفعت (جنيه)'].forEach(t => cols.append(piece('span', '', t))); card.append(cols);
+      const hd = document.createElement('header'); hd.append(piece('span', '', g.date ? window.DHB_QUOTE.day(g.date) : 'من غير تاريخ'), piece('span', '', tag)); card.append(hd);
       g.ix.forEach(ix => {
         const r = items[ix], rec = recs[ix], v = L.valuation(rec, pm), q = L.qtyOf(rec), key = g.k + '|' + r.id, isOpen = openKey === key;
         const row = document.createElement('button'); row.type = 'button'; row.className = 'pr'; row.setAttribute('aria-expanded', String(isOpen));
-        const gs = piece('span', 'g', ''); if (q > 1) { gs.append(q + ' × ' + nf(L.unitGramsOf(rec), 3)); const sm = piece('small', '', '= ' + nf(r.g, 3)); sm.style.cssText = 'display:block;font-size:12px;color:var(--x-muted)'; gs.append(sm); } else gs.textContent = nf(r.g, 3);
-        row.append(piece('span', 'n', TN[rec.type] || (r.note || 'ذهب')), piece('span', 'k', String(r.k)), gs, (Number.isFinite(r.paid) ? piece('span', 'p', f2(r.paid)) : piece('span', 'p u0', 'غير معروف')));
+        // Each row answers "what is it, what is it worth now, did it gain": name and facts on one side, value and gain on the other.
+        const wt = q > 1 ? q + ' × ' + nf(L.unitGramsOf(rec), 3) + ' جم' : nf(r.g, 3) + ' جم';
+        const left = piece('span', 'id', ''); left.append(piece('b', '', r.note || TN[rec.type] || 'ذهب'), piece('small', '', [r.note ? TN[rec.type] : '', 'عيار ' + r.k, wt, Number.isFinite(r.paid) ? 'دفعت ' + egp(r.paid) : 'سعر الشراء غير معروف'].filter(Boolean).join(' • ')));
+        const right = piece('span', 'vl', ''); right.append(piece('b', '', v.B ? egp(v.B.value) : '—'));
+        if (v.B && v.B.diff !== null) right.append(piece('small', v.B.diff >= 0 ? 'up' : 'dn', (v.B.diff >= 0 ? 'مكسب ' : 'خسارة ') + egp(Math.abs(v.B.diff)) + (Number.isFinite(v.B.percent) ? ' (\u2066' + signed(v.B.percent, 1) + '%\u2069)' : '')));
+        else right.append(piece('small', '', v.B ? 'المكسب غير معروف' : 'القيمة غير متاحة'));
+        row.classList.add('pr2'); row.append(left, right, piece('i', 'chev', isOpen ? '▴' : '▾'));
         row.addEventListener('click', () => { openKey = isOpen ? '' : key; walletRender(); });
         card.append(row);
         if (!isOpen) return;
         const more = document.createElement('div'); more.className = 'more'; const tags = document.createElement('div'); tags.className = 'tagrow';
         tags.append(piece('span', 'tg', rec.stones === 'with' ? 'بفصوص' : rec.stones === 'without' ? 'بدون فصوص' : 'الفصوص غير محددة'), feeTag('المصنعية' + (q > 1 ? ' (للـ ' + q + ' كلهم)' : ''), rec.making), feeTag('الدمغة' + (q > 1 ? ' (للـ ' + q + ' كلهم)' : ''), rec.stamp)); more.append(tags);
-        if (r.note) more.append(piece('div', '', r.note));
         more.append(piece('div', '', (cloud ? 'في حسابك' : 'على جهازك') + (Math.abs(r.g * 1000 - Math.round(r.g * 1000)) > 1e-6 ? ' • المحفوظ بالظبط: \u2066' + r.g + '\u2069 جرام' : '')));
         more.append(piece('div', '', v.B ? 'قيمة الذهب بسعر شراء التاجر: ' + egp(v.B.value) + (v.B.diff === null ? ' • الربح أو الخسارة غير متاح: سعر الشراء غير معروف' : ' • ' + (v.B.diff >= 0 ? 'مكسب ' : 'خسارة ') + egp(Math.abs(v.B.diff)) + percentageSuffix(v.B.percent, x => signed(x, 1))) : WHY[v.whyNoB] || ''));
         if (v.A) more.append(piece('div', '', 'سعر جرام الذهب وقت الشراء ' + egp(v.A.perGram, 0) + '، بسعر البيع الآن تغيّر ' + signed(v.A.percent, 1) + '%'));
@@ -177,11 +180,11 @@
         more.append(acts); card.append(more);
       });
       // Whole-invoice footer: tax, making, stamp as recorded. Unknown is never shown or summed as zero.
-      const rs = g.ix.map(ix => recs[ix]), cover = k => { const vals = rs.map(x => x[k]), nums = vals.filter(x => Number.isFinite(x)); if (!nums.length) return '<b class="u0">غير مسجلة</b>'; if (nums.every(x => x === 0) && nums.length === vals.length) return '<b>بدون</b>'; return '<b>' + f2(nums.reduce((a, x) => a + Math.round(x * 100), 0) / 100) + '</b> جنيه (' + nums.length + ' من ' + vals.length + ' سطور)'; };
+      const rs = g.ix.map(ix => recs[ix]), cover = k => { const vals = rs.map(x => x[k]), nums = vals.filter(x => Number.isFinite(x)); if (!nums.length) return '<b class="u0">غير مسجلة</b>'; if (nums.every(x => x === 0) && nums.length === vals.length) return '<b>بدون</b>'; return '<b>' + f2(nums.reduce((a, x) => a + Math.round(x * 100), 0) / 100) + '</b> جنيه' + (nums.length < vals.length ? ' (لبعض القطع بس)' : ''); };
       let taxL; if (meta && meta.vatMode === 'has') taxL = 'قبل الضريبة: <b>' + f2(meta.subtotal) + '</b> جنيه<br>الضريبة: <b>' + f2(meta.vat) + '</b> جنيه<br>بعد الضريبة: <b>' + f2(meta.total) + '</b> جنيه'; else if (meta && meta.vatMode === 'none') taxL = 'الضريبة: <b>بدون ضريبة</b>'; else taxL = 'الضريبة: ' + (rs.some(x => Number.isFinite(x.tax)) ? cover('tax') : '<b class="u0">غير مسجلة</b>');
       let rcL = ''; if (meta && Number.isFinite(meta.total)) { const rc = L.reconcile(meta.total, rs.map(x => ({ paid: x.paid }))); rcL = rc.state === 'match' ? '<br><span class="sh2">مجموع القطع يساوي إجمالي الفاتورة</span>' : rc.state === 'diff' ? '<br><span class="u0">الفرق بين إجمالي الفاتورة ومجموع القطع: <b>' + f2(Math.abs(rc.diff)) + '</b> جنيه (مش متقسّم على القطع)</span>' : ''; }
-      const ft = document.createElement('p'); ft.className = 'invf'; ft.innerHTML = '<span class="sh2">الفاتورة كلها</span><br>' + taxL + '<br>المصنعية: ' + cover('making') + '<br>الدمغة: ' + cover('stamp') + rcL; card.append(ft);
-      if (cloud && g.k.startsWith('i:') && window.DHB_CLOUD_EDIT_INVOICE) { const ea = document.createElement('div'); ea.className = 'more acts'; ea.append(mkBtn('تعديل بيانات الفاتورة', 'تعديل تاريخ الفاتورة وضريبتها', () => window.DHB_CLOUD_EDIT_INVOICE(g.k.slice(2)))); card.append(ea); }
+      const fd = document.createElement('details'); fd.className = 'invd'; fd.append(piece('summary', '', 'بيانات الفاتورة كلها')); const ft = document.createElement('p'); ft.className = 'invf'; ft.innerHTML = taxL + '<br>المصنعية: ' + cover('making') + '<br>الدمغة: ' + cover('stamp') + rcL; fd.append(ft); card.append(fd);
+      if (cloud && g.k.startsWith('i:') && window.DHB_CLOUD_EDIT_INVOICE) { const ea = document.createElement('div'); ea.className = 'more acts'; ea.append(mkBtn('تعديل بيانات الفاتورة', 'تعديل تاريخ الفاتورة وضريبتها', () => window.DHB_CLOUD_EDIT_INVOICE(g.k.slice(2)))); fd.append(ea); }
       body.append(card);
     });
     const N = walletNotes(agg, egp), showNow = agg.valued > 0;
