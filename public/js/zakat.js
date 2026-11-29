@@ -181,7 +181,7 @@
       } else if (it.type === 'broken') {
         // Symposium (not Elewa): broken jewelry usable only after re-melting is zakatable, new hawl from the break. Elewa does not address it.
         const bk = parse(it.brokenOn); if (bk === null || bk < pd || bk > asOf) { r.status = 'blocked'; block(it.id + ': broken jewelry needs the date it broke'); continue; }
-        if (it.plan !== 'melt-or-sell') { r.status = 'blocked'; block(it.id + ': broken jewelry kept for repair: Malik (Muwatta 675) and al-Mawardi (Shafii, al-Hawi al-Kabir) say it keeps the jewelry ruling when the owner intends to repair it, the symposium makes jewelry that needs re-melting zakatable; Elewa gives no ruling for repair, no result given'); continue; }
+        if (it.plan !== 'melt-or-sell') { r.status = 'blocked'; block(it.id + ': broken jewelry kept for repair: Malik (Muwatta 675) says no zakat when the owner intends to repair it, and al-Mawardi (Shafii, al-Hawi al-Kabir) gives that case the jewelry ruling with two Shafii sayings, the symposium makes jewelry that needs re-melting zakatable; Elewa gives no ruling for repair, no result given'); continue; }
         start = bk;
       } else if (it.purpose) { r.status = 'blocked'; block(it.id + ': purpose applies to jewelry only'); continue; }
       if (!counts) { r.status = 'exempt'; continue; }
