@@ -45,3 +45,8 @@
 .mc-table tr.best td.d{color:#7fd8a0;font-weight:700}
 .mc-table tr.best{background:#f0ca7814}
 .mc-table tr.out{opacity:.55}.mc-table tbody th{background:none}
+.bar-chips-wrap{margin:10px 0 4px}.bar-chips-wrap .x-sub{margin:0 0 6px;text-align:center}
+.bar-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.bar-chip{min-height:44px;min-width:64px;padding:0 12px;border-radius:999px;border:1px solid var(--x-edge);background:#07174d;color:var(--x-ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.bar-chip[aria-pressed=true]{background:var(--x-gold);color:var(--x-on-gold);border-color:#ffe0a4}
+.bar-chips-wrap[hidden]{display:none!important}

@@ -218,6 +218,14 @@
     return { date: LG.parseDMY($('walDD').value, $('walMM').value, $('walYY').value), mode, sub: tax.pre, vat: tax.vat, total: tax.post, edit,
       lines: rows.map(r => ({ type: r.type, karat: r.type === 'bar' && !r.legacyKarat ? '24' : r.k, qty: r.qty, whole: r.gw, frac: r.gf, keepWeight: r.keepWeight && r.gw === '' && r.gf === '' ? r.keepWeight : null, paid: r.p, making: r.mk, makingNone: r.mkN, stamp: r.st, stampNone: r.stN, stones: r.s, purpose: r.pp, basis: r.basis, stoneG: r.stoneG, promise: r.promise ? 'full' : '', note: $('walNoteIn').value.trim() })) };
   }
-  window.DHB_INVFORM = { reset() { reset(); full(); }, loadRow, loadInvoice, collect, update: () => update(true), setBusy(b) { root.dataset.busy = b ? '1' : ''; update(true); } };
+  // Start a new entry from numbers worked out elsewhere (calculator / invoice check). Nothing is saved until the person reviews and saves.
+  function prefill(p) {
+    reset(); const r = newRow(); r.type = p.type || ''; r.k = p.karat ? String(p.karat) : '';
+    const g = Number(p.grams); if (g > 0) { const mg = Math.round(g * 1000); r.gw = String(Math.floor(mg / 1000)); r.gf = mg % 1000 ? String(mg % 1000).padStart(3, '0').replace(/0+$/, '') : ''; }
+    if (Number(p.paid) > 0) r.p = String(Math.round(Number(p.paid) * 100) / 100);
+    if (Number(p.making) > 0) { r.mk = String(p.making); r.mso = true; }
+    rows = [r]; const d = String(p.date || '').split('-'); if (d.length === 3) { $('walDD').value = Number(d[2]); $('walMM').value = Number(d[1]); $('walYY').value = d[0]; } full();
+  }
+  window.DHB_INVFORM = { reset() { reset(); full(); }, prefill, loadRow, loadInvoice, collect, update: () => update(true), setBusy(b) { root.dataset.busy = b ? '1' : ''; update(true); } };
   reset(); full();
 })();

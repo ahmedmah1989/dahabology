@@ -37,6 +37,7 @@
   $('selectedProductSpec').textContent=weight(c)+' • عيار '+c.karat+(c.kind==='ounce'?' • سعر منتج فعلي بالجنيه، مستقل عن سعر الأونصة العالمي بالدولار':'');
   document.querySelectorAll('[data-product-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.productKind===c.kind)));
   $('barWeightControl').hidden=c.kind!=='bars';if(c.kind==='bars')$('barWeight').value=c.id;
+  document.querySelectorAll('#barWeightChips button').forEach(b=>b.setAttribute('aria-pressed',String(b.value===c.id)));
   $('productPermalink').href=(window.DHB_BASE||'')+'products/'+c.id+'/';
   // The picker follows the chosen product: a store with no price for it is shown greyed, unticked and disabled, after the priced ones.
   const priced=new Set(productRows(data,c.id).filter(o=>displayable(o)).map(o=>o.store));
@@ -105,6 +106,7 @@
   }
   const weights=$('barWeight');weights.replaceChildren();data.catalog.filter(c=>c.kind==='bars').forEach(c=>{const o=element('option','',c.weight+' جرام • عيار '+c.karat);o.value=c.id;weights.append(o);});
   weights.value='bar10';
+  {const chips=$('barWeightChips');chips.replaceChildren();data.catalog.filter(c=>c.kind==='bars').forEach(c=>{const b=element('button','bar-chip',c.weight+' جم');b.type='button';b.value=c.id;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>choose(c.id));chips.append(b);});}
   const summary=$('productSummary');summary.replaceChildren();
   ['quarter','half','pound','bar10','ounce'].forEach(id=>{
    const c=data.catalog.find(p=>p.id===id);if(!c)return;
