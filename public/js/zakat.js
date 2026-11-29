@@ -331,7 +331,7 @@
       const et = parse(e); if (et > asOf) { if (occT === null) out.firstEligibleAfter = e; break; } occT = et; t = et; n++; }
     if (occT === null) { out.reason = 'لم يمر عام هجري كامل على بلوغ النصاب.'; return done(out); }
     if (Math.abs(asOf - occT) <= SIGHTING_MARGIN_DAYS * DAY && asOf !== occT) { /* within the sighting margin after the day: fine */ }
-    out.zakatDateOccurrence = iso(occT); out.hawlNumber = n;
+    out.zakatDateOccurrence = iso(occT); out.hawlNumber = n; out.nextHawlEnd = hawlEnd(iso(occT));
     // What is held on that day counts; additions during the year join (AZ-91309). Later pieces wait for the next year.
     let pure = 0;
     for (const x of cands) { if (x.at > occT) { x.r.status = 'after-zakat-date'; continue; } pure += x.r.pure; }
