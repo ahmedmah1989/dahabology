@@ -1,7 +1,7 @@
 (function(){
  'use strict';
  const $=id=>(document.getElementById(id)||document.createElement('div'));
- const f=v=>Number.isFinite(v)?v.toLocaleString('ar-EG-u-nu-latn',{maximumFractionDigits:2})+' جنيه':'غير متاح';
+ const f=v=>Number.isFinite(v)?v.toLocaleString('ar-EG-u-nu-latn',{maximumFractionDigits:0})+' جنيه':'غير متاح';
  const t=v=>Number.isFinite(Date.parse(v))?new Date(v).toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'غير منشور';
  function validOffer(o,now=Date.now()){
   const stamp=Date.parse(o.sourceTime);
@@ -23,6 +23,11 @@
  try{const saved=JSON.parse(sessionStorage.getItem('dhb-merchant-selection'));if(Array.isArray(saved))selectedStores=new Set(saved.filter(v=>typeof v==='string'));}catch(_){}
  const productPage=!!document.getElementById('productOfferCards');
  const element=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
+ // Names as people say them: Arabic brand names, and "آل حسن" with its price source as a small note.
+ const BRAND_AR={'El Galla':'الجلا','BTC':'بي تي سي','Gold Era':'جولد إيرا'};
+ const brandName=b=>BRAND_AR[b]||b||'';
+ const storeName=s=>String(s||'').replace(/\s*عبر\s+.+$/,'');
+ const storeVia=s=>{const m=/عبر\s+(.+)$/.exec(s||'');return m?'السعر منقول من '+m[1]:'';};
  const weight=c=>c.kind==='ounce'?'أونصة ترويسية ≈ 31.1035 جرام':c.weight+' جرام';
  async function load(path){const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);try{const r=await fetch(path+'?t='+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)throw Error();return await r.json();}finally{clearTimeout(timer);}}
  function renderProduct(){
@@ -38,41 +43,37 @@
   document.querySelectorAll('#storeFilter .merchant-choice').forEach(l=>{const i=l.querySelector('input'),has=priced.has(i.value);i.disabled=!has;i.checked=has&&selectedStores.has(i.value);l.classList.toggle('off',!has);l.style.order=has?0:1;});
   const selectedRows=productRows(data,c.id).filter(o=>displayable(o)&&selectedStores?.has(o.store)&&(!$('stockOnly').checked||o.inStock===true));
   $('offersStatus').textContent=selectedRows.length?'أسعار المنتج بالجنيه المصري • راجع شمول الرسوم قبل الشراء':'السعر غير متاح حاليًا لهذا المنتج';
-  renderRetailers(data);renderMerchantComparison(selectedRows,c);
+  renderRetailers(data,c);
   const cards=$('productOfferCards');cards.replaceChildren();
-  selectedRows.forEach((o,i)=>{
-   const card=element('article','retail-card');
-   card.append(element('div','source-type',o.brand==='El Galla'?'ذهب عيار '+c.karat:o.brand||'ذهب عيار '+c.karat),element('h3','',o.store||'محل ذهب'),element('p','retail-price',f(o.listedPrice)));
+  const sorted=[...selectedRows].sort((a,b)=>(a.inStock===false)-(b.inStock===false)||a.listedPrice-b.listedPrice);
+  const cheapest=sorted.filter(o=>o.inStock!==false).length>1?sorted[0]:null;
+  sorted.forEach((o,i)=>{
+   const card=element('article','retail-card'+(o===cheapest?' best':''));
+   if(o===cheapest)card.append(element('span','best-tag','الأقل سعرًا'));
+   const h=element('h3','','محل: '+(storeName(o.store)||'محل ذهب'));card.append(h);
+   if(storeVia(o.store))card.append(element('p','x-note via',storeVia(o.store)));
+   card.append(element('div','source-type',o.brand?'ماركة: '+brandName(o.brand):'الماركة مش منشورة'),element('p','retail-price',f(o.listedPrice)));
+   const ch=priceChange(o);if(ch&&Math.abs(ch.percent)>=0.005)card.append(element('p','x-note chg',(ch.percent>0?'زاد ':'نزل ')+'\u2066'+Math.abs(ch.percent).toFixed(2)+'%\u2069 من آخر فحص'));
    card.append(element('span','badge',o.inStock===false?'غير متوفر حاليًا':o.priceKind==='indicative'?'سعر استرشادي • الإجمالي يراجع قبل الشراء':'سعر المنتج'));
    const facts=element('dl','retail-facts');
-   const lines=[['الوزن والعيار',weight(c)+' • عيار '+c.karat],['المصنعية والضريبة',Number.isFinite(o.makingAndVAT)?f(o.makingAndVAT)+' ضمن الإجمالي':o.manufacturingIncluded===true&&o.taxIncluded===true?'مشمولة':Number.isFinite(o.declaredMakingCharge)?'مصنعية معلنة '+f(o.declaredMakingCharge)+' • يُراجع شمولها والضريبة في السعر':'يُراجع شمولها قبل الشراء'],['الدمغة والشحن',o.stampIncluded===true?'الدمغة مشمولة • الشحن يُراجع عند الشراء':'يُراجع شمولها قبل الشراء']];
+   const lines=[['الوزن والعيار',weight(c)+' • عيار '+c.karat],['المصنعية والضريبة',Number.isFinite(o.makingAndVAT)?f(o.makingAndVAT)+' ضمن الإجمالي':o.manufacturingIncluded===true&&o.taxIncluded===true?'مشمولة':Number.isFinite(o.declaredMakingCharge)?'مصنعية معلنة '+f(o.declaredMakingCharge)+' • يُراجع شمولها والضريبة في السعر':'يُراجع شمولها قبل الشراء'],['الدمغة والشحن',o.stampIncluded===true?'الدمغة مشمولة • الشحن يُراجع عند الشراء':'يُراجع شمولها قبل الشراء'],['آخر فحص',t(o.checkedAt)+(observationDelayed(o)?' • تحديث متأخر':'')]];
    lines.forEach(([label,value])=>{const item=element('div');item.append(element('dt','',label),element('dd','',value));facts.append(item);});card.append(facts);
    if(Number.isFinite(o.buybackPrice))card.append(element('p','x-note','إعادة الشراء: '+f(o.buybackPrice)+' • وفق الفحص وشروط التغليف'));
    if(Number.isFinite(o.buybackPrice)&&o.buybackPrice>0){const diff=o.listedPrice-o.buybackPrice;card.append(element('div','liquidity-note','فرق التسييل: '+(diff>=0?'نقص ':'زيادة ')+f(Math.abs(diff))+' • الفرق بين السعرين المعلنين قبل أي رسوم إضافية.'));}
-   const compare=element('button','x-btn ghost','أضف للمقارنة');compare.type='button';compare.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('dhb-compare-add',{detail:{name:c.name+' • '+o.store+(o.brand&&o.brand!=='El Galla'?' • '+o.brand:''),weight:c.weight,karat:c.karat,total:o.listedPrice,buyback:Number.isFinite(o.buybackPrice)?o.buybackPrice:null,final:false}})));card.append(compare);
+   const compare=element('button','x-btn ghost','أضف للمقارنة');compare.type='button';compare.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('dhb-compare-add',{detail:{name:c.name+' • '+storeName(o.store)+(o.brand?' • '+brandName(o.brand):''),weight:c.weight,karat:c.karat,total:o.listedPrice,buyback:Number.isFinite(o.buybackPrice)?o.buybackPrice:null,final:false}})));card.append(compare);
    cards.append(card);
   });
   if(!selectedRows.length)cards.append(element('p','notice','لا يوجد عرض موثق وحديث لهذا المنتج مع الفلاتر الحالية. لا نعرض أسعارًا تقديرية بدلًا منه.'));
  }
- function renderMerchantComparison(rows,c){
-  const host=$('merchantComparison');host.replaceChildren();
-  if(!rows.length){host.append(element('p','notice',selectedStores?.size?'لا توجد أسعار موثقة للمحلات المختارة مع الفلاتر الحالية.':'اختر محلًا واحدًا أو أكثر لتظهر الأسعار جنب بعض.'));return;}
-  const groups=groupMerchants(rows);
-  const wrap=element('div','merchant-table-scroll');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','مقارنة أسعار المحلات؛ اسحب أفقيًا على الموبايل');
-  const table=element('table','merchant-table'),caption=element('caption','',c.name+' • '+weight(c)+' • عيار '+c.karat);table.append(caption);
-  const head=element('thead'),header=element('tr');header.append(element('th','','المقارنة'));
-  groups.forEach(g=>{const th=element('th','',g.store);th.scope='col';header.append(th);});head.append(header);table.append(head);
-  const body=element('tbody');
-  const metrics=[['الماركة',o=>o.brand||'غير منشورة'],['السعر المعلن',o=>f(o.listedPrice)],['التغير منذ الفحص السابق',o=>{const ch=priceChange(o);return ch?(ch.percent>0?'ارتفاع ':ch.percent<0?'انخفاض ':'ثابت ')+Math.abs(ch.percent).toFixed(2)+'% منذ '+t(ch.at):'غير متاح؛ لا توجد قراءة سابقة موثقة';}],['وقت آخر فحص (القاهرة)',o=>t(o.checkedAt)+(observationDelayed(o)?' • تحديث متأخر':'')],['التوافر',o=>o.inStock===true?'متاح حسب الفحص':o.inStock===false?'غير متاح حسب الفحص':'غير مؤكد'],['الرسوم',o=>o.manufacturingIncluded===true&&o.taxIncluded===true&&o.stampIncluded===true?'المصنعية والضريبة والدمغة مشمولة؛ راجع الشحن':'قد تختلف الرسوم؛ راجع الإجمالي قبل الشراء']];
-  metrics.forEach(([label,read])=>{const tr=element('tr'),th=element('th','',label);th.scope='row';tr.append(th);groups.forEach(g=>{const td=element('td');g.offers.forEach(o=>{const line=element('div','merchant-offer-value');if(g.offers.length>1)line.append(element('span','merchant-offer-brand',o.brand+' • '));line.append(document.createTextNode(read(o)));td.append(line);});tr.append(td);});body.append(tr);});
-  table.append(body);wrap.append(table);host.append(wrap,element('p','x-note','المقارنة لنفس الوزن والعيار؛ الماركة والتغليف والرسوم قد تختلف. نسبة التغير تقارن نفس عرض التاجر بفحصه السابق، وليست فرقًا بين تاجرين.'));
- }
 
- function renderRetailers(data){
+ function renderRetailers(data,c){
+  // Coverage answers "who sells THIS product": price or "no price", then how many other products the store has.
   const host=$('retailerCoverage');host.replaceChildren();
-  [...new Set((data.offers||[]).filter(o=>displayable(o)).map(o=>o.store))].map(name=>({name})).forEach(r=>{
-   const n=(data.offers||[]).filter(o=>o.store===r.name&&displayable(o)).length;
-   const card=element('article','retailer-status'+(n?' available':''));card.append(element('h3','',r.name),element('p','',n?n+' منتجات بسعر معلن':'السعر غير متاح حاليًا'),element('span','x-note',r.name==='BTC'&&n?'أسعار استرشادية للوزن؛ راجع التصميم والإجمالي':n?'راجع وزن المنتج وعياره والرسوم':'لا نعرض رقمًا تقديريًا باسم المحل'));
+  const rows=c?productRows(data,c.id).filter(o=>displayable(o)):[];
+  [...new Set((data.offers||[]).filter(o=>displayable(o)).map(o=>o.store))].sort((x,y)=>rows.some(o=>o.store===y)-rows.some(o=>o.store===x)).forEach(name=>{
+   const mine=rows.filter(o=>o.store===name).sort((a,b)=>a.listedPrice-b.listedPrice),other=(data.offers||[]).filter(o=>o.store===name&&displayable(o)&&(!c||o.productId!==c.id)).length;
+   const card=element('article','retailer-status'+(mine.length?' available':''));
+   card.append(element('h3','',storeName(name)),element('p','',mine.length?(mine.length>1?'من ':'')+f(mine[0].listedPrice):'مفيش سعر للمنتج ده'),element('span','x-note',(storeVia(name)?storeVia(name)+' • ':'')+(other?other+' منتجات تانية بسعر':'مفيش منتجات تانية بسعر')));
    host.append(card);
   });
  }
@@ -85,7 +86,7 @@
    const names=[...new Set(data.offers.map(o=>o.store))].sort();
    if(selectedStores===null)selectedStores=new Set(names);else selectedStores=new Set([...selectedStores].filter(name=>names.includes(name)));
    const host=$('storeFilter');host.replaceChildren();
-   names.forEach(name=>{const label=element('label','merchant-choice'),input=element('input');input.type='checkbox';input.value=name;input.checked=selectedStores.has(name);input.addEventListener('change',()=>{if(input.checked)selectedStores.add(name);else selectedStores.delete(name);persistMerchantSelection();renderProduct();});label.append(input,element('span','',name),element('small','merchant-none','مفيش سعر للمنتج ده'));host.append(label);});
+   names.forEach(name=>{const label=element('label','merchant-choice'),input=element('input');input.type='checkbox';input.value=name;input.checked=selectedStores.has(name);input.addEventListener('change',()=>{if(input.checked)selectedStores.add(name);else selectedStores.delete(name);persistMerchantSelection();renderProduct();});label.append(input,element('span','',storeName(name)),element('small','merchant-none','مفيش سعر للمنتج ده'));host.append(label);});
   }
   const weights=$('barWeight');weights.replaceChildren();data.catalog.filter(c=>c.kind==='bars').forEach(c=>{const o=element('option','',c.weight+' جرام • عيار '+c.karat);o.value=c.id;weights.append(o);});
   weights.value='bar10';

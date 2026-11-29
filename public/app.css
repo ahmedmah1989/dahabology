@@ -656,3 +656,6 @@ footer .dhb-footer-link{background:none;border:0;padding:0;margin:0;font:inherit
 .invpick{position:relative;display:flex;justify-content:center;align-items:center;min-height:48px;margin-top:8px;cursor:pointer}
 .invpick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .invpick:focus-within{outline:2px solid var(--x-gold-hot);outline-offset:2px}
+.ivx details.invd{background:none!important;border:0!important;border-top:1px dashed #ffffff22!important;box-shadow:none!important;margin:0!important;padding:0!important;border-radius:0!important}
+.ivx details.invd>summary{background:none!important;border:0!important;box-shadow:none!important;min-height:44px!important;padding:10px 12px!important;font-size:14px!important;display:flex;align-items:center}
+.ivx details.invd>p,.ivx details.invd>div{padding:0 12px 10px!important;margin:0!important}
