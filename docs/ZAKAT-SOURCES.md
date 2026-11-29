@@ -35,8 +35,8 @@ Method name in code: `elewa-annual-date`. Built on Dr. Basem Elewa's individual-
 The user can answer (facts about his own gold): purchase date, karat, grams, purpose at purchase, whether worn, funds source, when the cash reached nisab, whether he stayed above nisab, whether earlier years were paid, his personal zakat date.
 Needs source or scholar grounding (not the user's choice): the four gaps above and the borrowed rules. The user should not be asked to pick between rulings.
 
-## Integration (local branch, not published)
-Gold list items carry purpose, adornment checks, change-of-purpose date, and broken-jewelry date and plan. Zakat settings (price, date, other assets, prior years) live in users/{uid}/zakat/settings, covered by the existing rules. Not offered: Gregorian-date option (Elewa allows it with 2.5775%), silver and trade goods modeled beyond one net figure, sold items.
+## Integration (page /zakat/, hidden: noindex, not in the nav)
+The user enters each piece on the page (type, karat, grams, purchase date, purpose, and for adornment: within custom, change-of-purpose date); the page takes the current price from quotes.json, runs `zakatAzhar()` with nisab 85 g of 21k, and shows each Al-Azhar / Dar al-Ifta ruling it applies (quote + link). Nothing typed on the page is saved to the account: there is no `users/{uid}/zakat/...` document, and the Firestore rules allow only `gold/items` and `gold/inv_*`. Not offered: Gregorian-date option (Elewa allows it with 2.5775%), silver and trade goods modeled beyond one net figure, sold items.
 
 ## Source conflicts, verified against the pages (2026-11-29 02:10, internal)
 Text supplied by Ahmed (WhatsApp, 2026-11-28 18:04, his 18:06 note: a primary reference, not under Basem Elewa's name): nisab 85 g; the year must pass ("وحال عليه الحول"); karat conversion grams x karat / 24; 2.5%; mixed karats converted and summed. It does not say what happens when the holding drops below nisab inside the year, or how additions made during the year are counted.
