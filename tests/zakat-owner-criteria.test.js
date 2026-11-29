@@ -23,12 +23,15 @@ r = zakatElewa([lot('a', '18', 100)], E); assert.equal(r.due, false);
 console.log('zakat-owner-criteria ok');
 
 // Broken jewelry kept for repair: sources support "jewelry ruling" (Malik, al-Mawardi) but the symposium makes re-melting zakatable; scope of the two overlaps, so the engine gives NO amount and cites both.
+// Every other fact is supplied (same E as above), so the repair rule is the only thing that can block.
 {
-  const { zakatElewa } = require('../public/js/zakat.js');
-  const E = { asOf: '2026-11-20', goldPricePerGram24: 6000, otherZakatableNet: 0, zakatDate: { m: 9, d: 1 }, nisabGrams: 85 };
-  const brk = { id: 'x', type: 'broken', karat: '24', grams: 100, purchaseDate: '2025-01-10', brokenOn: '2026-06-01', plan: 'repair' };
-  const r = zakatElewa([brk], E);
-  assert.notEqual(r.status, 'computed');
-  assert.ok(!('due' in r) || r.due !== true);
-  assert.ok(/Mawardi/.test(JSON.stringify(r)) && /Muwatta/.test(JSON.stringify(r)));
+  const brk = { id: 'x', type: 'broken', karat: '24', grams: 100, purchaseDate: '2024-01-10', brokenOn: '2025-06-01' };
+  const r = zakatElewa([{ ...brk, plan: 'repair' }], E);
+  assert.equal(r.status, 'blocked'); assert.equal(r.amount, undefined);
+  assert.equal(r.blockers.length, 1);
+  assert.match(r.blockers[0], /Mawardi/); assert.match(r.blockers[0], /Muwatta/);
+  // control: the same piece to be melted or sold is not blocked by the repair rule
+  const c = zakatElewa([{ ...brk, plan: 'melt-or-sell' }], E);
+  assert.ok(!(c.blockers || []).some(b => /repair/.test(b)), JSON.stringify(c.blockers));
+  assert.equal(c.status, 'computed');
 }
