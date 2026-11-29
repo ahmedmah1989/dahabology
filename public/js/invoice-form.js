@@ -31,6 +31,9 @@
   };
   const feeText = (r, k) => (r[k + 'N'] ? 'بدون' : String(r[k]).trim() === '' ? 'غير مسجلة' : Number.isFinite(money(r[k])) ? fm(money(r[k])) + ' جنيه' : 'راجع الرقم');
   const typeName = { bar: 'سبيكة', coin: 'جنيه', jewelry: 'مصوغات', scrap: 'كسر' };
+  // Bars and gold pounds have no stones: the choice is set to "without" and not asked.
+  const noStones = r => r.type === 'bar' || r.type === 'coin';
+  const noStonesSet = r => { if (noStones(r)) { r.s = 'without'; r.basis = ''; r.stoneG = ''; r.promise = false; } };
 
   function rowHTML(r, i) {
     const bar = r.type === 'bar', jw = r.type === 'jewelry', q = qOf(r), mq = !q.error && q.value > 1, tl = mq ? ' (للـ ' + q.value + ' كلهم)' : '';
@@ -43,12 +46,12 @@
       '<div class="wgt"><span class="lab">' + (mq ? 'وزن القطعة الواحدة' : 'الوزن') + '</span><div class="wg"><div><input class="in" data-f="gw" inputmode="numeric" placeholder="0" value="' + esc(r.gw) + '" aria-label="الجرامات الصحيحة، قطعة ' + (i + 1) + '"><span class="u">جرام</span></div><b class="dot">.</b><div><input class="in" data-f="gf" inputmode="numeric" placeholder="0" value="' + esc(r.gf) + '" aria-label="الكسر بعد الفاصلة، قطعة ' + (i + 1) + '"><span class="u">الكسر (بعد الفاصلة)</span></div></div><p class="fin" data-fin>' + fin(r) + '</p>' +
 '</div>' +
       '<div class="paidb"><span class="lab">' + (mq ? 'دفعت في الـ ' + q.value + ' كلهم (جنيه)' : 'دفعت فيها (جنيه)') + '</span><input class="in" data-f="p" inputmode="decimal" placeholder="0" value="' + esc(r.p) + '" aria-label="المبلغ المدفوع، قطعة ' + (i + 1) + '"></div></div>' +
-      (r.type ? '<div class="sg" role="group" aria-label="غرض الاقتناء"><button type="button" data-pp="adornment" aria-pressed="' + (r.pp === 'adornment') + '">زينة</button><button type="button" data-pp="saving" aria-pressed="' + (r.pp === 'saving') + '">ادخار / استثمار</button></div>' : '') +
+      (r.type === 'jewelry' ? '<span class="lab gl">الغرض من الشراء</span><div class="sg" role="group" aria-label="غرض الاقتناء"><button type="button" data-pp="adornment" aria-pressed="' + (r.pp === 'adornment') + '">زينة</button><button type="button" data-pp="saving" aria-pressed="' + (r.pp === 'saving') + '">ادخار / استثمار</button></div>' : '') +
       '<div class="ms"><button type="button" class="msb" data-ms aria-expanded="' + !!r.mso + '"><span>المصنعية' + tl + ': <b>' + feeText(r, 'mk') + '</b></span><span>الدمغة' + tl + ': <b>' + feeText(r, 'st') + '</b></span><i>' + (r.mso ? '▲' : '▼') + '</i></button>' +
       (r.mso ? '<div class="msf"><div class="fr"><label class="lab">المصنعية' + tl + ' (جنيه)</label><div><input class="in" data-f="mk" inputmode="decimal" placeholder="غير مسجلة" value="' + esc(r.mk) + '"' + (r.mkN ? ' disabled' : '') + '><button type="button" class="nob" data-none="mk" aria-pressed="' + !!r.mkN + '">بدون مصنعية</button></div></div>' +
         '<div class="fr"><label class="lab">الدمغة' + tl + ' (جنيه)</label><div><input class="in" data-f="st" inputmode="decimal" placeholder="غير مسجلة" value="' + esc(r.st) + '"' + (r.stN ? ' disabled' : '') + '><button type="button" class="nob" data-none="st" aria-pressed="' + !!r.stN + '">بدون دمغة</button></div></div>' +
         '<p class="hint">لو الفاتورة بتقول إنها داخل المبلغ اللي دفعته، فهي جزء منه وما بتتضافش عليه تاني. سيبها فاضية لو مش مكتوبة (غير مسجلة، وده غير «بدون»).</p></div>' : '') + '</div>' +
-      '<div class="sg" role="group" aria-label="فصوص"><button type="button" data-s="without" aria-pressed="' + (r.s === 'without') + '">بدون فصوص</button><button type="button" data-s="with" aria-pressed="' + (r.s === 'with') + '">بفصوص</button></div>' +
+      (noStones(r) ? '' : '<span class="lab gl">فيها فصوص؟</span><div class="sg" role="group" aria-label="فصوص"><button type="button" data-s="without" aria-pressed="' + (r.s === 'without') + '">بدون فصوص</button><button type="button" data-s="with" aria-pressed="' + (r.s === 'with') + '">بفصوص</button></div>') +
       (r.s === 'with' ? '<div class="msf"><div class="fr"><label class="lab">وزن الذهب المعتمد للبيع</label><select class="in" data-f="basis"><option value="">غير معروف</option><option value="total"' + (r.basis === 'total' ? ' selected' : '') + '>الوزن الكلي شامل الفصوص</option><option value="net"' + (r.basis === 'net' ? ' selected' : '') + '>الوزن صافي ذهب</option></select></div>' +
         (r.basis === 'total' ? '<div class="fr"><label class="lab">وزن الفصوص بالجرام</label><input class="in" data-f="stoneG" inputmode="decimal" value="' + esc(r.stoneG) + '"></div>' : '') +
         '<label class="gate" style="min-height:44px;font-size:14px"><input type="checkbox" data-f="promise"' + (r.promise ? ' checked' : '') + '> البائع وعد باسترداد الفصوص بسعر الذهب (الوعد مش مضمون)</label></div>' : '') + '</div>';
@@ -145,6 +148,8 @@
   const touch = () => { $('walRev').checked = false; };
   $('invRows').addEventListener('input', e => {
     const f = e.target.dataset.f; if (!f) return; const rowEl = e.target.closest('.row'), r = rows[rowEl.dataset.i];
+    // Selects fire input before change; type, karat and basis are applied once, in the change handler, which needs the previous type.
+    if (f === 'type' || f === 'k' || f === 'basis') return;
     if (f === 'promise') r.promise = e.target.checked; else r[f] = e.target.value;
     // Arabic-Indic and Persian digits are converted to ASCII first, so typing them is kept, not erased.
     const lat = s => s.replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, d => String(d.charCodeAt(0) - 0x6f0));
@@ -158,7 +163,7 @@
   $('invRows').addEventListener('change', e => {
     const f = e.target.dataset.f; if (!f) return; const r = rows[e.target.closest('.row').dataset.i];
     if (f === 'qty') { paintRows(); touch(); update(); return; }
-    if (f === 'type' || f === 'k' || f === 'basis') { const was = r.type; r[f] = e.target.value; if (f === 'type' && !r.legacyKarat) { if (r.type === 'bar') r.k = '24'; else if (was === 'bar') r.k = ''; } if (f === 'type' || f === 'basis') paintRows(); touch(); update(); }
+    if (f === 'type' || f === 'k' || f === 'basis') { const was = r.type; r[f] = e.target.value; if (f === 'type') { if (!r.legacyKarat) { if (r.type === 'bar') r.k = '24'; else if (was === 'bar') r.k = ''; if (r.type === 'coin' && !r.k) r.k = '21'; } if (noStones(r)) noStonesSet(r); else if (noStones({ type: was })) r.s = ''; if (r.type !== 'jewelry') r.pp = ''; } if (f === 'type' || f === 'basis') paintRows(); touch(); update(); }
   });
   $('invRows').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const rowEl = b.closest('.row'), r = rows[rowEl.dataset.i];
@@ -198,6 +203,7 @@
     if (Math.abs(unit * 1000 - mg) < 1e-6 && mg < 100000000) { r.gw = String(Math.floor(mg / 1000)); r.gf = mg % 1000 ? String(mg % 1000).padStart(3, '0').replace(/0+$/, '') : ''; if (r.gw === '0') r.gw = '0'; }
     else r.keepWeight = String(unit);
     ['making:mk', 'stamp:st'].forEach(p => { const [a, b] = p.split(':'); if (rec[a] === 0) r[b + 'N'] = true; else if (Number.isFinite(rec[a])) r[b] = String(rec[a]); }); r.mso = !!(rec.making !== undefined || rec.stamp !== undefined);
+    if (noStones(r) && !r.s) r.s = 'without';
     r.basis = rec.basis || ''; r.stoneG = Number.isFinite(rec.stoneG) ? String(rec.stoneG) : ''; r.promise = rec.promise === 'full';
     rows = [r]; const d = String(rec.purchaseDate || '').split('-'); if (d.length === 3) { $('walDD').value = Number(d[2]); $('walMM').value = Number(d[1]); $('walYY').value = d[0]; }
     $('walNoteIn').value = rec.label || ''; full();

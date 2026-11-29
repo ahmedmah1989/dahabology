@@ -19,3 +19,29 @@
  .merchant-table-scroll.hs-more-start:not(.hs-more-end){-webkit-mask-image:none;mask-image:none}
  .merchant-table-scroll.hs-more-start.hs-more-end{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - var(--hs-fade)),transparent);mask-image:linear-gradient(to left,#000 calc(100% - var(--hs-fade)),transparent)}
 }
+
+/* Store picker follows the chosen product */
+
+.merchant-choice .merchant-none{display:none}
+.merchant-choice.off{opacity:.55;cursor:not-allowed}
+.merchant-choice.off .merchant-none{display:block;font-size:12px;color:var(--x-hint);flex-basis:100%}
+.merchant-choice.off{flex-wrap:wrap}
+/* Offer cards: cheapest first, clear store / brand labels */
+.offers-title{font-size:18px;margin:18px 2px 8px}
+.retail-card{position:relative}
+.retail-card.best{border-color:var(--x-gold-hot,#f0ca78)!important;box-shadow:0 0 0 1px var(--x-gold-hot,#f0ca78) inset}
+.best-tag{align-self:flex-start;display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--x-gold-hot,#f0ca78);color:#00113E;margin-bottom:4px}
+.retail-card .via,.retail-card .chg{margin:0;font-size:12px}
+.compare-tool .x-field small.x-note{display:block;margin:2px 0 0;font-size:12px}
+.mc-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
+.mc-table caption{text-align:start;font-size:13px;color:var(--x-muted);padding-bottom:6px}
+.mc-table th,.mc-table td{padding:9px 4px;border-bottom:1px solid var(--x-edge);text-align:center;font-size:14px;vertical-align:middle}
+.mc-table thead th{font-size:12px;color:var(--x-muted);font-weight:600}
+.mc-table thead th:first-child,.mc-table tbody th{text-align:start;width:34%}
+.mc-table tbody th b{display:block;font-size:14px;color:var(--x-ink)}
+.mc-table tbody th small{display:block;font-size:11px;color:var(--x-muted);font-weight:500}
+.mc-table td.p{color:var(--x-gold-hot);font-weight:800;font-size:15px}
+.mc-table td.d{color:var(--x-muted);font-size:13px}
+.mc-table tr.best td.d{color:#7fd8a0;font-weight:700}
+.mc-table tr.best{background:#f0ca7814}
+.mc-table tr.out{opacity:.55}.mc-table tbody th{background:none}
