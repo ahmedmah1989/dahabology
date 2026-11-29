@@ -47,5 +47,24 @@
     return h;
   }
   function sourcesHtml() { return SRC.map(function (s) { return '<li><span class="tag">' + esc(s[0]) + '</span>' + esc(s[1]) + ' <a href="' + s[2] + '" rel="noopener">المصدر</a></li>'; }).join(''); }
-  root.DHB_ZAKAT_VIEW = { NISAB_BASIS: NISAB_BASIS, html: html, sourcesHtml: sourcesHtml, ar: ar };
+  // Al-Azhar method: messages are already Arabic; each result lists the fatwas it used with their text and link.
+  function rulingsHtml(list) {
+    if (!list || !list.length) return '';
+    return '<h3>نصوص الفتاوى المعتمدة في هذا الحساب</h3>' + list.map(function (f) {
+      var meta = esc(f.body) + (f.number ? ' · فتوى رقم ' + esc(f.number) : '') + (f.date ? ' · ' + D(f.date) : '');
+      return '<details class="x-more"><summary>' + esc(f.title) + '</summary><p class="x-note">' + meta + '</p>' +
+        '<blockquote>«' + esc(f.quote) + '»</blockquote>' +
+        '<p><a href="' + esc(f.url) + '" target="_blank" rel="noopener">اقرأ نص الفتوى كاملاً على الموقع الرسمي ↗</a></p></details>';
+    }).join('');
+  }
+  function azharHtml(r, labels) {
+    labels = labels || {};
+    var fix = function (b) { var m = /^([^:]+): /.exec(b); var lab = m && labels[m[1]]; return lab ? lab + ': ' + b.slice(m[0].length) : b; };
+    var h;
+    if (r.status === 'blocked') h = '<h2>لا نعطي رقماً الآن</h2><ul>' + r.blockers.map(function (b) { return '<li>' + esc(fix(b)) + '</li>'; }).join('') + '</ul>';
+    else if (r.due) h = '<h2>الزكاة مستحقة</h2><p class="x-note">المبلغ: <b>' + r.amount.toFixed(2) + '</b> جنيه، وهو 2.5% من المجموع (' + r.base.toFixed(2) + ' جنيه).<br>عن الحول المنتهي يوم ' + D(r.zakatDateOccurrence) + '، وبلغ المال النصاب يوم ' + D(r.nisabReachedOn) + '.</p>';
+    else h = '<h2>لا زكاة مستحقة الآن</h2><p class="x-note">' + esc(r.reason || '') + (r.firstEligibleAfter ? '<br>يكتمل الحول يوم ' + D(r.firstEligibleAfter) + '.' : '') + '</p>';
+    return h + '<p class="x-note">' + esc(r.notice || 'كل قاعدة هنا منقولة من فتوى للأزهر الشريف أو دار الإفتاء المصرية.') + '</p>' + rulingsHtml(r.rulings);
+  }
+  root.DHB_ZAKAT_VIEW = { NISAB_BASIS: NISAB_BASIS, azharHtml: azharHtml, rulingsHtml: rulingsHtml, html: html, sourcesHtml: sourcesHtml, ar: ar };
 })(typeof window !== 'undefined' ? window : globalThis);

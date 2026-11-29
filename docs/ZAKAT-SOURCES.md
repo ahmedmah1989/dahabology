@@ -1,6 +1,10 @@
 # Zakat method: sources and open gaps (internal, not published)
 
-**Owner decision 2026-11-29: Al-Azhar is the primary reference ("الأزهر هو الأساس").** Where an Al-Azhar (or Dar al-Ifta) ruling exists it wins; Elewa's method fills only what Al-Azhar does not address (fixed personal zakat date, pooled snapshot). Nisab: 85 g of 21k (`nisabBasis: '21k-azhar'`, set in `public/js/zakat-view.js`). Cases with no Al-Azhar ruling stay blocked with no amount.
+**Owner decisions 2026-11-29:** (1) Al-Azhar is the primary reference ("الأزهر هو الأساس"). (2) "Rulings must come from Al-Azhar and Dar al-Ifta, with the decision text available to whoever wants to check it." The site therefore uses `zakatAzhar()` (public/js/zakat.js): every rule is tied to a ruling id in `RULINGS` with body, title, number, date, verbatim quote and official link, and every result lists the rulings it used; `azharHtml()` in zakat-view.js shows them. Any case with no Al-Azhar or Dar al-Ifta text is blocked and the user is referred to Dar al-Ifta (107 / e-fatwa). `zakatElewa()` and `zakat()` remain only as internal comparison tools.
+
+Rulings used by zakatAzhar: AZ-41527 (nisab 85 g of 21k, 2.5%), AZ-91309 (Hijri year; additions join and are zakated once at hawl end; due debts deducted; jewelry beyond customary added to savings), AZ-49664 (adornment jewelry exempt, chosen view), Dar al-Ifta 8343 (intent decides; saving is zakatable; change of intent starts the hawl, quoting al-Mughni), Dar al-Ifta 8426 (21k basis). Zakat day = Hijri anniversary of the day the total reached nisab (not a personal date). Blocked with referral: broken jewelry, jewelry beyond customary (whole vs excess unclear), a dip below nisab during the year, sold items, a missing day 30.
+
+Earlier note: Where an Al-Azhar (or Dar al-Ifta) ruling exists it wins; Elewa's method fills only what Al-Azhar does not address (fixed personal zakat date, pooled snapshot). Nisab: 85 g of 21k (`nisabBasis: '21k-azhar'`, set in `public/js/zakat-view.js`). Cases with no Al-Azhar ruling stay blocked with no amount.
 
 Status: preparation only. Not a fatwa, not reviewed by a scholar. The calculator is not wired into any public page.
 Method name in code: `elewa-annual-date`. Built on Dr. Basem Elewa's individual-zakat approach, chosen by the site owner.

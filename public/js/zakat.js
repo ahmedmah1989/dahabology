@@ -241,6 +241,110 @@
     return out;
   }
 
-  const api = { toHijri, hawlEnd, zakat, zakatElewa, NISAB, NISAB_BASIS, RATE };
+  /* ------------------------------------------------------------------------------------------------------------
+   * Method "azhar": owner decision 2026-11-29. Every rule is taken from an Al-Azhar Fatwa Center or Dar al-Ifta Egypt
+   * text, and every result carries the ids of the rulings it used, so the page can show the fatwa text and link.
+   * A case none of these texts addresses is BLOCKED and the user is referred to Dar al-Ifta (hotline 107).
+   * ------------------------------------------------------------------------------------------------------------ */
+  const RULINGS = {
+    'AZ-41527': { body: 'مركز الأزهر العالمي للفتوى الإلكترونية', title: 'ما هو نِصَابُ زكاة المال؟ وما مقْدارها؟', url: 'https://azhar.eg/fatwacenter/fatwadetails/ArtMID/7551/ArticleID/41527/',
+      quote: 'فنصاب الزّكاة في الذّهب "85" جراماً من الذّهب عيار"21" أو ما يعادله من الأموال السائبة' },
+    'AZ-91309': { body: 'مركز الأزهر العالمي للفتوى الإلكترونية', title: 'في 15 نقطة .. تعرف على أهم أحكام زكاة المال في الشريعة الإسلامية', url: 'https://azhar.eg/fatwacenter/fatwa/moamalaat/ArtMID/7986/ArticleID/91309/',
+      quote: 'المال المستفاد أثناء العام يضاف إلى المال البالغ للنصاب، ويُزكى مرةً واحدةً في نهاية الحول على الراجح.' },
+    'AZ-91309-debt': { body: 'مركز الأزهر العالمي للفتوى الإلكترونية', title: 'في 15 نقطة .. تعرف على أهم أحكام زكاة المال في الشريعة الإسلامية', url: 'https://azhar.eg/fatwacenter/fatwa/moamalaat/ArtMID/7986/ArticleID/91309/',
+      quote: 'تخصم الديون التي على المزكي عند حساب زكاته من أصل المال إذا حل وقت الوفاء بها' },
+    'AZ-91309-excess': { body: 'مركز الأزهر العالمي للفتوى الإلكترونية', title: 'في 15 نقطة .. تعرف على أهم أحكام زكاة المال في الشريعة الإسلامية', url: 'https://azhar.eg/fatwacenter/fatwa/moamalaat/ArtMID/7986/ArticleID/91309/',
+      quote: 'أو ذهب وفضة إذا ملكهما للادخار أو كانا للحلي وجاوزا بكثرتهما حد الزينة المعتاد، إلى المال المدخر' },
+    'AZ-49664': { body: 'مركز الأزهر العالمي للفتوى الإلكترونية', title: 'فتوى: حكم زكاة الحلي', date: '2020-02-23', url: 'https://azhar.eg/fatwacenter/%D8%A7%D9%84%D8%B1%D8%A6%D9%8A%D8%B3%D9%8A%D8%A9/ArtMID/12814/ArticleID/49664/',
+      quote: 'فالحُلي الُمتخذ للاستعمال الشخصي أي للزينة لا تجب فيه الزكاة على ما ذهب إليه جمهور الفقهاء، وهو المختار للفتوى' },
+    'IFTA-8343': { body: 'دار الإفتاء المصرية', title: 'حكم الزكاة في الحلي من الذهب الذي تمتلكه المرأة', number: '8343', date: '2024-04-08', url: 'https://www.dar-alifta.org/ar/fatwa/details/20631/',
+      quote: 'أما إذا قصدت به الادخار أو الاتجار والتربح فلا خلاف بين العلماء في وجوب زكاته إذا بلغ النصاب' },
+    'IFTA-8343-intent': { body: 'دار الإفتاء المصرية', title: 'حكم الزكاة في الحلي من الذهب الذي تمتلكه المرأة (نقلاً عن ابن قدامة في المغني)', number: '8343', date: '2024-04-08', url: 'https://www.dar-alifta.org/ar/fatwa/details/20631/',
+      quote: 'وإذا كان الحلي للبس، فنوت به المرأة التجارة، انعقد عليه حول الزكاة من حين نوت' },
+    'IFTA-8426': { body: 'دار الإفتاء المصرية', title: 'السبب في تقدير النصاب في زكاة المال على اعتبار عيار 21 وليس 18 أو 24', number: '8426', date: '2024-08-11', url: 'https://www.dar-alifta.org/ar/fatwa/details/21692/',
+      quote: 'الفتوى باختيار عيار 21 من الذهب لحساب نصاب الزكاة وليس عيار 18 أو 24' }
+  };
+  const REFER = 'لم نجد في فتاوى الأزهر الشريف ودار الإفتاء التي راجعناها نصاً في هذه الحالة، فلا نعطي رقماً. اسأل دار الإفتاء المصرية مباشرة: الخط المختصر 107 أو الفتوى الإلكترونية على موقعها.';
+  const NISAB_AZHAR = 85 * 21 / 24;   // grams of pure gold (AZ-41527, IFTA-8426)
+
+  /**
+   * items: [{ id, type:'jewelry'|'bar'|'coin'|'scrap'|'broken', karat, grams, purchaseDate,
+   *           purpose?:'adornment'|'saving' (jewelry, required), withinCustomary?:boolean (adornment jewelry, required),
+   *           purposeChangeDate? (adornment jewelry later intended for saving) }]
+   * opts: { asOf, goldPricePerGram24, otherZakatableNet (cash and other savings net of debts now due, 0 if none),
+   *         nisabReachedOn (required when otherZakatableNet > 0), stayedAboveNisab:boolean, earlierYears:'none'|'settled' }
+   * The zakat date is the Hijri anniversary of the day the total reached nisab (AZ-91309: a full Hijri year,
+   * additions joined and zakated once at the end of the hawl).
+   */
+  function zakatAzhar(items, opts) {
+    const o = opts || {}, blockers = [], used = new Set(), use = (...ids) => ids.forEach(i => used.add(i));
+    const block = (m, refer) => blockers.push(refer ? m + ' ' + REFER : m);
+    const done = (x) => Object.assign(x, { method: 'azhar', rulings: [...used].map(id => Object.assign({ id }, RULINGS[id])) });
+    const asOf = parse(o.asOf);
+    if (asOf === null) block('تاريخ الحساب غير موجود.');
+    const price = Number(o.goldPricePerGram24); if (!(price > 0) || !isFinite(price)) block('سعر جرام الذهب عيار 24 مطلوب.');
+    if (typeof o.otherZakatableNet !== 'number' || !isFinite(o.otherZakatableNet) || o.otherZakatableNet < 0) block('اكتب باقي المال المدخر (نقد وودائع) بعد خصم الديون الحالّة، أو صفر.');
+    if (o.otherZakatableNet > 0 && parse(o.nisabReachedOn) === null) block('مع وجود نقد أو ودائع، اكتب التاريخ الذي بلغ فيه المجموع النصاب.');
+    if (o.otherZakatableNet > 0 && parse(o.nisabReachedOn) !== null && asOf !== null && parse(o.nisabReachedOn) > asOf) block('تاريخ بلوغ النصاب بعد تاريخ الحساب.');
+    if (!Array.isArray(items) || (!items.length && !(o.otherZakatableNet > 0))) block('لا توجد قطع.');
+    if (blockers.length) return done({ status: 'blocked', blockers });
+    use('AZ-41527', 'IFTA-8426');
+    const rows = [], cands = [];
+    for (const it of items.filter(i => !(i && i.metal === 'silver'))) {
+      const r = { id: it.id, pure: 0, status: '', rulings: [] }; rows.push(r);
+      const k = KARAT[it.karat], g = Number(it.grams), pd = parse(it.purchaseDate);
+      if (!k || !(g > 0) || pd === null || pd > asOf) { r.status = 'blocked'; block(it.id + ': العيار أو الوزن أو تاريخ الشراء ناقص أو غير صحيح.'); continue; }
+      if (it.sold) { r.status = 'blocked'; block(it.id + ': القطع المبيعة غير محسوبة هنا.', true); continue; }
+      r.pure = g * k; let start = pd;
+      if (it.type === 'jewelry') {
+        if (it.purpose !== 'adornment' && it.purpose !== 'saving') { r.status = 'blocked'; block(it.id + ': اختر نية شراء القطعة: للزينة واللبس أم للادخار.'); continue; }
+        if (it.purpose === 'saving') { r.rulings = ['IFTA-8343']; use('IFTA-8343'); }
+        else {
+          if (typeof it.withinCustomary !== 'boolean') { r.status = 'blocked'; block(it.id + ': هل حليّ الزينة في حد المعتاد بلا إسراف؟ أجب بنعم أو لا.'); continue; }
+          if (!it.withinCustomary) { r.status = 'blocked'; r.rulings = ['AZ-91309-excess']; use('AZ-91309-excess'); block(it.id + ': حليّ زاد عن حد الزينة المعتاد: نص الأزهر يضمه إلى المال المدخر، ولا يبيّن هل يُضم كله أم الزائد فقط.', true); continue; }
+          const cd = it.purposeChangeDate ? parse(it.purposeChangeDate) : null;
+          if (it.purposeChangeDate && (cd === null || cd < pd)) { r.status = 'blocked'; block(it.id + ': تاريخ تغيير النية غير صحيح.'); continue; }
+          if (cd !== null && cd <= asOf) { start = cd; r.rulings = ['IFTA-8343-intent']; use('IFTA-8343-intent'); }
+          else { r.status = 'exempt'; r.rulings = ['AZ-49664', 'IFTA-8343']; use('AZ-49664', 'IFTA-8343'); continue; }
+        }
+      } else if (it.type === 'bar' || it.type === 'coin' || it.type === 'scrap') {
+        if (it.purpose) { r.status = 'blocked'; block(it.id + ': النية تُسأل عن الحليّ فقط.'); continue; }
+        r.rulings = ['IFTA-8343']; use('IFTA-8343');   // not held for wearing and adornment: savings
+      } else if (it.type === 'broken') { r.status = 'blocked'; block(it.id + ': الحليّ المكسور.', true); continue; }
+      else { r.status = 'blocked'; block(it.id + ': نوع غير معروف.'); continue; }
+      r.status = 'counts'; r.start = start; cands.push({ r, at: start });
+    }
+    if (blockers.length) return done({ status: 'blocked', blockers, rows });
+    // Day the total first reached nisab.
+    let nisabT = null;
+    if (o.otherZakatableNet > 0) nisabT = parse(o.nisabReachedOn);
+    else { let c = 0; for (const x of cands.slice().sort((a, b) => a.at - b.at)) { c += x.r.pure; if (c >= NISAB_AZHAR) { nisabT = x.at; break; } } }
+    const out = { status: 'computed', rows, nisabGrams: NISAB_AZHAR, nisabValue: NISAB_AZHAR * price, rate: RATE, due: false,
+      notice: 'كل قاعدة هنا منقولة من فتوى للأزهر الشريف أو دار الإفتاء المصرية، ونصها ورابطها معروضان. هذا حساب وليس فتوى لحالتك.' };
+    if (!cands.length && !(o.otherZakatableNet > 0)) { out.reason = 'لا شيء تجب فيه الزكاة: حليّ الزينة في حد المعتاد لا زكاة فيه.'; return done(out); }
+    if (nisabT === null) { out.reason = 'المجموع لم يبلغ النصاب.'; return done(out); }
+    out.nisabReachedOn = iso(nisabT);
+    // Hijri anniversaries of the nisab day up to asOf (AZ-91309: a full Hijri year).
+    use('AZ-91309');
+    let occT = null, n = 0, t = nisabT;
+    for (;;) { const e = hawlEnd(iso(t)); if (e === null) { block('اليوم الهجري الذي بلغ فيه المال النصاب لا يتكرر في السنة التالية (يوم 30 في شهر من 29 يوماً).', true); return done({ status: 'blocked', blockers, rows }); }
+      const et = parse(e); if (et > asOf) { if (occT === null) out.firstEligibleAfter = e; break; } occT = et; t = et; n++; }
+    if (occT === null) { out.reason = 'لم يمر عام هجري كامل على بلوغ النصاب.'; return done(out); }
+    if (Math.abs(asOf - occT) <= SIGHTING_MARGIN_DAYS * DAY && asOf !== occT) { /* within the sighting margin after the day: fine */ }
+    out.zakatDateOccurrence = iso(occT); out.hawlNumber = n;
+    // What is held on that day counts; additions during the year join (AZ-91309). Later pieces wait for the next year.
+    let pure = 0;
+    for (const x of cands) { if (x.at > occT) { x.r.status = 'after-zakat-date'; continue; } pure += x.r.pure; }
+    if (o.otherZakatableNet > 0) use('AZ-91309-debt');
+    const base = pure * price + o.otherZakatableNet; out.base = base;
+    if (base < out.nisabValue) { out.reason = 'المجموع يوم الحول أقل من النصاب.'; return done(out); }
+    if (o.earlierYears !== 'none' && o.earlierYears !== 'settled') { block('هل كانت عليك زكاة في سنة سابقة ودفعتها، أم هذه أول مرة؟ هذه معلومة عنك وليست حكماً.'); return done({ status: 'blocked', blockers, rows }); }
+    if (n > 1 && o.earlierYears !== 'settled') { block('هذه ليست أول سنة بعد بلوغ النصاب. أكّد أن زكاة السنوات السابقة دُفعت.'); return done({ status: 'blocked', blockers, rows }); }
+    if (o.stayedAboveNisab !== true) { block('هل ظل المال فوق النصاب طوال العام الهجري الأخير؟ لو نزل عنه في أثناء العام:', o.stayedAboveNisab === false); if (o.stayedAboveNisab !== false) blockers[blockers.length - 1] = 'هل ظل المال فوق النصاب طوال العام الهجري الأخير؟ أجب بنعم أو لا.'; return done({ status: 'blocked', blockers, rows }); }
+    out.due = true; out.amount = base * RATE; out.gramsEquivalent = out.amount / price;
+    return done(out);
+  }
+
+  const api = { toHijri, hawlEnd, zakat, zakatElewa, zakatAzhar, RULINGS, NISAB, NISAB_BASIS, RATE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DHB_ZAKAT = api;
 })(typeof window !== 'undefined' ? window : globalThis);
