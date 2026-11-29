@@ -1,9 +1,7 @@
-# Review-gated automatic publication
+# Automatic publication (active)
 
-This workflow builds and tests pull requests without deployment credentials. A merge to main builds and deploys the reviewed main branch to GitHub Pages. It does not merge PRs or approve its own changes.
+`.github/workflows/deploy.yml` builds and tests every pull request without deployment credentials. A merge to `main` tests, builds and deploys `main` to GitHub Pages (Settings > Pages > Source: GitHub Actions). It never merges PRs or approves its own changes; never enable auto-merge.
 
-Before activation, the owner must approve this PR. After the approved merge, change Settings > Pages > Source from branch publication to GitHub Actions and run Deploy Dahabology site for main. Confirm the returned deployment URL and live assets. PR1 chart fixes are merged in main but not yet published by the previous manual gh-pages process.
+Every code change goes through a PR and the owner's explicit OK before merge. The old manual path (`scripts/deploy.ps1` pushing to `gh-pages`) is no longer used.
 
-The workflow uses the existing repository path /dahabology. A future custom domain requires a separate reviewed SITE_URL/BASE_PATH change. Every later code change still requires a PR and the owner's explicit OK before merge. Never enable auto-merge.
-
-The test command includes both JavaScript and cjs regressions. A test or build failure blocks publication. No paid service, new credential, or secret is required.
+The workflow uses the repository path `/dahabology`. A custom domain needs a reviewed SITE_URL/BASE_PATH change. A test or build failure blocks publication.
