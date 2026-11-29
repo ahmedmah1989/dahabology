@@ -11,3 +11,11 @@
 .merchant-table-scroll:focus-visible{outline:2px solid #efc66c;outline-offset:3px}
 
 .store-toolbar .merchant-picker{border:1px solid #efc66c44;border-radius:18px;padding:16px;flex:1 1 100%;min-width:0;margin:0}.merchant-picker legend{padding-inline:8px;color:#efc66c}.merchant-picker-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}.merchant-picker-actions .x-btn{min-height:44px;padding:8px 14px}.merchant-choices{display:flex;flex-wrap:wrap;gap:10px}.merchant-choice{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 14px;border:1px solid #efc66c55;border-radius:12px;cursor:pointer;background:#0a1628;color:#e8eef8}.merchant-choice:has(input:checked){background:#273e59;border-color:#efc66c}.merchant-choice input{width:18px;height:18px;accent-color:#efc66c}.merchant-choice:focus-within{outline:2px solid #efc66c;outline-offset:3px}.merchant-offer-value+.merchant-offer-value{border-top:1px solid #efc66c33;margin-top:12px;padding-top:12px}.merchant-offer-brand{color:#efc66c;font-size:12px}
+/* Phones: the row labels stay pinned at the start while the store columns scroll, and are narrow enough that a price column fits beside them. */
+@media(max-width:600px){
+ .merchant-table tr>th:first-child{position:sticky;inset-inline-start:0;z-index:2;min-width:108px;width:108px;max-width:120px;padding:12px 10px;background:#13263f!important;box-shadow:-6px 0 10px -6px #0008}
+ .merchant-table td,.merchant-table thead th:not(:first-child){min-width:150px}
+ /* the pinned labels sit where the start fade would be, so only fade the far (end) edge */
+ .merchant-table-scroll.hs-more-start:not(.hs-more-end){-webkit-mask-image:none;mask-image:none}
+ .merchant-table-scroll.hs-more-start.hs-more-end{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - var(--hs-fade)),transparent);mask-image:linear-gradient(to left,#000 calc(100% - var(--hs-fade)),transparent)}
+}
