@@ -25,6 +25,17 @@
     return null;
   }
 
+  /** Most recent day on or before t (ms) that is Hijri month zd.m, day zd.d. Returns null when the latest instance of
+   *  that month ended without that day (day 30 in a 29-day month): it must not fall back to the year before. */
+  function lastOccurrence(t, zd) {
+    for (let i = 0; i <= 360; i++) {
+      const dt = t - i * DAY, h = toHijri(iso(dt));
+      if (h.m === zd.m && h.d === zd.d) return dt;
+      if (h.m === zd.m && h.d < zd.d && toHijri(iso(dt + DAY)).m !== zd.m) return null; // month ended before that day
+    }
+    return null;
+  }
+
   /**
    * items: [{ id, type:'jewelry'|'bar'|'coin'|'scrap', karat, grams, purchaseDate,
    *   use:'worn'|'unused'            (required for jewelry),
@@ -144,7 +155,7 @@
     { rule: 'Adornment exemption conditions (lawful, present use, customary amount, wearable); broken jewelry zakatable with a new hawl from the break', source: 'Contemporary zakat issues symposium recommendations (al-Zuhayli, Fiqh al-Islami), NOT Elewa' },
     { rule: 'Change of purpose to saving or trade starts the hawl from the intention date', source: 'Dar al-Ifta Egypt fatwa 20631 quoting Ibn Qudama, NOT Elewa' },
     { rule: 'Snapshot on the fixed date: what exists on that date counts, whether it rose or fell during the year; no separate hawl per addition; cash, goods and gold pooled', source: 'Basem Elewa, LinkedIn posts 2025-01-02 and 2024-09-01' },
-    { rule: 'Broken jewelry kept for repair: Malik (Muwatta 675) says no zakat, the symposium says zakatable. Not Elewa. Blocked.', source: 'Muwatta of Malik; symposium' },
+    { rule: 'Broken jewelry: needs melting and recasting = zakatable from the break; solder-fixable with intent to repair = no zakat. Separate scopes, not a conflict. The engine does not model fixability yet, so repair is blocked. Not Elewa.', source: 'Kuwaiti Fiqh Encyclopedia vol. 18 "hukm inkisar al-huli"; symposium item d; Muwatta of Malik; al-Mawardi, al-Hawi' },
     { rule: 'Product gate, not fiqh: 2-day sighting margin on the hawl end', source: 'Dahabology' }
   ];
   function zakatElewa(items, opts) {
@@ -155,8 +166,14 @@
     const price = Number(o.goldPricePerGram24); if (!(price > 0) || !isFinite(price)) block('Gold price per gram (24k) on the zakat date is required.');
     if (typeof o.otherZakatableNet !== 'number' || !isFinite(o.otherZakatableNet) || o.otherZakatableNet < 0) block('Other zakatable assets (cash etc., net of short-term debts) must be stated, 0 if none.');
     if (o.otherZakatableNet > 0 && parse(o.nisabReachedOn) === null) block('When cash or other assets are included, the date the total reached nisab is required.');
+    if (o.otherZakatableNet > 0 && parse(o.nisabReachedOn) !== null && asOf !== null && parse(o.nisabReachedOn) > asOf) block('The date the total reached nisab is after asOf.');
     if (!Array.isArray(items) || (!items.length && !(o.otherZakatableNet > 0))) block('No items.');
     if (blockers.length) return { status: 'blocked', blockers, method: 'elewa-annual-date' };
+    // Most recent occurrence of the personal zakat date on or before asOf. Located first, because only what is held
+    // on that date counts (Elewa: "العبرة بالموجود في تاريخ الحول").
+    const occT = lastOccurrence(asOf, zd);
+    if (occT === null) return { status: 'blocked', blockers: [zd.d === 30 ? 'Hijri day 30 of the zakat month does not exist in the latest year (the month has 29 days). No source found says whether the 29th or the 1st applies, so no result is given.' : 'could not locate the zakat date'], method: 'elewa-annual-date' };
+    const occ = iso(occT);
     const rows = []; let pure = 0; const starts = [];
     for (const it of items.filter((i) => !(i && i.metal === 'silver'))) { // silver pieces are not part of the gold calculation
       const r = { id: it.id, pure: 0, status: '' }; rows.push(r);
@@ -185,6 +202,7 @@
         start = bk;
       } else if (it.purpose) { r.status = 'blocked'; block(it.id + ': purpose applies to jewelry only'); continue; }
       if (!counts) { r.status = 'exempt'; continue; }
+      if (start > occT) { r.status = 'after-zakat-date'; r.note = 'acquired (or became zakatable) after the zakat date ' + occ + '; counts from the next zakat date'; continue; }
       r.status = 'counts'; r.start = start; pure += r.pure; starts.push({ at: start, pure: r.pure });
     }
     if (blockers.length) return { status: 'blocked', blockers, rows, method: 'elewa-annual-date' };
@@ -197,15 +215,14 @@
     if (pure === 0 && o.otherZakatableNet === 0) { out.reason = 'no item counts as zakatable under the answers given (adornment exemption)'; return out; }
     if (base < nisabValue || nisabDate === null) { out.reason = 'zakatable wealth is below nisab on the zakat date'; return out; }
     const first = hawlEnd(nisabDate); if (first === null) return { status: 'blocked', blockers: ['no same Hijri day one year after nisab was reached'], method: out.method };
-    // most recent occurrence of the personal zakat date on or before asOf
-    let occ = null; for (let i = 0; i <= 360; i++) { const dt = asOf - i * DAY, h = toHijri(iso(dt)); if (h.m === zd.m && h.d === zd.d) { occ = iso(dt); break; } }
-    if (occ === null) return { status: 'blocked', blockers: [zd.d === 30 ? 'Hijri day 30 of the zakat month does not exist in the latest year (the month has 29 days). No source found says whether the 29th or the 1st applies, so no result is given.' : 'could not locate the zakat date'], method: out.method };
-    if (Math.abs(asOf - parse(occ)) <= SIGHTING_MARGIN_DAYS * DAY && asOf !== parse(occ)) { /* day after/before: still fine, only the hawl end margin matters below */ }
     out.zakatDateOccurrence = occ; out.hawlCompleteOn = first;
     if (Math.abs(parse(occ) - parse(first)) <= SIGHTING_MARGIN_DAYS * DAY || Math.abs(asOf - parse(first)) <= SIGHTING_MARGIN_DAYS * DAY) return { status: 'blocked', blockers: ['the hawl end (' + first + ') is within ' + SIGHTING_MARGIN_DAYS + ' days of the zakat date or asOf; confirm the month start by sighting (product gate)'], method: out.method, rows };
     if (parse(first) > parse(occ)) { out.reason = 'a full Hijri year since nisab had not passed on the latest zakat date (' + occ + ')'; out.firstEligibleAfter = first; return out; }
     // First zakat date after the hawl completed, or a later year? (a Hijri year is about 354 days)
-    const isFirst = parse(first) > parse(occ) - 340 * DAY;
+    // First if the hawl completed after the previous occurrence of the zakat date. When the previous year had no
+    // day 30, there was no zakat date then; a Hijri year is at most 355 days.
+    const prevT = lastOccurrence(occT - DAY, zd);
+    const isFirst = parse(first) > (prevT !== null && prevT > occT - 400 * DAY ? prevT : occT - 355 * DAY);
     const ey = o.earlierYears;
     if (ey !== 'none' && ey !== 'settled') return { status: 'blocked', blockers: ['Earlier years: say whether you had zakat due in an earlier year (then confirm it was paid), or that this is the first time. This is a fact about you, not a ruling, and no amount is given without it.'], method: out.method, rows };
     if (isFirst) {

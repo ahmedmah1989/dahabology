@@ -20,6 +20,8 @@ Method name in code: `elewa-annual-date`. Built on Dr. Basem Elewa's individual-
 - Later years: earlier years' payment status not modeled; user must confirm settled.
 - Zakat date on Hijri day 30 when the month has 29 days: no source found. The account UI asks for a fixed day 1 to 29 (Elewa tells each person to pick a fixed date, e.g. 1 Ramadan). The engine still blocks if day 30 is given and absent, and if the nisab date is day 30 with no day 30 a year later.
 - Broken jewelry kept for repair: blocked (no amount). The sources split by case (recasting needed vs solder-fixable, then intent, see the section below); the engine does not model that split yet. Elewa gives no ruling for broken jewelry.
+- Snapshot date: the engine first finds the latest occurrence of the personal zakat date on or before asOf, and counts only gold held (or zakatable) on that date. Gold bought after it is listed as `after-zakat-date` and counts from the next zakat date. Other assets and the price are read as of that date.
+- First zakat date versus a later one: decided by whether the hawl completed after the previous occurrence of the zakat date (not a fixed day count).
 - Sold items, debts beyond one net figure, cash history: not modeled.
 - Legacy `zakat()` multi-method function stays as a comparison tool; it has no defaults and blocks unless every method is chosen.
 
