@@ -72,3 +72,4 @@ html[data-motion="paused"] .motto-current,html[data-motion="paused"] .motto-spar
 
 /* PR-B tap targets: footer links get a taller touch area, same look */
 footer .wrap a{padding:11px 4px;margin:0 -2px}
+.story-hero img{width:min(36vw,140px)!important;margin:6px auto!important}

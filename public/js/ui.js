@@ -27,3 +27,6 @@
   document.addEventListener('input', sync);
   sync();
 })();
+
+// Live filter for question lists: hides entries whose text does not contain what was typed.
+document.querySelectorAll('input[data-filter]').forEach(inp=>{const n=t=>(t||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();inp.addEventListener('input',()=>{const q=n(inp.value.trim());document.querySelectorAll(inp.dataset.filter).forEach(d=>{const hit=!q||n(d.textContent).includes(q);d.hidden=!hit;if(q&&hit)d.open=true;else if(!q)d.open=false;});});});

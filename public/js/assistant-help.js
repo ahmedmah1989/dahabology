@@ -45,12 +45,13 @@ function priceAnswer(sources,Q,now,question){
  const bar=/سبيك|سبايك|سبائك/.test(q)?(Number((q.match(/(\d+(?:\.\d+)?)\s*(?:جرام|جم|g)?/)||[])[1])||10):null;
  if(coin&&s21>0){lines.push(coin[1]+' ('+coin[2]+' جرام عيار 21): ذهبه بحوالي '+fmt(coin[2]*s21)+' جنيه.');lines.push('ده سعر الذهب من غير مصنعية المحل. سعر كل محل في صفحة المنتجات.');}
  else if(bar&&s24>0){lines.push('سبيكة '+bar+' جرام عيار 24: ذهبها بحوالي '+fmt(bar*s24)+' جنيه.');lines.push('ده سعر الذهب من غير مصنعية. سعر كل محل في صفحة المنتجات.');}
- else if(/دولار|مركزي|بنك/.test(q)){const fx=Q.reference(sources,now),imp=Q.implied(sources,now);lines.push(fx?'الدولار بالمركزي: '+fx.value+' جنيه ('+fx.text+').':'سعر المركزي مش متاح دلوقتي.');if(Number.isFinite(imp))lines.push('دولار الصاغة (محسوب من الذهب): '+imp.toLocaleString('en-US',{maximumFractionDigits:2})+' جنيه.');}
+ else if(/دولار|مركزي|بنك/.test(q)){const fx=Q.reference(sources,now),imp=Q.implied(sources,now);lines.push(fx?'الدولار بالمركزي: '+fx.value+' جنيه، مرجع مؤرّخ ('+fx.text+') مش لحظي.':'سعر المركزي مش متاح دلوقتي، ومفيش بديل تلقائي.');if(Number.isFinite(imp))lines.push('دولار الصاغة (محسوب من الذهب): '+imp.toLocaleString('en-US',{maximumFractionDigits:2})+' جنيه.');}
  else if(/فضه/.test(q)){const sv=sources?.isagha_silver;const v=sv?.grades?.['999']?.sell;lines.push(Q.assess(sv,now).usable&&v>0?'فضة 999: بيع '+v.toLocaleString('en-US',{maximumFractionDigits:2})+' جنيه للجرام ('+Q.when(sv.sourceTime)+').':'سعر الفضة المحلي مش متاح دلوقتي.');}
  else if(!ok)lines.push('سعر الذهب المحلي مش متاح دلوقتي أو أقدم من 24 ساعة، فمش هقولك رقم.');
  else{const k=(q.match(/\b(18|21|24)\b/)||[])[1];const sell={21:s21,24:s24,18:s24*18/24};
   if(k)lines.push('جرام عيار '+k+': '+fmt(sell[k])+' جنيه (سعر البيع).');
   else{lines.push('جرام عيار 21: '+fmt(s21)+' جنيه (سعر البيع).');lines.push('عيار 24: '+fmt(s24)+' • عيار 18: '+fmt(s24*18/24)+' جنيه.');}}
+ if(!coin&&!bar&&!/دولار|مركزي|بنك|فضه/.test(q)&&!/\b(18|21|24)\b/.test(q)){const fx=Q.reference(sources,now);lines.push(fx?'الدولار بالمركزي: '+fx.value+' جنيه، مرجع مؤرّخ ('+fx.text+') مش لحظي.':'سعر المركزي مش متاح دلوقتي، ومفيش بديل تلقائي.');}
  if(src&&!/دولار|مركزي|بنك|فضه/.test(q))lines.push(src+((coin||bar)?'.':'. من غير مصنعية.'));
  return lines.join('\n');
 }
