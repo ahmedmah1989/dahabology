@@ -1,7 +1,7 @@
 /* Original quote age and observed transport state; never inferred from price changes. */
 (function(){
 'use strict';
-const MAX=86400000,FRESH=300000;
+const MAX=86400000,FRESH=300000,STALE=3600000;
 function assess(q,now=Date.now()){
  const t=typeof q?.sourceTime==='string'&&/T.*(?:Z|[+-]\d{2}:\d{2})$/.test(q.sourceTime)?Date.parse(q.sourceTime):NaN;
  const age=now-t,usable=q?.status==='available'&&Number.isFinite(t)&&age>=-120000&&age<=MAX;
@@ -10,7 +10,9 @@ function assess(q,now=Date.now()){
 function when(v){return Number.isFinite(Date.parse(v))?new Date(v).toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'غير معروف';}
 function describe(q,now=Date.now()){
  const a=assess(q,now);if(!a.usable)return 'التسعيرة غير متاحة أو تجاوزت 24 ساعة؛ لا يوجد تسعير تلقائي.';
- return '';
+ // Owner decision 2026-11-29: a normal-market price stays clean; once the source has not updated for over an hour,
+ // say when it was last updated so an old price is never read as today's.
+ return a.age>STALE?'آخر تحديث للسعر: '+when(a.time)+' بتوقيت القاهرة':'';
 }
 function connection(t){
  if(!t)return 'لم يُتحقق من الاتصال بعد.';

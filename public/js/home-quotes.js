@@ -18,7 +18,7 @@ function render(){
  $('pSilverTime').textContent=si?'':'غير متاح أو أقدم من 24 ساعة';
  $('pSilverLocal').textContent=row?row.sell.toLocaleString('en-US',{maximumFractionDigits:2}):'—';
  $('pSilverLocalTime').textContent=row?'':'المحلي غير متاح · لا تحويل من العالمي';
- $('pWhen').textContent='السعر للجرام بدون مصنعية';$('pSourceTime').textContent=Q.assess(g).usable?'':Q.describe(g);$('pOzTime').textContent=Q.assess(oz).usable?'':stamp(oz);
+ $('pWhen').textContent='السعر للجرام بدون مصنعية';$('pSourceTime').textContent=Q.describe(g);$('pOzTime').textContent=Q.assess(oz).usable?'':stamp(oz);
  {const c=Q.connection(transport);$('homeConnection').textContent=c?'ملف أسعار الجرام والبنك: '+c:'';}
 }
 async function json(url){const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return {body:await r.json(),mode:r.headers.get('X-DHB-Transport')||(navigator.serviceWorker?.controller?'unverified':'network'),online:r.headers.get('X-DHB-Online-At')};}finally{clearTimeout(timer);}}
