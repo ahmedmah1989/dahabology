@@ -41,3 +41,16 @@ assert.equal(Q.lastPublished({...old,sourceTime:'2026-11-19T11:20:47'},'x','y',n
   assert.equal(Q2.official({...cbe,quoteDate:'bad'},now),null);
   assert.equal(Q2.official({...cbe,sell:0},now),null);
 }
+test('Dahab Zaman backup replaces iSagha only when iSagha is unusable or far behind',()=>{
+const iso=age=>new Date(now-age).toISOString(),H=3600000;
+const body=(gAge,g21,bAge=60000,b21=5815,b24=6645.71)=>({sources:{isagha:{status:'available',sourceTime:iso(gAge),'21':{sell:g21,buy:5780},'24':{sell:6645,buy:6600}},gold:{x:1}},crosschecks:{dahabzaman:{status:'available',sourceTime:iso(bAge),'21':{sell:b21},'24':{sell:b24}}}});
+let r=Q.withLocal(body(60000,5815),now);assert.equal(r.backup,false);assert.equal(r.sources.isagha['21'].buy,5780);
+r=Q.withLocal(body(25*H,5815),now);assert.equal(r.backup,true);assert.equal(r.sources.isagha['21'].sell,5815);assert.equal(r.sources.isagha['21'].buy,undefined);assert.equal(r.sources.gold.x,1);
+assert.equal(Q.withLocal(body(3*H,5700),now).backup,true);
+assert.equal(Q.withLocal(body(3*H,5800),now).backup,false);
+assert.equal(Q.withLocal(body(1*H,5700),now).backup,false);
+assert.equal(Q.withLocal(body(25*H,5815,2*H),now).backup,false);
+assert.equal(Q.withLocal(body(25*H,5815,60000,5815,7000),now).backup,false);
+const b=body(25*H,5815);b.crosschecks.dahabzaman.status='unavailable';assert.equal(Q.withLocal(b,now).backup,false);
+assert.equal(Q.withLocal({sources:{}},now).backup,false);assert.equal(Q.withLocal(null,now).backup,false);
+});

@@ -45,7 +45,20 @@ function implied(sources,now=Date.now()){
  const g=sources?.isagha,o=sources?.gold,l=g?.['24']?.sell;
  return assess(g,now).usable&&assess(o,now).usable&&Number.isFinite(l)&&Number.isFinite(o.sell)&&l>0&&o.sell>0?l/(o.sell/31.1034768):null;
 }
-const api={assess,when,describe,connection,lastPublished,official,reference,implied};
+// Second local sell price (Dahab Zaman gram, published by gold-board as crosschecks.dahabzaman). Sell only, no buy.
+// Used for display only when iSagha is unusable, or iSagha is over 2 hours old and the backup is fresh and differs by 1% or more.
+const BACKUP_AGE=3600000,LAG=7200000,DIFF=0.01;
+function localQuote(body,now=Date.now()){
+ const d=body?.crosschecks?.dahabzaman,s21=Number(d?.['21']?.sell),s24=Number(d?.['24']?.sell),a=assess(d,now);
+ if(!a.usable||a.age>BACKUP_AGE||!(s21>0)||!(s24>0)||Math.abs(s24/(s21*24/21)-1)>0.005)return null;
+ return {status:'available',sourceTime:d.sourceTime,'21':{sell:s21},'24':{sell:s24},backup:'dahabzaman',name:'دهب زمان'};
+}
+function withLocal(body,now=Date.now()){
+ const sources=body?.sources||{},g=sources.isagha,b=localQuote(body,now),a=assess(g,now),v=Number(g?.['21']?.sell);
+ const use=b&&(!a.usable||!(v>0)||(a.age>LAG&&Math.abs(b['21'].sell/v-1)>=DIFF));
+ return {sources:use?{...sources,isagha:b}:sources,backup:!!use};
+}
+const api={assess,when,describe,connection,lastPublished,official,reference,implied,localQuote,withLocal};
 if(typeof module!=='undefined')module.exports=api;
 if(typeof window!=='undefined')window.DHB_QUOTE=api;
 })();

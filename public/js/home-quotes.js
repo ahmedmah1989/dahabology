@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),Q=window.DHB_QUOTE;
-let sources={},transport=null,busy=false,silver=null;
+let sources={},transport=null,busy=false,silver=null,backup=false;
 const positive=v=>Number.isFinite(v)&&v>0;
 function price(id,q,value,dec=2){$(id).textContent=Q.assess(q).usable&&positive(value)?value.toLocaleString('en-US',{maximumFractionDigits:dec}):'—';}
 function stamp(q){const a=Q.assess(q);return a.usable?'':'التسعيرة غير متاحة أو تجاوزت 24 ساعة';}
@@ -18,7 +18,7 @@ function render(){
  $('pSilverTime').textContent=si?'':'غير متاح أو أقدم من 24 ساعة';
  $('pSilverLocal').textContent=row?row.sell.toLocaleString('en-US',{maximumFractionDigits:2}):'—';
  $('pSilverLocalTime').textContent=row?'':'المحلي غير متاح · لا تحويل من العالمي';
- $('pWhen').textContent='السعر للجرام بدون مصنعية';$('pSourceTime').textContent=Q.assess(g).usable?'':Q.describe(g);$('pOzTime').textContent=Q.assess(oz).usable?'':stamp(oz);
+ $('pWhen').textContent='السعر للجرام بدون مصنعية'+(backup&&Q.assess(g).usable?' · من مصدر احتياطي (دهب زمان)':'');$('pSourceTime').textContent=Q.assess(g).usable?'':Q.describe(g);$('pOzTime').textContent=Q.assess(oz).usable?'':stamp(oz);
  {const c=Q.connection(transport);$('homeConnection').textContent=c?'ملف أسعار الجرام والبنك: '+c:'';}
 }
 async function json(url){const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return {body:await r.json(),mode:r.headers.get('X-DHB-Transport')||(navigator.serviceWorker?.controller?'unverified':'network'),online:r.headers.get('X-DHB-Online-At')};}finally{clearTimeout(timer);}}
@@ -26,7 +26,7 @@ async function refresh(){
  if(busy)return;busy=true;
  try{
  const [snapshot,global,silverResult]=await Promise.allSettled([json((window.DHB_DATA||'data/')+'quotes.json?t='+Date.now()),json('https://api.gold-api.com/price/XAU'),json('https://api.gold-api.com/price/XAG')]);
- if(snapshot.status==='fulfilled'&&snapshot.value.body.schemaVersion===1){const r=snapshot.value;sources=r.body.sources||{};transport={mode:r.mode,offline:navigator.onLine===false,lastOnline:r.online||(r.mode==='network'?new Date().toISOString():transport?.lastOnline)};}
+ if(snapshot.status==='fulfilled'&&snapshot.value.body.schemaVersion===1){const r=snapshot.value,l=Q.withLocal(r.body);sources=l.sources;backup=l.backup;transport={mode:r.mode,offline:navigator.onLine===false,lastOnline:r.online||(r.mode==='network'?new Date().toISOString():transport?.lastOnline)};}
  else transport={...transport,mode:'unavailable',offline:navigator.onLine===false};
  if(global.status==='fulfilled'){const g=global.value.body,q={status:'available',sell:Number(g.price),sourceTime:g.updatedAt};if(g.symbol==='XAU'&&(!g.currency||g.currency==='USD')&&positive(q.sell)&&Q.assess(q).usable)sources.gold=q;}
  if(silverResult.status==='fulfilled')silver=silverResult.value.body;
