@@ -92,7 +92,7 @@ Secondary (owner-supplied, not used as rulings): njbaa.sa/posts/17 (85 g of 24k,
 ### What this settles, and what it does not
 | Case | Before | After these pages |
 |---|---|---|
-| Nisab karat | 85 g of 24k (owner's 18:04 text, Elewa) | **Conflict:** Al-Azhar and Dar al-Ifta say 85 g of **21k** (= 74.375 g pure). Owner decision needed; engine unchanged until then |
+| Nisab karat | 85 g of 24k (owner's 18:04 text, Elewa) | **Conflict:** Al-Azhar and Dar al-Ifta say 85 g of **21k** (= 74.375 g pure). The engine now requires `nisabBasis: '24k-elewa' \| '21k-azhar'` and blocks without it; which one the site uses is the owner's decision |
 | Additions during the year | Open (schools split) | Settled for the pooled method: added and zakated once at the hawl end (Al-Azhar, al-rajih), same as Elewa's fixed-date snapshot |
 | Worn jewelry for adornment | Open | Settled: exempt within a customary amount (Al-Azhar chosen view; Dar al-Ifta 20631), matches the engine's adornment checks |
 | Jewelry beyond customary amount | Blocked (symposium: excess only) | Al-Azhar adds it to savings, wording does not say whole or excess. Stays blocked |

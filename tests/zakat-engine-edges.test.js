@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { toHijri, hawlEnd, zakatElewa } = require('../public/js/zakat.js');
 const DAY = 86400000, iso = t => new Date(t).toISOString().slice(0, 10);
 const bar = (id, grams, purchaseDate) => ({ id, type: 'bar', karat: '24', grams, purchaseDate });
-const base = { goldPricePerGram24: 3000, otherZakatableNet: 0, earlierYears: 'settled', keptAboveNisabThroughFirstHawl: true };
+const base = { nisabBasis: '24k-elewa', goldPricePerGram24: 3000, otherZakatableNet: 0, earlierYears: 'settled', keptAboveNisabThroughFirstHawl: true };
 
 // 1. Only what is held on the zakat date counts ("العبرة بالموجود في تاريخ الحول").
 {
@@ -51,3 +51,18 @@ const base = { goldPricePerGram24: 3000, otherZakatableNet: 0, earlierYears: 'se
   assert.equal(r.status, 'blocked');
 }
 console.log('zakat-engine-edges ok');
+
+// 5. Nisab basis is required; 21k (Al-Azhar, Dar al-Ifta) is 74.375 g pure, 24k (Elewa) is 85 g pure.
+{
+  const asOf = '2026-11-20', h = toHijri(asOf), E = { ...base, asOf, zakatDate: { m: h.m, d: h.d } };
+  const { nisabBasis, ...noBasis } = E;
+  assert.equal(zakatElewa([bar('a', 100, '2024-01-10')], noBasis).status, 'blocked');
+  const g80 = [bar('a', 80, '2024-01-10')];                       // 80 g pure: between the two nisabs
+  assert.equal(zakatElewa(g80, { ...E, nisabBasis: '24k-elewa' }).due, false);
+  const az = zakatElewa(g80, { ...E, nisabBasis: '21k-azhar' });
+  assert.equal(az.due, true); assert.equal(az.nisabGrams, 74.375); assert.equal(az.amount, 80 * 3000 * 0.025);
+  const edge = [{ id: 'k', type: 'bar', karat: '21', grams: 85, purchaseDate: '2024-01-10' }]; // exactly 85 g of 21k
+  assert.equal(zakatElewa(edge, { ...E, nisabBasis: '21k-azhar' }).due, true);
+  assert.equal(zakatElewa(edge, { ...E, nisabBasis: '24k-elewa' }).due, false);
+}
+console.log('zakat-engine-edges nisab basis ok');

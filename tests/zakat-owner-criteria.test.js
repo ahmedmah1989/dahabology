@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { toHijri, zakatElewa } = require('../public/js/zakat.js');
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + ' != ' + b);
 const asOf = '2026-11-20', h = toHijri(asOf), P = 3000;
-const E = { asOf, zakatDate: { m: h.m, d: h.d }, goldPricePerGram24: P, otherZakatableNet: 0, earlierYears: 'settled', keptAboveNisabThroughFirstHawl: true };
+const E = { nisabBasis: '24k-elewa', asOf, zakatDate: { m: h.m, d: h.d }, goldPricePerGram24: P, otherZakatableNet: 0, earlierYears: 'settled', keptAboveNisabThroughFirstHawl: true };
 const lot = (id, karat, grams) => ({ id, type: 'bar', karat, grams, purchaseDate: '2024-01-10' });
 // his example: 170 g of 21k -> 148.75 g pure, 2.5% = 3.71875 g
 let r = zakatElewa([lot('a', '21', 170)], E);

@@ -7,7 +7,8 @@
   const FMT = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC' });
   const DAY = 86400000, RATE = 0.025, SIGHTING_MARGIN_DAYS = 2;
   const KARAT = { '24': 1, '22': 22 / 24, '21': 21 / 24, '18': 18 / 24 };
-  const NISAB = [85, 91.6, 92];     // grams pure gold: ZATCA / Saudi Permanent Committee / Ibn Baz. Caller must choose.
+  const NISAB = [85, 91.6, 92];
+  const NISAB_BASIS = { '24k-elewa': 85, '21k-azhar': 85 * 21 / 24 };  // grams of pure gold     // grams pure gold: ZATCA / Saudi Permanent Committee / Ibn Baz. Caller must choose.
 
   const parse = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); if (!m) return null; const t = Date.UTC(+m[1], +m[2] - 1, +m[3]); const d = new Date(t); return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? t : null; };
   const iso = t => new Date(t).toISOString().slice(0, 10);
@@ -151,6 +152,7 @@
   const RULE_SOURCES = [
     { rule: 'Pooled base, 2.5% of whole base, fixed Hijri zakat date, no tracking during the year, earlier month if nisab date unsure', source: 'Basem Elewa, Petroli podcast (Baheth 474403)' },
     { rule: 'Nisab 85 g of 24k, Hijri hawl, full ownership', source: 'Basem Elewa, LinkedIn post 2024-09-22' },
+    { rule: 'Nisab 85 g of 21k (74.375 g pure); money gained during the year joins the nisab money and is zakated once at the hawl end; adornment jewelry within the customary amount exempt', source: 'Al-Azhar Fatwa Center (41527, 91309, 49664); Dar al-Ifta Egypt 8426' },
     { rule: 'Jewelry: purpose at purchase decides; bars, coins and scrap are always zakatable', source: 'Basem Elewa, LinkedIn post 2026-08-23' },
     { rule: 'Adornment exemption conditions (lawful, present use, customary amount, wearable); broken jewelry zakatable with a new hawl from the break', source: 'Contemporary zakat issues symposium recommendations (al-Zuhayli, Fiqh al-Islami), NOT Elewa' },
     { rule: 'Change of purpose to saving or trade starts the hawl from the intention date', source: 'Dar al-Ifta Egypt fatwa 20631 quoting Ibn Qudama, NOT Elewa' },
@@ -163,6 +165,10 @@
     const asOf = parse(o.asOf), zd = o.zakatDate || {};
     if (asOf === null) block('asOf date is missing');
     if (!(zd.m >= 1 && zd.m <= 12 && zd.d >= 1 && zd.d <= 30)) block('Personal Hijri zakat date missing (month 1-12, day 1-30).');
+    // Nisab basis must be stated: the owner's text and Elewa use 85 g of 24k; Al-Azhar (fatwa center 41527, 91309)
+    // and Dar al-Ifta (8426) use 85 g of 21k. Both are sourced; the engine does not pick one.
+    const NG = NISAB_BASIS[o.nisabBasis];
+    if (!NG) block('Nisab basis not chosen: 85 g of 24k (Elewa) or 85 g of 21k (Al-Azhar, Dar al-Ifta).');
     const price = Number(o.goldPricePerGram24); if (!(price > 0) || !isFinite(price)) block('Gold price per gram (24k) on the zakat date is required.');
     if (typeof o.otherZakatableNet !== 'number' || !isFinite(o.otherZakatableNet) || o.otherZakatableNet < 0) block('Other zakatable assets (cash etc., net of short-term debts) must be stated, 0 if none.');
     if (o.otherZakatableNet > 0 && parse(o.nisabReachedOn) === null) block('When cash or other assets are included, the date the total reached nisab is required.');
@@ -206,12 +212,12 @@
       r.status = 'counts'; r.start = start; pure += r.pure; starts.push({ at: start, pure: r.pure });
     }
     if (blockers.length) return { status: 'blocked', blockers, rows, method: 'elewa-annual-date' };
-    const nisabValue = 85 * price, base = pure * price + o.otherZakatableNet;
+    const nisabValue = NG * price, base = pure * price + o.otherZakatableNet;
     // when did the pooled base reach nisab
     let nisabDate = null;
     if (o.otherZakatableNet > 0) nisabDate = iso(parse(o.nisabReachedOn));
-    else { let c = 0; for (const x of starts.sort((a, b) => a.at - b.at)) { c += x.pure; if (c >= 85) { nisabDate = iso(x.at); break; } } }
-    const out = { status: 'computed', method: 'elewa-annual-date', rows, base, nisabValue, nisabGrams: 85, rate: RATE, nisabReachedOn: nisabDate, due: false, notice: 'Not a fatwa and not reviewed by a qualified scholar. Each rule below is tied to its own source; they are not one scholar\'s single ruling.', ruleSources: RULE_SOURCES };
+    else { let c = 0; for (const x of starts.sort((a, b) => a.at - b.at)) { c += x.pure; if (c >= NG) { nisabDate = iso(x.at); break; } } }
+    const out = { status: 'computed', method: 'elewa-annual-date', rows, base, nisabValue, nisabGrams: NG, nisabBasis: o.nisabBasis, rate: RATE, nisabReachedOn: nisabDate, due: false, notice: 'Not a fatwa and not reviewed by a qualified scholar. Each rule below is tied to its own source; they are not one scholar\'s single ruling.', ruleSources: RULE_SOURCES };
     if (pure === 0 && o.otherZakatableNet === 0) { out.reason = 'no item counts as zakatable under the answers given (adornment exemption)'; return out; }
     if (base < nisabValue || nisabDate === null) { out.reason = 'zakatable wealth is below nisab on the zakat date'; return out; }
     const first = hawlEnd(nisabDate); if (first === null) return { status: 'blocked', blockers: ['no same Hijri day one year after nisab was reached'], method: out.method };
@@ -235,6 +241,6 @@
     return out;
   }
 
-  const api = { toHijri, hawlEnd, zakat, zakatElewa, NISAB, RATE };
+  const api = { toHijri, hawlEnd, zakat, zakatElewa, NISAB, NISAB_BASIS, RATE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DHB_ZAKAT = api;
 })(typeof window !== 'undefined' ? window : globalThis);

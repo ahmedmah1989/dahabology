@@ -77,7 +77,7 @@ blocked(zakat([bar], Object.assign({}, OK, { asOf: '2027-12-01' })), /second haw
 
 // ---- elewa-annual-date method ----
 const { zakatElewa } = require('../public/js/zakat.js');
-const E = { asOf: '2026-11-20', zakatDate: { m: 6, d: 10 }, goldPricePerGram24: 6000, otherZakatableNet: 0, keptAboveNisabThroughFirstHawl: true, earlierYears: 'none' };
+const E = { nisabBasis: '24k-elewa', asOf: '2026-11-20', zakatDate: { m: 6, d: 10 }, goldPricePerGram24: 6000, otherZakatableNet: 0, keptAboveNisabThroughFirstHawl: true, earlierYears: 'none' };
 const eb = r => { assert.equal(r.status, 'blocked'); assert.equal(r.amount, undefined); return r.blockers.join('|'); };
 const ebar = { id: 'e', type: 'bar', karat: '24', grams: 100, purchaseDate: '2025-01-10' };
 // blocked without each required input
@@ -121,7 +121,7 @@ eb(zakatElewa([ebar], Object.assign({}, E, { asOf: hawlEnd('2025-01-10') })));
 console.log('Zakat engine tests passed.');
 { // Hijri day 30 that does not exist in the latest year is reported, never silently dropped
   let hit = 0;
-  for (let y = 2025; y < 2027; y++) for (let m = 1; m <= 12; m++) { const r = zakatElewa([ebar], { asOf: y + '-12-20', zakatDate: { m, d: 30 }, goldPricePerGram24: 400, otherZakatableNet: 0 }); if (r.status === 'blocked' && /day 30/.test(r.blockers.join())) hit++; }
+  for (let y = 2025; y < 2027; y++) for (let m = 1; m <= 12; m++) { const r = zakatElewa([ebar], { nisabBasis: '24k-elewa', asOf: y + '-12-20', zakatDate: { m, d: 30 }, goldPricePerGram24: 400, otherZakatableNet: 0 }); if (r.status === 'blocked' && /day 30/.test(r.blockers.join())) hit++; }
   assert.ok(hit > 0);
 }
 eb(zakatElewa([ebar], Object.assign({}, E, { otherZakatableNet: NaN })));
