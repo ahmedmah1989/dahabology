@@ -691,3 +691,6 @@ footer .dhb-footer-link{background:none;border:0;padding:0;margin:0;font:inherit
 .ivx .wal-filter button[aria-pressed=true]{background:var(--x-gold);color:var(--x-on-gold);border-color:#ffe0a4}
 .inv-date{border:0;padding:0;margin:12px 0 0}.inv-date legend{font-size:15px;color:var(--x-muted);margin:0 auto 4px;text-align:center}
 .inv-date .x-grid3{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}.inv-date .x-field{margin-top:0}
+#chartLegend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:13px;color:var(--x-muted);margin-top:6px}
+#chartLegend .sw{display:inline-block;width:22px;border-top:3px solid;vertical-align:middle;margin-inline-end:6px}
+#chartLegend .gap-line{flex-basis:100%;text-align:center;color:#fff;font-size:14px;font-weight:700;margin:6px 0 0}
