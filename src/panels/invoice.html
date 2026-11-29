@@ -9,9 +9,9 @@
 <div class="x-card" style="margin-top:14px"><div class="x-grid2">
 <label class="x-field" style="margin-top:0">الوزن بالجرام<input id="invGrams" inputmode="decimal" placeholder="مثال: 8" autocomplete="off"></label>
 <label class="x-field" style="margin-top:0">إجمالي الفاتورة<input id="invTotal" inputmode="decimal" placeholder="مثال: 49500" autocomplete="off"></label>
-</div></div>
+</div><label class="x-field sm">تاريخ الفاتورة (اختياري)<input id="invDate" type="date" autocomplete="off"></label><p class="x-note" id="invDateNote"></p></div>
 
-<div class="result-explain">ابدأ بالوزن والإجمالي. لو الفاتورة قديمة، عدّل سعر الجرام يوم الشراء من التفاصيل عشان تقسيم المصنعية يكون أدق.</div>
+<div class="result-explain">ابدأ بالوزن والإجمالي. لو الفاتورة قديمة اكتب تاريخها، وهنحسب بسعر اليوم ده لو عندنا.</div>
 <div id="invOut" aria-live="polite">
 <div class="x-donut"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="gold" cx="18" cy="18" r="15.915"/><circle class="extra" id="invDonut" cx="18" cy="18" r="15.915" pathLength="100" stroke-dasharray="0 100"/></svg>
 <div class="x-donut-read"><span>فوق قيمة الذهب</span><b id="invDonutPct">—</b></div></div>
@@ -33,6 +33,6 @@
 </div>
 <p class="x-note">تقسيم الزيادة إلى مصنعية وضريبة تقديري: يستخدم النسبة التي تفترضها أنت (ليست نسبة مؤكدة ولا حساب فاتورة ضريبية رسمية) ويفترض عدم وجود دمغة أو رسوم أخرى؛ الفاتورة المفصلة من التاجر هي المرجع. الأداة لا تحكم بأن المصنعية مرتفعة أو مناسبة، لأنها تختلف حسب القطعة والمحل.</p>
 </details>
-<div class="x-actions"><button type="button" class="x-btn ghost" id="invReset">افحص فاتورة جديدة</button></div>
+<div class="x-actions"><button type="button" class="x-btn" id="invToWallet">احفظها في دهبي</button><button type="button" class="x-btn ghost" id="invReset">افحص فاتورة جديدة</button></div>
 <p class="x-note" id="invNote">في انتظار السعر…</p>
 </section>

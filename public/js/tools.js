@@ -78,10 +78,10 @@
     if (!$('invOut')) return;
     const a = local(), k = $('invKarat').value, p = a ? prices(a, k) : null;
     if (!$('invPrice').dataset.edited) $('invPrice').value = p ? Math.round(p.sell * 100) / 100 : '';
-    set('invQuoteStatus',($('invPrice').dataset.edited?'تقسيم الفاتورة بسعر أدخلته بنفسك ليوم الشراء، وليس سعرًا حيًا. ':'')+(window.DHB_QUOTE.describe(last?.sources?.isagha)?'تقييم إعادة البيع الآن: '+window.DHB_QUOTE.describe(last?.sources?.isagha):'تقييم إعادة البيع بسعر شراء التاجر الحالي.'));
+    set('invQuoteStatus',($('invPrice').dataset.edited==='day'?'':$('invPrice').dataset.edited?'تقسيم الفاتورة بسعر أدخلته بنفسك ليوم الشراء، وليس سعرًا حيًا. ':'')+(window.DHB_QUOTE.describe(last?.sources?.isagha)?'تقييم إعادة البيع الآن: '+window.DHB_QUOTE.describe(last?.sources?.isagha):'تقييم إعادة البيع بسعر شراء التاجر الحالي.'));
     const sell = num($('invPrice').value);
     const r = inspect({ sell, buy: p ? p.buy : NaN, grams: num($('invGrams').value), total: num($('invTotal').value), vat: $('invVat').value.trim()?num($('invVat').value):0 });
-    set('invNote', $('invPrice').dataset.edited ? 'الحساب بسعر الجرام الذي أدخلته.' : a ? 'الحساب بسعر الجرام المعروض.' : 'في انتظار السعر؛ تقدر تكتب سعر الجرام يوم الشراء بنفسك.');
+    set('invNote', $('invPrice').dataset.edited === 'day' ? 'الحساب بسعر يوم الفاتورة.' : $('invPrice').dataset.edited ? 'الحساب بسعر الجرام الذي أدخلته.' : a ? 'الحساب بسعر الجرام المعروض.' : 'في انتظار السعر؛ تقدر تكتب سعر الجرام يوم الشراء بنفسك.');
     const share = r && !r.belowGold ? Math.min(100, Math.max(0, r.extraPercent)) : 0, donut = $('invDonut');
     if (donut) { donut.closest('svg').classList.toggle('empty', !r); donut.style.strokeDasharray = share + ' ' + (100 - share); set('invDonutPct', r && !r.belowGold ? nf(r.extraPercent, 1) + '%' : '—'); }
     const v = $('invVerdict');
@@ -98,9 +98,19 @@
     set('invResale', r.resale === null ? 'غير متاح' : egp(r.resale)); set('invLoss', r.loss === null || r.belowGold ? '—' : (r.loss<0?'زيادة ':'نقص ')+egp(Math.abs(r.loss))+' (\u2066'+nf(Math.abs(r.lossPercent),1)+'%\u2069)');
   }
   if ($('invOut')) {
-    ['invKarat', 'invGrams', 'invTotal', 'invVat'].forEach(id => $(id).addEventListener('input', () => { if (id === 'invKarat') delete $('invPrice').dataset.edited; invoice(); }));
+    // Invoice date: price of that day from the local daily record, when we have it; otherwise say so and leave the price to the person.
+    let dayBook = null; const dayPrice = async () => { const d = $('invDate').value, note = $('invDateNote'); if (!d) { if ($('invPrice').dataset.edited === 'day') delete $('invPrice').dataset.edited; note.textContent = ''; invoice(); return; }
+      try { dayBook = dayBook || await fetch((window.DHB_DATA || 'data/') + 'local-history.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null); } catch (_) { dayBook = null; }
+      const days = (dayBook && dayBook.days) || [], row = days.find(x => x.d === d), k = $('invKarat').value;
+      const v = row ? (k === '18' ? row['24'] && row['24'].close * 18 / 24 : row[k] && row[k].close) : null;
+      if (v > 0) { $('invPrice').value = Math.round(v * 100) / 100; $('invPrice').dataset.edited = 'day'; note.textContent = 'بنحسب بسعر بيع عيار ' + k + ' يوم ' + window.DHB_QUOTE.day(d) + ' من سجلنا: ' + egp(v) + ' للجرام.'; }
+      else { if ($('invPrice').dataset.edited === 'day') delete $('invPrice').dataset.edited; note.textContent = 'مفيش عندنا سعر لليوم ده' + (days.length ? ' (سجلنا بيبدأ من ' + window.DHB_QUOTE.day(days[0].d) + ')' : '') + '. اكتب سعر الجرام يومها في «تفاصيل أكثر» لو تعرفه.'; }
+      invoice(); };
+    $('invDate').addEventListener('change', dayPrice);
+    ['invKarat', 'invGrams', 'invTotal', 'invVat'].forEach(id => $(id).addEventListener('input', () => { if (id === 'invKarat') { if ($('invPrice').dataset.edited === 'day') { dayPrice(); return; } delete $('invPrice').dataset.edited; } invoice(); }));
+    $('invToWallet').addEventListener('click', () => { const g = num($('invGrams').value), t = num($('invTotal').value); if (!(g > 0) || !(t > 0)) { $('invGrams').focus(); return; } try { sessionStorage.setItem('dhb-prefill', JSON.stringify({ from: 'invoice', karat: $('invKarat').value, grams: g, paid: t, date: $('invDate').value || '' })); } catch (_) {} location.href = (window.DHB_BASE || '/') + 'wallet/'; });
     $('invPrice').addEventListener('input', () => { $('invPrice').dataset.edited = '1'; invoice(); });
-    $('invReset').addEventListener('click',()=>{['invGrams','invTotal','invVat'].forEach(id=>$(id).value='');delete $('invPrice').dataset.edited;invoice();$('invGrams').focus();});
+    $('invReset').addEventListener('click',()=>{['invGrams','invTotal','invVat','invDate'].forEach(id=>$(id).value='');$('invDateNote').textContent='';delete $('invPrice').dataset.edited;invoice();$('invGrams').focus();});
     invoice();
   }
 
@@ -114,7 +124,7 @@
     const cloud = Array.isArray(window.DHB_CLOUD_ITEMS) ? window.DHB_CLOUD_ITEMS : [], ids = new Set(cloud.map(i => i.id));
     return cloud.map(i => Object.assign({}, i, { where: 'account' })).concat(load().filter(i => !ids.has(i.id)).map(i => Object.assign({}, i, { where: 'device' })));
   }
-  let openKey = '';
+  let openKey = '', walFilter = 'all';
   function walletRender() {
     if (!$('walRows')) return;
     set('walQuoteStatus',['تقدير قيمة دهبك بسعر شراء التاجر منك',window.DHB_QUOTE.describe(last?.sources?.isagha)].filter(Boolean).join(' • '));
@@ -129,7 +139,19 @@
     const invs = {}; (Array.isArray(window.DHB_CLOUD_INVOICES) ? window.DHB_CLOUD_INVOICES : []).forEach(v => { if (v && v.id) invs[v.id] = v; });
     const keyOf = ix => (items[ix].where === 'device' ? 'dev:' : '') + (recs[ix].invoiceId ? 'i:' + recs[ix].invoiceId : 'd:' + dateOf(ix));
     const groups = []; const gm = {};
-    items.forEach((_, ix) => { const k = keyOf(ix); if (!gm[k]) { gm[k] = { k, date: dateOf(ix), ix: [] }; groups.push(gm[k]); } gm[k].ix.push(ix); });
+    // Per-karat summary and a type filter, both above the list.
+    { const byK = {}; recs.forEach(r => { const k = String(r.karat), g = Number(r.grams); if (g > 0 && PURITY[k]) byK[k] = (byK[k] || 0) + g; });
+      const ks = Object.keys(byK).sort((a, b) => b - a);
+      if (ks.length) { const eq = ks.reduce((s, k) => s + byK[k] * Number(k) / 21, 0), d = document.createElement('div'); d.className = 'kar-sum';
+        ks.forEach(k => { const c = document.createElement('span'); c.append(piece('small', '', 'عيار ' + k), piece('b', '', nf(byK[k], 2) + ' جم')); d.append(c); });
+        if (ks.length > 1 || ks[0] !== '21') { const c = document.createElement('span'); c.className = 'eq'; c.append(piece('small', '', 'يعادل عيار 21'), piece('b', '', nf(eq, 2) + ' جم')); d.append(c); }
+        body.append(d); }
+      const TT = { bar: 'سبايك', coin: 'جنيهات', jewelry: 'مصوغات', scrap: 'كسر' }, types = [...new Set(recs.map(r => r.type).filter(t => TT[t]))];
+      if (!types.includes(walFilter)) walFilter = 'all';
+      if (types.length > 1) { const f = document.createElement('div'); f.className = 'wal-filter'; f.setAttribute('role', 'group'); f.setAttribute('aria-label', 'اعرض');
+        [['all', 'الكل']].concat(types.map(t => [t, TT[t]])).forEach(([v, l]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.setAttribute('aria-pressed', String(walFilter === v)); b.addEventListener('click', () => { walFilter = v; walletRender(); }); f.append(b); });
+        body.append(f); } }
+    items.forEach((_, ix) => { if (walFilter !== 'all' && recs[ix].type !== walFilter) return; const k = keyOf(ix); if (!gm[k]) { gm[k] = { k, date: dateOf(ix), ix: [] }; groups.push(gm[k]); } gm[k].ix.push(ix); });
     groups.sort((a, b) => (a.date === b.date ? 0 : !a.date ? 1 : !b.date ? -1 : a.date < b.date ? 1 : -1));
     const sumLine = (sel) => { const a = L.aggregate(sel.map(ix => recs[ix]), pm); return (a.approx ? '≈ ' : '') + nf(a.grams, 3) + ' جم' + (a.approx ? ' (تقريبي)' : '') + ' • ' + (a.pricedCount ? 'دفعت ' + egp(a.paidAll) + (a.unpriced ? ' (+ ' + a.unpriced + ' بدون سعر)' : '') : 'سعر الشراء غير معروف'); };
     const heading = (title, sel) => { const h = document.createElement('div'); h.className = 'yr'; h.append(piece('b', '', title), piece('span', '', ' • ' + sumLine(sel))); body.append(h); };

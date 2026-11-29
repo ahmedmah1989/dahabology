@@ -69,6 +69,8 @@
     if (g !== gen) return;
     if (!u || !u.emailVerified) { gate(false); clearCloud(); return; }
     gate(true);
+    // Numbers handed over from the calculator or the invoice check fill a new entry for review.
+    try { const raw = sessionStorage.getItem('dhb-prefill'); if (raw) { sessionStorage.removeItem('dhb-prefill'); const p = JSON.parse(raw); resetForm(); FM().prefill(p); say('walMsg', 'جبنا الأرقام من ' + (p.from === 'invoice' ? 'فحص الفاتورة' : 'الحاسبة') + '. اختار النوع وكمّل التاريخ، وبعدين احفظ.'); $('walForm').scrollIntoView({ block: 'start' }); } } catch (_) {}
     if (owner && owner !== u.uid) { window.DHB_CLOUD_ITEMS = []; paint(); }
     try {
       const d = await L.loadDoc('gold/items');

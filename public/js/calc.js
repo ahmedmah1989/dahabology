@@ -79,6 +79,7 @@
     $('cResult').textContent = by === 'money' ? gramsText(q.grams) : egp(q.total);
     if (by === 'money') line(dl, 'المبلغ الذي معك', egp(q.budget));
     line(dl, 'الوزن', gramsText(q.grams));
+    window.DHB_CALC_LAST = { karat: $('cKarat').value, grams: q.grams, paid: q.total, making: num($('cMaking').value) || 0 };
     line(dl, 'قيمة الذهب نفسه', egp(q.gold));
     if (q.making) line(dl, 'المصنعية', egp(q.making));
     if (q.tax) line(dl, 'ضريبة على المصنعية', egp(q.tax));
@@ -105,3 +106,5 @@
   setInterval(ageRefresh,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ageRefresh();});
   render();
 })();
+// Hand the worked-out piece to دهبي as a new, unsaved entry.
+if (typeof document !== 'undefined' && document.getElementById('cToWallet')) document.getElementById('cToWallet').addEventListener('click', () => { const l = window.DHB_CALC_LAST; if (!l) return; try { sessionStorage.setItem('dhb-prefill', JSON.stringify({ ...l, from: 'calc' })); } catch (_) {} location.href = (window.DHB_BASE || '/') + 'wallet/'; });

@@ -681,3 +681,11 @@ footer .dhb-footer-link{background:none;border:0;padding:0;margin:0;font:inherit
 #calculator>.x-card:has(#cBreak:empty){display:none}
 @media(max-width:600px){main.wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))}}
 .x-livecalc b{direction:rtl!important}
+/* دهبي: karat summary and type filter */
+.ivx .kar-sum{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 10px}
+.ivx .kar-sum span{display:flex;flex-direction:column;align-items:center;min-width:76px;padding:6px 10px;border:1px solid #ffffff1c;border-radius:12px;background:#ffffff08}
+.ivx .kar-sum small{font-size:12px;color:var(--x-muted)}.ivx .kar-sum b{font-size:16px;color:#fff}
+.ivx .kar-sum .eq{border-color:#f0ca7866}.ivx .kar-sum .eq b{color:var(--x-gold-hot)}
+.ivx .wal-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 6px}
+.ivx .wal-filter button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--x-line);background:#ffffff0a;color:var(--x-ink);font:inherit;font-size:14px;font-weight:700}
+.ivx .wal-filter button[aria-pressed=true]{background:var(--x-gold);color:var(--x-on-gold);border-color:#ffe0a4}
