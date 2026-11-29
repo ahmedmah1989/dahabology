@@ -401,6 +401,8 @@ html[data-motion="paused"] *,html[data-motion="paused"] *::before,html[data-moti
  main.wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 /* Small screens: let every field scroll fully clear of the floating مساعد launcher zone (bottom 108px + 74px height + margin). */
 @media(max-width:600px){main.wrap{padding-bottom:calc(196px + env(safe-area-inset-bottom))}}
+/* A following footer already clears the launcher zone (its own bottom padding plus the body's), so main needs no extra room. */
+main.wrap:has(+footer){padding-bottom:32px}
  /* The fixed Tut launcher reaches ~182px up from the viewport bottom on the left; lift the
     footer's last line fully above it at full scroll so its links stay readable and tappable. */
  footer{padding-bottom:calc(90px + env(safe-area-inset-bottom))}

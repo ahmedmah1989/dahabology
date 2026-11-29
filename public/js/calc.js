@@ -67,7 +67,7 @@
     $('cAmount').placeholder = by === 'money' ? 'مثال: 100000' : 'مثال: 10';
     const q = quote({ mode: state.mode, by, price: num($('cPrice').value), amount: num($('cAmount').value), making: $('cMaking').value.trim()?num($('cMaking').value):0, stamp: $('cStamp').value.trim()?num($('cStamp').value):0, vat: $('cVat').value.trim()?num($('cVat').value):0 });
     const dl = $('cBreak'); dl.replaceChildren();
-    $('cExplain').textContent=!q?'اكتب المبلغ أو الوزن وسعر الجرام. الرسوم الاختيارية يجب أن تكون أرقامًا صفر أو أكبر.':q.mode==='sell'?'هذا تقدير لقيمة الذهب بسعر شراء التاجر، قبل أي خصومات عند الفحص.':(by==='money'?'التكلفة الفعلية':'الإجمالي')+' = قيمة الذهب + المصنعية + الدمغة والرسوم + الضريبة التي أدخلتها.';
+    $('cExplain').textContent=!q?'اكتب المبلغ أو الوزن وسعر الجرام. المصنعية والدمغة والضريبة اختيارية.':q.mode==='sell'?'هذا تقدير لقيمة الذهب بسعر شراء التاجر، قبل أي خصومات عند الفحص.':(by==='money'?'التكلفة الفعلية':'الإجمالي')+' = قيمة الذهب + المصنعية + الدمغة والرسوم + الضريبة التي أدخلتها.';
     $('cPriceNote').textContent = state.edited ? 'الحساب بالسعر الذي أدخلته.' : state.prices ? 'الحساب بسعر الجرام المعروض' + ($('cKarat').value === '18' ? '، وعيار 18 محسوب من عيار 24.' : '.') : 'في انتظار السعر؛ تقدر تكتب السعر بنفسك.';
     if (!q) { $('cResultLabel').textContent = buy ? (by === 'money' ? 'تشتري تقريبًا' : 'التكلفة التقريبية') : 'تستلم تقريبًا'; $('cResult').textContent = '—'; return; }
     if (!buy) {
