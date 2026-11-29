@@ -357,3 +357,12 @@ test('save predicate and hint share one rule; purpose required for jewelry only'
   assert.equal(L.missingHint([[], ['الوزن', 'الفصوص (بفصوص أو بدون)']]), 'سطر 2: ناقص الوزن، الفصوص (بفصوص أو بدون).');
   assert.ok(/راجعت الأرقام/.test(L.REVIEW_HINT));
 });
+
+test('bars and coins without a saved stones choice count as without stones; jewelry stays unknown', () => {
+  const { stones, ...noChoice } = base;
+  assert.equal(L.valuation({ ...noChoice, type: 'bar', karat: 24, grams: 10 }, P).B.value, 10 * 5300);
+  assert.equal(L.netGrams({ ...noChoice, type: 'coin' }), 6);
+  assert.equal(L.goldPart({ ...noChoice, type: 'coin' }), 18600);
+  assert.equal(L.valuation({ ...noChoice, type: 'jewelry' }, P).whyNoB, 'stones-unset');
+  assert.equal(L.valuation({ ...noChoice }, P).whyNoB, 'stones-unset');
+});

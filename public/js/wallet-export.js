@@ -69,7 +69,7 @@
       const rec = { label, type, karat, grams, purchaseDate: date };
       if (paid >= 0) rec.paid = paid;
       [['making', 'المصنعية'], ['tax', 'الضريبة'], ['stamp', 'الدمغة']].forEach(([k, h]) => { const v = amount(get(h)); if (v >= 0) rec[k] = v; });
-      const st = STONE_OF[get('الفصوص')]; if (st) rec.stones = st;
+      const st = STONE_OF[get('الفصوص')]; if (st) rec.stones = st; else if (type === 'bar' || type === 'coin') rec.stones = 'without';
       const pu = PURPOSE_OF[get('الغرض')]; if (pu) rec.purpose = pu;
       const inv = get('رقم الفاتورة'); if (/^[\w-]{1,80}$/.test(inv)) rec.invoiceId = inv;
       rec.id = idOf(rec); items.push(rec);

@@ -182,14 +182,15 @@
         card.append(row);
         if (!isOpen) return;
         const more = document.createElement('div'); more.className = 'more'; const tags = document.createElement('div'); tags.className = 'tagrow';
-        tags.append(piece('span', 'tg', rec.stones === 'with' ? 'بفصوص' : rec.stones === 'without' ? 'بدون فصوص' : 'الفصوص غير محددة'), feeTag('المصنعية' + (q > 1 ? ' (للـ ' + q + ' كلهم)' : ''), rec.making), feeTag('الدمغة' + (q > 1 ? ' (للـ ' + q + ' كلهم)' : ''), rec.stamp)); more.append(tags);
+        const plain = rec.type === 'bar' || rec.type === 'coin';
+        tags.append(...(plain ? [] : [piece('span', 'tg', rec.stones === 'with' ? 'بفصوص' : rec.stones === 'without' ? 'بدون فصوص' : 'الفصوص غير محددة')]), feeTag('المصنعية' + (q > 1 ? ' (للـ ' + q + ' كلهم)' : ''), rec.making), feeTag('الدمغة' + (q > 1 ? ' (للـ ' + q + ' كلهم)' : ''), rec.stamp)); more.append(tags);
         more.append(piece('div', '', (cloud ? 'في حسابك' : 'على جهازك') + (Math.abs(r.g * 1000 - Math.round(r.g * 1000)) > 1e-6 ? ' • المحفوظ بالظبط: \u2066' + r.g + '\u2069 جرام' : '')));
         more.append(piece('div', '', v.B ? 'قيمة الذهب بسعر شراء التاجر: ' + egp(v.B.value) + (v.B.diff === null ? ' • الربح أو الخسارة غير متاح: سعر الشراء غير معروف' : ' • ' + (v.B.diff >= 0 ? 'مكسب ' : 'خسارة ') + egp(Math.abs(v.B.diff)) + percentageSuffix(v.B.percent, x => signed(x, 1))) : WHY[v.whyNoB] || ''));
         if (v.A) more.append(piece('div', '', 'سعر جرام الذهب وقت الشراء ' + egp(v.A.perGram, 0) + '، بسعر البيع الآن تغيّر ' + signed(v.A.percent, 1) + '%'));
         if (v.promise) more.append(piece('div', '', 'لو البائع التزم بوعده: ' + egp(v.promise.value) + ' (وعد البائع مش مضمون، وما اتحسبش في الإجمالي)'));
         if (rec.invoiceImage && imgUse[rec.invoiceImage.id] > 1) more.append(piece('div', '', 'من نفس صورة الفاتورة: ' + imgUse[rec.invoiceImage.id] + ' قطع'));
         const acts = document.createElement('div'); acts.className = 'acts';
-        if (cloud && rec.stones === undefined && window.DHB_CLOUD_CLASSIFY) acts.append(mkBtn('بدون فصوص', 'القطعة بدون فصوص', () => window.DHB_CLOUD_CLASSIFY(r.id, 'without')), mkBtn('بفصوص', 'القطعة بفصوص', () => window.DHB_CLOUD_CLASSIFY(r.id, 'with')));
+        if (cloud && rec.stones === undefined && !plain && window.DHB_CLOUD_CLASSIFY) acts.append(mkBtn('بدون فصوص', 'القطعة بدون فصوص', () => window.DHB_CLOUD_CLASSIFY(r.id, 'without')), mkBtn('بفصوص', 'القطعة بفصوص', () => window.DHB_CLOUD_CLASSIFY(r.id, 'with')));
         if (cloud && rec.invoiceImage && window.DHB_INV_VIEW) acts.append(mkBtn('عرض الفاتورة', 'عرض صورة الفاتورة', () => window.DHB_INV_VIEW(rec.invoiceImage.id, false)), mkBtn('تنزيل الفاتورة', 'تنزيل صورة الفاتورة', () => window.DHB_INV_VIEW(rec.invoiceImage.id, true, 'invoice-' + (rec.purchaseDate || ''))),
           mkBtn('حذف الصورة', 'حذف صورة الفاتورة من السطر', () => { if (confirm('حذف صورة الفاتورة من السطر؟ القطعة نفسها هتفضل.')) window.DHB_INV_DELETE(r.id, JSON.parse(JSON.stringify(r.rec))); }));
         if (cloud && r.rec && !Number.isFinite(r.paid) && window.DHB_CLOUD_EDIT) acts.append(mkBtn('أضف سعر الشراء', 'إضافة سعر الشراء لهذه القطعة', () => window.DHB_CLOUD_EDIT(r.id)));
