@@ -204,9 +204,12 @@ body.page-away *,body.page-away *::before,body.page-away *::after{animation-play
   -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 60%,transparent 71%);mask-image:radial-gradient(circle at 50% 50%,#000 60%,transparent 71%);
   filter:drop-shadow(0 0 18px #efc66c33)}
 .top .dhb-brand-hero .dhb-brand-name{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-body.home-shell{position:relative}
-.dhb-watermark{opacity:0;transition:opacity .4s ease-out}
-body.wm-scrolled .dhb-watermark{opacity:1}
+/* Behind the circles: the full logo as a faint ghost, sized and placed so its D sits exactly on the
+   centre emblem's D (the emblem is the logo's 645px box at x129,y36 of 900). Scrolls with the circles. */
+.dhb-watermark{display:none}
+.core-ghost{position:absolute;left:20.64%;top:26.68%;width:58.6%;aspect-ratio:1;z-index:0;pointer-events:none;
+  background:var(--logo) center/100% 100% no-repeat;mix-blend-mode:screen;opacity:.2;
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 55%,transparent 72%);mask-image:radial-gradient(circle at 50% 50%,#000 55%,transparent 72%)}
 /* Direction B: one unified framed board holding gold, silver and dollar zones. */
 .board-frame{position:relative;z-index:2;width:min(100%,620px);margin-top:14px;padding:8px 18px 16px;border:1px solid #d9ae5b5c;border-radius:22px;background:linear-gradient(165deg,#091d5ea6,#041241a6);box-shadow:0 8px 28px #00092859,inset 0 1px 0 #fff6d60f;isolation:isolate}
 /* Outer-only halo shares the navigation circles' gold, strike and fade timing.
@@ -296,6 +299,7 @@ body.wm-scrolled .dhb-watermark{opacity:1}
   <div class="rays"></div>
   <div class="halo"></div>
   <svg class="bolts" id="bolts" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg>
+  <div class="core-ghost" aria-hidden="true"></div>
   <div class="core" role="img" aria-label="شعار دهبولوجي"></div>
   {HOME_PAGES.map((tab,i)=>{
     const angle=(-90+i*360/HOME_PAGES.length)*Math.PI/180;
@@ -442,6 +446,5 @@ addEventListener('appinstalled', () => { installBtn.hidden = true; });
 <script is:inline src={B + 'js/number-fit.js?v=' + ASSET_VERSION}></script>
 <script is:inline src={B + 'js/home-quotes.js?v=' + ASSET_VERSION}></script>
 <AssistantPanel home />
-<script is:inline>(()=>{const b=document.body,f=()=>b.classList.toggle('wm-scrolled',scrollY>innerHeight*.45);addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();})();</script>
 </body>
 </html>
