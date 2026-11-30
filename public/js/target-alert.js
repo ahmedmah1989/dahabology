@@ -16,7 +16,8 @@
   // Arm a new target. current = {price, sourceTime} of a fresh quote. Direction derives from the target side.
   function arm(target, current, now = Date.now(), store) {
     if (!Number.isFinite(target) || target <= 0) return null;
-    if (!current || !fresh(current.price, current.sourceTime, now)) return { target, direction: null, state: 'waiting-first-fresh', armedAt: now, lastSeen: null, firedAt: null };
+    // No fresh price yet (weekend, source late): the target is still kept on the device and arms on the first fresh price.
+    if (!current || !fresh(current.price, current.sourceTime, now)) { const w = { target, direction: null, state: 'waiting-first-fresh', armedAt: now, lastSeen: null, firedAt: null }; save(w, store); return w; }
     const state = { target, direction: target > current.price ? 'up' : target < current.price ? 'down' : 'at', state: 'armed', armedAt: now,
       lastSeen: { price: current.price, sourceTime: current.sourceTime }, firedAt: null };
     save(state, store); return state;
@@ -57,7 +58,7 @@
     const dist = state.lastSeen ? Math.abs(state.target - state.lastSeen.price) : null;
     status.textContent = state.state === 'fired'
       ? 'اتفعل التنبيه عند هدفك ' + state.target + '. امسحه أو حدّد هدفًا جديدًا.'
-      : 'هدفك ' + state.target + ' جنيه لعيار 21' + (dist !== null ? ' - على بُعد ' + dist.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' جنيه' : '') + '. التنبيه على هذا الجهاز أثناء البرنامج أو عند فتحه، ويتوقف لو السعر لم يتحدث.';
+      : (state.direction === 'up' ? 'هننبّهك لما يطلع لـ ' : state.direction === 'down' ? 'هننبّهك لما ينزل لـ ' : 'هدفك ') + state.target + ' جنيه لعيار 21' + (dist !== null ? ' - على بُعد ' + dist.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' جنيه' : '') + '. التنبيه على هذا الجهاز أثناء البرنامج أو عند فتحه، ويتوقف لو السعر لم يتحدث.';
     if (input && document.activeElement !== input) input.value = state.target;
   }
   let lastSources = null;
@@ -84,7 +85,8 @@
     const c = current21();
     const st = arm(v, c && c.price ? c : null);
     if (!st) { render(null, 'اكتب رقمًا صحيحًا أكبر من صفر.'); return; }
-    if (st.state === 'waiting-first-fresh') render(st, 'اتحفظ هدفك ' + v + '. هيشتغل أول ما يوصل سعر حديث.');
+    const side = c && c.price ? (v > c.price ? 'هننبّهك لما السعر يطلع لـ ' : v < c.price ? 'هننبّهك لما السعر ينزل لـ ' : 'السعر عند ') + v.toLocaleString('en-US') + ' جنيه. ' : '';
+    if (st.state === 'waiting-first-fresh') render(st, 'اتحفظ هدفك. ' + side + 'هيشتغل أول ما يوصل سعر حديث.');
     else render(st);
   });
   if (clr) clr.addEventListener('click', () => { clear(); render(null); });

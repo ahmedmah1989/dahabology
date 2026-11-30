@@ -60,7 +60,12 @@
   }
   function clearCloud() { gen++; owner = null; window.DHB_CLOUD_ITEMS = []; window.DHB_CLOUD_UNPRICED = []; window.DHB_CLOUD_INVOICES = []; $('walUnpriced').hidden = true; $('walUnpriced').replaceChildren(); paint(); }
   // Saving needs a verified account, so a signed-out visitor sees the sign-in card instead of a form they cannot save.
-  function gate(ok) { $('walForm').hidden = !ok; $('walSignIn').hidden = ok; if ($('walRestore')) $('walRestore').hidden = !ok; }
+  function gate(ok) {
+    $('walForm').hidden = !ok; $('walSignIn').hidden = ok; if ($('walRestore')) $('walRestore').hidden = !ok;
+    // Signed out, the first thing on the page is how to start, not an empty "0 جنيه" total.
+    const w = $('wallet'), hero = w && w.querySelector('.x-hero');
+    if (w) { w.classList.toggle('wal-out', !ok); if (!ok && hero && $('walSignIn').nextElementSibling !== hero) w.insertBefore($('walSignIn'), hero); }
+  }
   async function refresh() {
     const g = ++gen;
     if (!localStorage.getItem(SESSION)) { gate(false); if (owner) clearCloud(); return; }

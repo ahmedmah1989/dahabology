@@ -65,6 +65,9 @@
     $('cPriceLabel').textContent = buy ? 'سعر بيع الجرام لك' : 'سعر شراء التاجر للجرام منك';
     $('cAmountLabel').textContent = by === 'money' ? 'المبلغ الذي معك بالجنيه' : 'الوزن بالجرام';
     $('cAmount').placeholder = by === 'money' ? 'مثال: 100000' : 'مثال: 10';
+    // Say exactly which field can't be used, instead of leaving the result as a silent dash.
+    const F = window.DHB_FIELD;
+    if (F) { F.check($('cAmount'), { max: by === 'money' ? 1e10 : 1e5, maxMsg: by === 'money' ? 'المبلغ ده كبير قوي. راجعه تاني.' : 'الوزن ده كبير قوي. راجعه تاني.' }); F.check($('cPrice'), { max: 1e6 }); ['cMaking', 'cStamp', 'cVat'].forEach(id => F.check($(id), { zero: true, max: id === 'cVat' ? 100 : 1e6, maxMsg: id === 'cVat' ? 'النسبة لازم تكون 100 أو أقل.' : undefined })); }
     const q = quote({ mode: state.mode, by, price: num($('cPrice').value), amount: num($('cAmount').value), making: $('cMaking').value.trim()?num($('cMaking').value):0, stamp: $('cStamp').value.trim()?num($('cStamp').value):0, vat: $('cVat').value.trim()?num($('cVat').value):0 });
     const dl = $('cBreak'); dl.replaceChildren();
     $('cExplain').textContent=!q?'اكتب المبلغ أو الوزن وسعر الجرام. المصنعية والدمغة والضريبة اختيارية.':q.mode==='sell'?'هذا تقدير لقيمة الذهب بسعر شراء التاجر، قبل أي خصومات عند الفحص.':(by==='money'?'التكلفة الفعلية':'الإجمالي')+' = قيمة الذهب + المصنعية + الدمغة والرسوم + الضريبة التي أدخلتها.';

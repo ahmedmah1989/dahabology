@@ -12,18 +12,41 @@
   function seg(f, list) { return '<input type="hidden" data-f="' + f + '"><div class="sg" role="group">' + list.map(function (o) { return '<button type="button" data-seg="' + f + '" data-v="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>'; }).join('') + '</div>'; }
   function setSeg(scope, f, v) { var i = scope.querySelector('[data-f=' + f + ']') || $(f); if (!i) return; i.value = v; [].forEach.call(scope.querySelectorAll('[data-seg=' + f + ']'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); }); }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-seg]'); if (!b) return; var scope = b.closest('.row') || document; setSeg(scope, b.dataset.seg, b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.v); var r = b.closest('.row'); if (r) sync(r); });
+  // Dates as day / month / year boxes plus the calendar button, same as «دهبي». The ISO value sits in a hidden input read like before.
+  var CAL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+  function dateBox(attr, label) {
+    return '<input type="hidden" ' + attr + '><div class="date" role="group" aria-label="' + label + '">' +
+      [['d', 'يوم', 2], ['m', 'شهر', 2], ['y', 'سنة', 4]].map(function (p) { return '<div><span class="lab" style="min-height:0">' + p[1] + '</span><input class="in" data-part="' + p[0] + '" aria-label="' + p[1] + ' — ' + label + '" inputmode="numeric" maxlength="' + p[2] + '" placeholder="' + p[1] + '" autocomplete="off"></div>'; }).join('') +
+      '<label class="cal" aria-label="اختار ' + label + ' من التقويم">' + CAL + '<input type="date" data-cal tabindex="-1" aria-hidden="true"></label></div><p class="x-ferr" data-derr hidden></p>';
+  }
+  function dateHidden(box) { return box.previousElementSibling; }
+  function readDate(box) {
+    var g = function (k) { return String(box.querySelector('[data-part=' + k + ']').value).replace(/[٠-٩]/g, function (c) { return DIG[c]; }).trim(); };
+    var d = g('d'), m = g('m'), y = g('y'), err = box.nextElementSibling, iso = '', bad = '';
+    if (d || m || y) {
+      var dt = new Date(Date.UTC(+y, +m - 1, +d));
+      if (!/^\d{4}$/.test(y) || !/^\d+$/.test(d) || !/^\d+$/.test(m)) bad = (d && m && y.length === 4) ? 'اكتب التاريخ بأرقام بس.' : '';
+      else if (dt.getUTCFullYear() !== +y || dt.getUTCMonth() !== +m - 1 || dt.getUTCDate() !== +d) bad = 'التاريخ ده مش موجود. راجع اليوم والشهر.';
+      else { iso = y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2); if (iso > today()) { bad = 'التاريخ ده لسه مجاش. راجع السنة.'; iso = ''; } }
+    }
+    dateHidden(box).value = iso; err.hidden = !bad; err.textContent = bad;
+  }
+  function setDate(box, iso) { var p = String(iso || '').split('-'); box.querySelector('[data-part=d]').value = p[2] ? +p[2] : ''; box.querySelector('[data-part=m]').value = p[1] ? +p[1] : ''; box.querySelector('[data-part=y]').value = p[0] || ''; readDate(box); }
+  document.addEventListener('input', function (e) { var b = e.target.closest('#zk .date'); if (b && e.target.dataset.part) readDate(b); });
+  document.addEventListener('change', function (e) { if (e.target.matches('#zk [data-cal]') && e.target.value) setDate(e.target.closest('.date'), e.target.value); });
+  document.addEventListener('click', function (e) { if (e.target.matches('#zk [data-cal]')) { try { e.target.showPicker && e.target.showPicker(); } catch (_) {} } });
   function addRow(pre) {
     n++; var d = document.createElement('div'); d.className = 'row'; d.dataset.id = 'p' + n;
     d.innerHTML = '<div class="rh"><span data-t></span><button type="button" class="del" data-del>احذف</button></div>' +
-      '<div class="g4"><div><span class="lab">النوع</span><select class="in" data-f="type">' + opts(TYPES, 'jewelry') + '</select></div>' +
-      '<div><span class="lab">العيار</span><select class="in" data-f="karat">' + opts([['24', '24'], ['22', '22'], ['21', '21'], ['18', '18']], '21') + '</select></div>' +
-      '<div><span class="lab">الوزن (جرام)</span><input class="in" data-f="grams" inputmode="decimal" placeholder="0"></div>' +
-      '<div><span class="lab">تاريخ الشراء</span><input class="in" data-f="date" type="date"></div></div>' +
+      '<div class="g4"><div><span class="lab">النوع</span><select class="in" data-f="type" aria-label="نوع القطعة">' + opts(TYPES, 'jewelry') + '</select></div>' +
+      '<div><span class="lab">العيار</span><select class="in" data-f="karat" aria-label="العيار">' + opts([['24', '24'], ['22', '22'], ['21', '21'], ['18', '18']], '21') + '</select></div>' +
+      '<div><span class="lab">الوزن (جرام)</span><input class="in" data-f="grams" aria-label="الوزن بالجرام" inputmode="decimal" placeholder="مثال: 12.5"></div>' +
+      '</div><div class="dt"><span class="lab">تاريخ الشراء</span>' + dateBox('data-f="date"', 'تاريخ الشراء') + '</div>' +
       '<div data-j><span class="lab gl">نية الشراء</span>' + seg('purpose', [['adornment', 'زينة ولبس'], ['saving', 'ادخار']]) +
       '<div data-a hidden><span class="lab gl">في حد الزينة المعتاد من غير إسراف؟</span>' + seg('custom', [['yes', 'أيوه'], ['no', 'لا، أكتر من المعتاد']]) +
-      '<span class="lab gl">لو غيّرت النية للادخار بعد كده، إمتى؟ (سيبها فاضية لو محصلش)</span><input class="in" data-f="change" type="date"></div></div>';
+      '<span class="lab gl">لو غيّرت النية للادخار بعد كده، إمتى؟ (سيبها فاضية لو محصلش)</span>' + dateBox('data-f="change"', 'تاريخ تغيير النية') + '</div></div>';
     d.querySelector('[data-t]').textContent = 'القطعة ' + n + (pre && pre.label ? ' • ' + pre.label : '');
-    if (pre) { d.dataset.wallet = '1'; ['type', 'karat', 'grams', 'date', 'purpose'].forEach(function (k) { if (pre[k] != null && pre[k] !== '') { if (k === 'purpose') setSeg(d, k, String(pre[k])); else d.querySelector('[data-f=' + k + ']').value = String(pre[k]); } }); }
+    if (pre) { d.dataset.wallet = '1'; ['type', 'karat', 'grams', 'date', 'purpose'].forEach(function (k) { if (pre[k] != null && pre[k] !== '') { if (k === 'purpose') setSeg(d, k, String(pre[k])); else if (k === 'date') setDate(d.querySelector('[data-f=date]').nextElementSibling, String(pre[k])); else d.querySelector('[data-f=' + k + ']').value = String(pre[k]); } }); }
     $('zkRows').append(d); sync(d);
   }
   // Pieces from «دهبي»: read once from the signed-in account, filled into the rows for review. Nothing is saved back.
@@ -68,12 +91,14 @@
     var cash = num($('zkCash').value), st = $('zkStayed').value, labels = {};
     [].forEach.call(document.querySelectorAll('#zkRows .row'), function (d, i) { labels[d.dataset.id] = 'القطعة ' + (i + 1); });
     var r = Z.zakatAzhar(items(), {
-      asOf: today(), goldPricePerGram24: num($('zkPrice24').value), otherZakatableNet: isNaN(cash) ? NaN : cash,
+      asOf: today(), goldPricePerGram24: num($('zkPrice24').value), otherZakatableNet: isNaN(cash) ? ($('zkCash').value.trim() ? NaN : 0) : cash,
       nisabReachedOn: $('zkNisab').value || undefined, stayedAboveNisab: st === 'yes' ? true : st === 'no' ? false : undefined,
       earlierYears: $('zkEarlier').value || undefined
     });
     var out = $('zkOut'); out.innerHTML = V.azharHtml(r, labels); out.hidden = false; out.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  // The «reached nisab on» date uses the same day / month / year boxes; its hidden input keeps the old id.
+  (function () { var h = document.querySelector('#zk [data-nisab]'); if (!h) return; h.outerHTML = dateBox('id="zkNisab"', 'تاريخ الوصول للنصاب'); })();
   $('zkAdd').addEventListener('click', function () { addRow(); });
   if ($('zkFromWallet')) { var has = false; try { has = !!localStorage.getItem(SESSION); } catch (_) {} $('zkFromWallet').hidden = false; $('zkFromWallet').addEventListener('click', function () { if (!has) { $('zkWalletMsg').innerHTML = ''; var a = document.createElement('a'); a.href = (window.DHB_BASE || '/') + 'account-preview/?next=wallet'; a.textContent = 'سجّل الدخول'; $('zkWalletMsg').append(a, ' علشان نجيب قطعك من دهبي.'); return; } fromWallet(); }); }
   $('zkRows').addEventListener('change', function (e) { var d = e.target.closest('.row'); if (d) sync(d); });
