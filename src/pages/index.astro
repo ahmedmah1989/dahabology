@@ -195,10 +195,23 @@ body.page-away *,body.page-away *::before,body.page-away *::after{animation-play
 .hero-price{max-width:min(100%,680px)}
 .hero-price b,.ticker b,.home-market b{white-space:nowrap;overflow-wrap:normal;word-break:normal}
 
-/* Home only: keep the brand watermark from competing with prices and warnings. */
-.dhb-watermark img{opacity:.02}
+/* Home: the Dahabology logo stays visible behind the page (top and bottom). At .02 it vanished on the
+   logo-blue surface (#70), so it is back to a readable ghost; the board lets it show through a little. */
+.dhb-watermark img{opacity:.16}
+/* The full logo (with DAHABOLOGY) heads the page, clear and sized for the screen; the faint backdrop
+   copy fades in only after scrolling past it, so the logo never shows twice at once. */
+.home-logo{display:block;width:clamp(150px,44vw,220px);height:auto;margin:0 auto -4px;border-radius:50%;
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 60%,transparent 71%);mask-image:radial-gradient(circle at 50% 50%,#000 60%,transparent 71%);
+  filter:drop-shadow(0 0 18px #efc66c33)}
+.top .dhb-brand-hero .dhb-brand-name{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Behind the circles: the full logo as a faint ghost, sized and placed so its D sits exactly on the
+   centre emblem's D (the emblem is the logo's 645px box at x129,y36 of 900). Scrolls with the circles. */
+.dhb-watermark{display:none}
+.core-ghost{position:absolute;left:20.64%;top:26.68%;width:58.6%;aspect-ratio:1;z-index:0;pointer-events:none;
+  background:var(--logo) center/100% 100% no-repeat;mix-blend-mode:screen;opacity:.2;
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 55%,transparent 72%);mask-image:radial-gradient(circle at 50% 50%,#000 55%,transparent 72%)}
 /* Direction B: one unified framed board holding gold, silver and dollar zones. */
-.board-frame{position:relative;z-index:2;width:min(100%,620px);margin-top:14px;padding:8px 18px 16px;border:1px solid #d9ae5b5c;border-radius:22px;background:linear-gradient(165deg,#091d5ed9,#041241d9);box-shadow:0 8px 28px #00092859,inset 0 1px 0 #fff6d60f;isolation:isolate}
+.board-frame{position:relative;z-index:2;width:min(100%,620px);margin-top:14px;padding:8px 18px 16px;border:1px solid #d9ae5b5c;border-radius:22px;background:linear-gradient(165deg,#091d5ea6,#041241a6);box-shadow:0 8px 28px #00092859,inset 0 1px 0 #fff6d60f;isolation:isolate}
 /* Outer-only halo shares the navigation circles' gold, strike and fade timing.
    A non-interactive overlay leaves the prices, layout and links unchanged. */
 .board-frame::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;border:2px solid var(--gold-hot);box-shadow:0 0 18px #ffd84a99,inset 0 0 18px #efc66c44;opacity:0;transition:opacity .45s ease-out}
@@ -245,6 +258,7 @@ body.page-away *,body.page-away *::before,body.page-away *::after{animation-play
 <body class="home-shell" style={`--logo:${logo};--emblem:${emblem}`}>
 <Watermark />
 <header class="top">
+  <img class="home-logo" src={B + 'assets/logo-900.webp?v=' + ASSET_VERSION} width="900" height="900" alt="" decoding="async" fetchpriority="high" />
   <Brand hero />
   <Motto />
 </header>
@@ -285,6 +299,7 @@ body.page-away *,body.page-away *::before,body.page-away *::after{animation-play
   <div class="rays"></div>
   <div class="halo"></div>
   <svg class="bolts" id="bolts" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg>
+  <div class="core-ghost" aria-hidden="true"></div>
   <div class="core" role="img" aria-label="شعار دهبولوجي"></div>
   {HOME_PAGES.map((tab,i)=>{
     const angle=(-90+i*360/HOME_PAGES.length)*Math.PI/180;
