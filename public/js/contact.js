@@ -32,6 +32,7 @@
     if (!data || typeof data !== 'object' || data.id !== expectedId) return 'ignore';
     if (data.ok === true) return 'sent';
     if (data.reason === 'login-required') return 'login-required';
+    if (data.reason === 'cap') return 'cap';
     return 'failed';
   }
   const configured = () => Boolean(CONFIG.ENDPOINT);
@@ -86,6 +87,7 @@
       clearTimeout(timer);
       if (r === 'sent') { say('وصلت رسالتك. هنرد عليك في أقرب وقت.'); msg.value = ''; sendBtn.disabled = false; }
       else if (r === 'login-required') signpost('جلستك محتاجة تجديد أو بريدك لسه مش مفعّل. سجّل دخولك تاني ورسالتك هتفضل في الخانة.');
+      else if (r === 'cap') { say('وصلنا رسايل كتير النهارده. رسالتك لسه في الخانة، ابعتها بكرة لو سمحت.'); sendBtn.disabled = false; }
       else fail();
     });
     function fail() {

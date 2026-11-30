@@ -54,7 +54,9 @@ function makeWorld({ lookupCode = 200, lookupBody = null, destination = 'dest@ex
   return { gs, calls, store };
 }
 function post(gs, fields) {
-  const body = Object.entries(fields).map(([k, v]) => k + '=' + v).join('\n');
+  // Same order as the real form: message is always the last field.
+  const body = Object.entries(fields).filter(([k]) => k !== 'message').concat('message' in fields ? [['message', fields.message]] : [])
+    .map(([k, v]) => k + '=' + v).join('\n');
   const out = gs.doPost({ postData: { contents: body } });
   const m = /var p=(\{.*?\});/s.exec(out.getContent());
   assert.ok(m, 'ack payload present in reply page');
@@ -165,4 +167,38 @@ test('empty and over-limit messages refused before verification', () => {
 test('server code contains no destination address and no mailto', () => {
   assert.ok(!/mailto:/i.test(SRC));
   assert.ok(!/@gmail|@outlook|@yahoo|@hotmail/.test(SRC), 'no mailbox address hardcoded');
+});
+
+// Real browser bodies: text/plain joins fields with CRLF and keeps the textarea's line breaks raw.
+function postRaw(gs, body) {
+  const out = gs.doPost({ postData: { contents: body } });
+  return JSON.parse(/var p=(\{.*?\});/s.exec(out.getContent())[1]);
+}
+
+test('multi-line message arrives whole (not just its first line)', () => {
+  const { gs, calls } = makeWorld();
+  const token = makeToken(GOOD_CLAIMS);
+  const ack = postRaw(gs, 'id=m-ml\r\ntoken=' + token + '\r\nwebsite=\r\nmessage=السطر الأول\r\nالسطر التاني\r\nسعر=5450\r\n');
+  assert.equal(ack.ok, true);
+  assert.match(calls.mail[0].body, /السطر الأول\nالسطر التاني\nسعر=5450/);
+});
+
+test('lines inside the message cannot trip the honeypot or replace the token', () => {
+  const { gs, calls } = makeWorld();
+  const token = makeToken(GOOD_CLAIMS);
+  const ack = postRaw(gs, 'id=m-inj\r\ntoken=' + token + '\r\nwebsite=\r\nmessage=مرحبا\r\nwebsite=1\r\ntoken=bad\r\nid=other');
+  assert.equal(ack.ok, true);
+  assert.equal(ack.id, 'm-inj');
+  assert.equal(calls.mail.length, 1, 'not dropped as spam');
+  assert.match(calls.mail[0].body, /website=1/);
+});
+
+test('one account cannot use the whole daily cap', () => {
+  const { gs, calls, store } = makeWorld();
+  const token = makeToken(GOOD_CLAIMS);
+  for (let i = 0; i < 3; i++) assert.equal(post(gs, { id: 'm-p' + i, message: 'رسالة ' + i, token }).ok, true);
+  const fourth = post(gs, { id: 'm-p3', message: 'رابعة', token });
+  assert.equal(fourth.ok, false); assert.equal(fourth.reason, 'cap');
+  assert.equal(calls.mail.length, 3);
+  assert.equal(usedToday(store), 3, 'refused send does not consume the site-wide cap');
 });
