@@ -5,16 +5,17 @@ const asset = p => B + p + '?v=' + ASSET_VERSION;
 ---
 <link rel="stylesheet" href={asset('assistant.css')} />
 <div class:list={['dhb-help', { 'dhb-help-home': home }]}>
-  <button id="helpLauncher" class="help-launcher" type="button" aria-label="افتح مساعد دهبولوجي" aria-haspopup="dialog" aria-controls="helpDialog" aria-expanded="false">
+  <button id="helpLauncher" class="help-launcher" type="button" aria-label="افتح توت، مساعد دهبولوجي الذكي" aria-describedby="helpTip" aria-haspopup="dialog" aria-controls="helpDialog" aria-expanded="false">
     <img src={asset('assets/tut-welcome-160.webp')} alt="" width="56" height="56" />
     <span>اسأل توت</span>
+    <small id="helpTip" class="help-tip" role="tooltip"><b>توت · مساعدك الذكي</b>اسأله عن الأسعار والعيارات وإزاي تستخدم أقسام دهبولوجي</small>
   </button>
   <aside id="helpHint" class="help-hint" hidden aria-label="تلميح المساعد">
     <button id="helpHintOpen" type="button">أنا توت، مساعدك الذكي. اسألني</button>
     <button id="helpHintDismiss" type="button" aria-label="إخفاء تلميحات المساعد">×</button>
   </aside>
   <dialog id="helpDialog" aria-labelledby="helpTitle" aria-describedby="helpPrivacy">
-    <header class="help-head"><img src={asset('assets/tut-welcome-160.webp')} alt="" width="44" height="44" /><div><h2 id="helpTitle">مساعد دهبولوجي</h2><small>دليل متخصص على جهازك، مش ChatGPT</small></div><button id="helpClose" type="button" aria-label="إغلاق المساعد">×</button></header>
+    <header class="help-head"><img src={asset('assets/tut-welcome-160.webp')} alt="" width="44" height="44" /><div><h2 id="helpTitle">مساعد دهبولوجي</h2><small>دليل متخصص على جهازك، مش ChatGPT</small></div><button id="helpClose" type="button" aria-label="إغلاق المساعد"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 5 19 19M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></header>
     <p id="helpPrivacy">لا أقرأ حسابك أو ممتلكاتك ولا أرسل أسئلتك لخدمة ذكاء اصطناعي. بدون حفظ تلقائي.</p>
     <div id="helpLog" class="help-log" role="log" aria-label="المحادثة" aria-live="polite" aria-relevant="additions"></div>
     <div class="help-suggestions" aria-label="أسئلة سريعة">
