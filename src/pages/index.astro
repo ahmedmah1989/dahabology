@@ -253,7 +253,6 @@ body.wm-scrolled .dhb-watermark:not(.wm-top){opacity:1}
 <body class="home-shell" style={`--logo:${logo};--emblem:${emblem}`}>
 <div class="dhb-watermark wm-top" aria-hidden="true"><img src={B + 'assets/logo-900.webp?v=' + ASSET_VERSION} width="900" height="900" alt="" decoding="async" /></div>
 <Watermark />
-<script is:inline>(()=>{const b=document.body,f=()=>b.classList.toggle('wm-scrolled',scrollY>innerHeight*.45);addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();})();</script>
 <header class="top">
   <Brand hero />
   <Motto />
@@ -441,5 +440,6 @@ addEventListener('appinstalled', () => { installBtn.hidden = true; });
 <script is:inline src={B + 'js/number-fit.js?v=' + ASSET_VERSION}></script>
 <script is:inline src={B + 'js/home-quotes.js?v=' + ASSET_VERSION}></script>
 <AssistantPanel home />
+<script is:inline>(()=>{const b=document.body,f=()=>b.classList.toggle('wm-scrolled',scrollY>innerHeight*.45);addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();})();</script>
 </body>
 </html>
