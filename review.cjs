@@ -76,9 +76,9 @@ for(const width of [320,390,768,1280]){
    await page.fill('#walDD','1');await page.fill('#walMM','4');await page.fill('#walYY','2025');
    await page.selectOption('#invRows [data-f=type]',type);
    if(type!=='bar')await page.selectOption('#invRows [data-f=k]','21');
-   if(type==='bar'){await page.locator('#invRows [data-w="10"]').tap();ok(await page.locator('#invRows [data-f=gw]').inputValue()==='10','invoice chip propagates');}
+   if(type==='bar'){await page.locator('#invRows [data-w="10"]').tap();ok(await page.locator('#invRows [data-f=gwt]').inputValue()==='10','invoice chip propagates');}
    await page.fill('#invRows [data-f=qty]','2');await page.locator('#invRows [data-f=qty]').press('Tab');
-   await page.fill('#invRows [data-f=gw]','1');await page.fill('#invRows [data-f=gf]','125');await page.fill('#invRows [data-f=p]','1150');
+   await page.fill('#invRows [data-f=gwt]','1.125');await page.fill('#invRows [data-f=p]','1150');
    await page.locator('#invRows [data-s=without]').tap();
    ok(await page.locator('#invRows [data-pp='+purpose+']').isVisible(),'wallet purpose shown '+type);
    await page.locator('#invRows [data-pp='+purpose+']').tap();

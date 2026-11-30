@@ -20,11 +20,15 @@
   // ---- weight and quantity for one line ----
   const qOf = r => LG.readQty(r.qty);
   const wOf = r => { if (r.keepWeight && r.gw === '' && r.gf === '') return { keep: true }; return LG.composeWeight(r.gw, r.gf); };
+  // One weight box, like the calculator and the invoice check. What is typed is split at the decimal point into the exact
+  // whole-grams and fraction parts the ledger has always stored; a comma is refused (1,000 could mean a kilo or one gram).
+  const wText = r => r.wt !== undefined ? r.wt : (r.gw === '' && r.gf === '' ? '' : (r.gw || '0') + (r.gf ? '.' + r.gf : ''));
+  const splitW = (r, raw) => { r.wt = raw; const v = raw.trim().replace(/\u066b/g, '.'); if (v === '') { r.gw = ''; r.gf = ''; return; } const m = /^(\d*)(?:\.(\d*))?$/.exec(v); if (!m) { r.gw = v; r.gf = ''; return; } r.gw = m[1] === '' ? '0' : m[1]; r.gf = m[2] || ''; };
   const fin = (r) => {
     const w = wOf(r), q = qOf(r);
     if (w.keep) return 'الوزن المحفوظ: <span dir="ltr">' + esc(r.keepWeight) + '</span> جرام (كما هو)';
-    if (w.blank) return '<span class="ph">مثال: جرام 6 والكسر 28 يبقى <span dir="ltr">6.28</span> جرام</span>';
-    if (w.error) return w.error === 'zero' ? 'الوزن لازم يكون أكبر من صفر.' : 'خانة الجرامات للأرقام الصحيحة بس (لحد ٥ أرقام)، من غير نقطة أو فاصلة. اكتب الجزء اللي بعد النقطة في الخانة اللي جنبها (لحد ٣ أرقام).';
+    if (w.blank) return '';
+    if (w.error) return '<span class="x-ferr">' + (w.error === 'zero' ? 'الوزن لازم يكون أكبر من صفر.' : 'اكتب الوزن بالأرقام والنقطة بس، ولحد 3 أرقام بعد النقطة (مثال: 6.28). من غير فاصلة.') + '</span>';
     if (q.error) return 'العدد لازم يكون رقم من 1 لـ 999.';
     const u = fg(LG.gramsOfMg(w.mg));
     return q.value > 1 ? 'وزن القطعة: <span dir="ltr">' + u + '</span> جرام<br>الوزن الكلي: <span dir="ltr">' + q.value + ' × ' + u + ' = ' + fg(LG.gramsOfMg(LG.totalMg(w.mg, q.value))) + '</span> جرام' : 'الوزن النهائي: <span dir="ltr">' + u + '</span> جرام';
@@ -43,7 +47,8 @@
       (bar && !r.legacyKarat ? '<div><span class="lab">العيار</span><div class="in fixk" aria-label="عيار السبيكة ثابت 24">24 (ثابت)</div></div>' : '<div><span class="lab">العيار</span><select class="in" data-f="k" aria-label="عيار القطعة ' + (i + 1) + '"><option value="">اختر</option>' + ['21', '24', '18'].map(v => '<option' + (r.k === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></div>') +
       ((bar || r.type === 'coin') ? '<div class="wgt"><span class="cl" style="margin-top:0">' + (bar ? 'حجم السبيكة الواحدة (جرام)' : 'حجم الجنيه الذهب') + '، أو اكتب الوزن تحت</span>' + chipsHTML(bar ? sizes.bars.map(v => ({ w: v, t: v })) : sizes.coins.map(c => ({ w: c.w, t: c.name + ' (' + c.w + ')' })), bar ? 'حجم السبيكة بالجرام' : 'حجم الجنيه الذهب') + (r.sizeWarn ? '<p class="hint" role="alert">أحجام الكتالوج دي لعيار ' + r.sizeWarn + '. العيار المختار عندك مختلف، فما اتطبقش حجم. غيّر العيار أو اكتب الوزن بنفسك.</p>' : '') + sizeNote() + '</div>' : '') +
       '<div class="qty"><span class="lab">العدد</span><div class="qs"><button type="button" class="qb" data-q="-1" aria-label="قلّل العدد">−</button><input class="in" data-f="qty" inputmode="numeric" maxlength="3" value="' + esc(r.qty) + '" aria-label="عدد القطع المتطابقة، القطعة ' + (i + 1) + '"><button type="button" class="qb" data-q="1" aria-label="زوّد العدد">+</button></div><p class="hint" style="margin:4px 0 0">' + (mq ? 'نفس النوع والعيار والوزن. اللي بتكتبه تحت للـ ' + q.value + ' كلهم مع بعض.' : 'لو اشتريت أكتر من واحدة بنفس الوزن، زوّد العدد.') + '</p></div>' +
-      '<div class="wgt"><span class="lab">' + (mq ? 'وزن القطعة الواحدة' : 'الوزن') + '</span><div class="wg"><div><input class="in" data-f="gw" inputmode="numeric" placeholder="0" value="' + esc(r.gw) + '" aria-label="الجرامات الصحيحة، قطعة ' + (i + 1) + '"><span class="u">جرام</span></div><b class="dot">.</b><div><input class="in" data-f="gf" inputmode="numeric" placeholder="0" value="' + esc(r.gf) + '" aria-label="الكسر بعد الفاصلة، قطعة ' + (i + 1) + '"><span class="u">الكسر (بعد الفاصلة)</span></div></div><p class="fin" data-fin>' + fin(r) + '</p>' +
+      '<div class="wgt"><span class="lab">' + (mq ? 'وزن القطعة الواحدة (جرام)' : 'الوزن (جرام)') + '</span><input class="in wone" data-f="gwt" inputmode="decimal" placeholder="مثال: 6.28" value="' + esc(wText(r)) + '" aria-label="الوزن بالجرام، قطعة ' + (i + 1) + '" autocomplete="off">' +
+        '<p class="fin" data-fin>' + fin(r) + '</p>' +
 '</div>' +
       '<div class="paidb"><span class="lab">' + (mq ? 'دفعت في الـ ' + q.value + ' كلهم (جنيه)' : 'دفعت فيها (جنيه)') + '</span><input class="in" data-f="p" inputmode="decimal" placeholder="0" value="' + esc(r.p) + '" aria-label="المبلغ المدفوع، قطعة ' + (i + 1) + '"></div></div>' +
       (r.type === 'jewelry' ? '<span class="lab gl">الغرض من الشراء</span><div class="sg" role="group" aria-label="غرض الاقتناء"><button type="button" data-pp="adornment" aria-pressed="' + (r.pp === 'adornment') + '">زينة</button><button type="button" data-pp="saving" aria-pressed="' + (r.pp === 'saving') + '">ادخار / استثمار</button></div>' : '') +
@@ -61,7 +66,7 @@
     const z = j && LG.sizesFromCatalog(j.catalog);
     if (z) { sizes = { bars: z.bars, coins: z.coins.length ? z.coins : LG.CATALOG_SNAPSHOT.coins, live: true }; paintRows(); }
   }).catch(() => {});
-  const paintFin = rowEl => { const r = rows[rowEl.dataset.i]; rowEl.querySelector('[data-fin]').innerHTML = fin(r); const w = wOf(r); rowEl.querySelectorAll('[data-f=gw],[data-f=gf]').forEach(x => x.setAttribute('aria-invalid', String(w.error === 'format'))); rowEl.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(!w.error && !w.blank && !w.keep && w.mg === Math.round(+c.dataset.w * 1000)))); };
+  const paintFin = rowEl => { const r = rows[rowEl.dataset.i]; rowEl.querySelector('[data-fin]').innerHTML = fin(r); const w = wOf(r); rowEl.querySelectorAll('[data-f=gw],[data-f=gf],[data-f=gwt]').forEach(x => x.setAttribute('aria-invalid', String(!!w.error))); rowEl.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(!w.error && !w.blank && !w.keep && w.mg === Math.round(+c.dataset.w * 1000)))); };
 
   // ---- invoice-level tax: with two figures given, the third is a real calculated value, tagged ----
   function taxFigures() {
@@ -118,7 +123,9 @@
     const miss = rows.map((r, i) => LG.rowMissing({ type: r.type, karat: r.k, weight: !q[i].error && !!(w[i].keep || w[i].mg), paid: Number.isFinite(paids[i]), extras: ['mk', 'st'].every(k => r[k + 'N'] || r[k].trim() === '' || Number.isFinite(money(r[k]))), stones: r.s, purpose: r.pp }));
     const ok = miss.every(m => !m.length);
     const okAll = ok && !bad; root.dataset.complete = okAll ? '1' : '';
-    $('invErr').textContent = bad ? 'أرقام الضريبة مش متطابقة. صحّحها أو امسح خانة واحدة قبل الحفظ.' : (ok ? ($('walRev').checked ? '' : LG.REVIEW_HINT) : LG.missingHint(miss));
+    // What is still missing reads as a calm checklist, not a red error, while the person is still filling the form.
+    const todo = !bad && !ok; $('invErr').classList.toggle('todo', todo);
+    $('invErr').textContent = bad ? 'أرقام الضريبة مش متطابقة. صحّحها أو امسح خانة واحدة قبل الحفظ.' : (ok ? ($('walRev').checked ? '' : LG.REVIEW_HINT) : String(LG.missingHint(miss) || '').replace(/ناقص /g, 'فاضل علشان تحفظ: '));
     $('walAdd').disabled = !(okAll && $('walRev').checked) || root.dataset.busy === '1';
     root.dispatchEvent(new CustomEvent('invform:update'));
   }
@@ -156,8 +163,9 @@
     if (f === 'qty') { e.target.value = r.qty = lat(r.qty).replace(/\D/g, ''); }
     // Weight boxes keep what was typed or pasted (after Arabic digit conversion). A point, comma or extra digit is shown and flagged, never stripped or cut, so a wrong weight cannot be built silently.
     if (f === 'gw' || f === 'gf') { e.target.value = r[f] = lat(r[f]); }
+    if (f === 'gwt') { e.target.value = lat(e.target.value); splitW(r, e.target.value); }
     if (f === 'mk' || f === 'st') { const b = rowEl.querySelector('.msb'); b.querySelectorAll('b')[0].textContent = feeText(r, 'mk'); b.querySelectorAll('b')[1].textContent = feeText(r, 'st'); }
-    if (f === 'qty' || f === 'gw' || f === 'gf') paintFin(rowEl);
+    if (f === 'qty' || f === 'gw' || f === 'gf' || f === 'gwt') paintFin(rowEl);
     touch(); update();
   });
   $('invRows').addEventListener('change', e => {
@@ -175,7 +183,7 @@
       // Catalog sizes are for 24k bars and 21k coins. A different karat already chosen is never overwritten or relabelled: the size is not applied.
       const need = r.type === 'coin' ? '21' : '24';
       if (r.k && r.k !== need) r.sizeWarn = need;
-      else { const [a, c] = String(b.dataset.w).split('.'); r.gw = a; r.gf = c || ''; r.sizeWarn = ''; if (!r.k) r.k = need; }
+      else { const [a, c] = String(b.dataset.w).split('.'); delete r.wt; r.gw = a; r.gf = c || ''; r.sizeWarn = ''; if (!r.k) r.k = need; }
     }
     else if (b.dataset.s) { r.s = b.dataset.s; if (r.s === 'without') { r.basis = ''; r.stoneG = ''; r.promise = false; } }
     else if (b.dataset.pp) r.pp = b.dataset.pp; else return;
@@ -200,7 +208,7 @@
     reset(); const r = newRow(), q = LG.qtyOf(rec), unit = LG.unitGramsOf(rec), mg = Math.round(unit * 1000);
     edit = { id: rec.id, grams: rec.grams, qty: q, unitGrams: unit };
     r.type = rec.type || ''; r.k = String(rec.karat); r.legacyKarat = rec.type === 'bar' && rec.karat !== 24; r.qty = String(q); r.s = rec.stones || ''; r.pp = rec.purpose || ''; r.p = Number.isFinite(rec.paid) ? String(rec.paid) : '';
-    if (Math.abs(unit * 1000 - mg) < 1e-6 && mg < 100000000) { r.gw = String(Math.floor(mg / 1000)); r.gf = mg % 1000 ? String(mg % 1000).padStart(3, '0').replace(/0+$/, '') : ''; if (r.gw === '0') r.gw = '0'; }
+    if (Math.abs(unit * 1000 - mg) < 1e-6 && mg < 100000000) { delete r.wt; r.gw = String(Math.floor(mg / 1000)); r.gf = mg % 1000 ? String(mg % 1000).padStart(3, '0').replace(/0+$/, '') : ''; if (r.gw === '0') r.gw = '0'; }
     else r.keepWeight = String(unit);
     ['making:mk', 'stamp:st'].forEach(p => { const [a, b] = p.split(':'); if (rec[a] === 0) r[b + 'N'] = true; else if (Number.isFinite(rec[a])) r[b] = String(rec[a]); }); r.mso = !!(rec.making !== undefined || rec.stamp !== undefined);
     if (noStones(r) && !r.s) r.s = 'without';
@@ -221,7 +229,7 @@
   // Start a new entry from numbers worked out elsewhere (calculator / invoice check). Nothing is saved until the person reviews and saves.
   function prefill(p) {
     reset(); const r = newRow(); r.type = p.type || ''; r.k = p.karat ? String(p.karat) : '';
-    const g = Number(p.grams); if (g > 0) { const mg = Math.round(g * 1000); r.gw = String(Math.floor(mg / 1000)); r.gf = mg % 1000 ? String(mg % 1000).padStart(3, '0').replace(/0+$/, '') : ''; }
+    const g = Number(p.grams); if (g > 0) { const mg = Math.round(g * 1000); delete r.wt; r.gw = String(Math.floor(mg / 1000)); r.gf = mg % 1000 ? String(mg % 1000).padStart(3, '0').replace(/0+$/, '') : ''; }
     if (Number(p.paid) > 0) r.p = String(Math.round(Number(p.paid) * 100) / 100);
     if (Number(p.making) > 0) { r.mk = String(p.making); r.mso = true; }
     rows = [r]; const d = String(p.date || '').split('-'); if (d.length === 3) { $('walDD').value = Number(d[2]); $('walMM').value = Number(d[1]); $('walYY').value = d[0]; } full();

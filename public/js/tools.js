@@ -49,13 +49,15 @@
   // Headline value of the wallet. With no valued pieces it is 0 only when the account has nothing; unpriced pieces make it unknown, never 0.
   const walletNowText = (items, unpriced, showNow, text) => (items ? (showNow ? text : '—') : (unpriced ? '—' : '0 جنيه'));
   // Plain-language notes for the wallet totals. Gross recorded weight, net resale weight, market value and gain/loss are kept apart, and each says which pieces it covers.
+  // Arabic count noun after a number: 3 to 10 take the plural.
+  const qt = n => (n >= 3 && n <= 10 ? 'قطع' : 'قطعة');
   function walletNotes(a, egp) {
-    const weight = !a.count || a.netCount === a.count ? '' : 'الوزن المعروض هو الوزن المسجّل للقطع كلها. ' + (a.netCount ? 'وزن الذهب الصافي المعروف: ' + a.netGrams + ' جم (' + a.netCount + ' من ' + a.count + ' قطعة).' : 'وزن الذهب الصافي لسه غير معروف: محتاج تحدد بفصوص ولا بدون فصوص.');
-    const diffScope = a.diff !== null && a.covered < a.count ? ' (على ' + a.covered + ' من ' + a.count + ' قطعة)' : '';
+    const weight = !a.count || a.netCount === a.count ? '' : 'الوزن المعروض هو الوزن المسجّل للقطع كلها. ' + (a.netCount ? 'وزن الذهب الصافي المعروف: ' + a.netGrams + ' جم (' + a.netCount + ' من ' + a.count + ' ' + qt(a.count) + ').' : 'وزن الذهب الصافي لسه غير معروف: محتاج تحدد بفصوص ولا بدون فصوص.');
+    const diffScope = a.diff !== null && a.covered < a.count ? ' (على ' + a.covered + ' من ' + a.count + ' ' + qt(a.count) + ')' : '';
     let cover = '';
     if (a.count) {
       if (!a.valued) cover = 'القيمة لسه ما اتحسبتش: لازم نعرف القطع بفصوص ولا بدون فصوص. قطعك محفوظة زي ما هي، ومفيش ذهب ضاع ولا قيمته صفر.';
-      else cover = 'القيمة تشمل ' + a.valued + ' من ' + a.count + ' قطعة معروف وزنها الصافي. ' + (a.covered ? 'الربح أو الخسارة محسوب على ' + a.covered + ' قطعة معروف سعر شرائها وقيمتها بس (' + egp(a.paidCovered) + ' من ' + egp(a.paidAll) + ' مدفوع).' : 'الربح أو الخسارة غير متاح: مفيش قطعة معروف سعر شرائها وقيمتها.') + (a.partial ? ' ⚠ الإجمالي جزئي، والباقي بيدخل بعد ما تحدد بفصوص ولا بدون.' : '');
+      else cover = 'القيمة تشمل ' + a.valued + ' من ' + a.count + ' ' + qt(a.count) + ' معروف وزنها الصافي. ' + (a.covered ? 'الربح أو الخسارة محسوب على ' + a.covered + ' ' + qt(a.covered) + ' معروف سعر شرائها وقيمتها بس (' + egp(a.paidCovered) + ' من ' + egp(a.paidAll) + ' مدفوع).' : 'الربح أو الخسارة غير متاح: مفيش قطعة معروف سعر شرائها وقيمتها.') + (a.partial ? ' ⚠ الإجمالي جزئي، والباقي بيدخل بعد ما تحدد بفصوص ولا بدون.' : '');
     }
     return { weight, diffScope, cover };
   }
@@ -79,6 +81,8 @@
     const a = local(), k = $('invKarat').value, p = a ? prices(a, k) : null;
     if (!$('invPrice').dataset.edited) $('invPrice').value = p ? Math.round(p.sell * 100) / 100 : '';
     set('invQuoteStatus',($('invPrice').dataset.edited==='day'?'':$('invPrice').dataset.edited?'تقسيم الفاتورة بسعر أدخلته بنفسك ليوم الشراء، وليس سعرًا حيًا. ':'')+(window.DHB_QUOTE.describe(last?.sources?.isagha)?'تقييم إعادة البيع الآن: '+window.DHB_QUOTE.describe(last?.sources?.isagha):'تقييم إعادة البيع بسعر شراء التاجر الحالي.'));
+    const F = window.DHB_FIELD;
+    if (F) { F.check($('invGrams'), { max: 1e5, maxMsg: 'الوزن ده كبير قوي. راجعه تاني.' }); F.check($('invTotal'), { max: 1e10, maxMsg: 'المبلغ ده كبير قوي. راجعه تاني.' }); F.check($('invPrice'), { max: 1e6 }); }
     const sell = num($('invPrice').value);
     const r = inspect({ sell, buy: p ? p.buy : NaN, grams: num($('invGrams').value), total: num($('invTotal').value), vat: $('invVat').value.trim()?num($('invVat').value):0 });
     set('invNote', $('invPrice').dataset.edited === 'day' ? 'الحساب بسعر يوم الفاتورة.' : $('invPrice').dataset.edited ? 'الحساب بسعر الجرام الذي أدخلته.' : a ? 'الحساب بسعر الجرام المعروض.' : 'في انتظار السعر؛ تقدر تكتب سعر الجرام يوم الشراء بنفسك.');
@@ -106,9 +110,18 @@
       if (v > 0) { $('invPrice').value = Math.round(v * 100) / 100; $('invPrice').dataset.edited = 'day'; note.textContent = 'بنحسب بسعر بيع عيار ' + k + ' يوم ' + window.DHB_QUOTE.day(d) + ' من سجلنا: ' + egp(v) + ' للجرام.'; }
       else { if ($('invPrice').dataset.edited === 'day') delete $('invPrice').dataset.edited; note.textContent = 'مفيش عندنا سعر لليوم ده' + (days.length ? ' (سجلنا بيبدأ من ' + window.DHB_QUOTE.day(days[0].d) + ')' : '') + '. اكتب سعر الجرام يومها في «تفاصيل أكثر» لو تعرفه.'; }
       invoice(); };
-    ['invDD', 'invMM', 'invYY'].forEach(id => $(id).addEventListener('input', () => { const d = +$('invDD').value, m = +$('invMM').value, y = +$('invYY').value, ok = y >= 2000 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31; const v = ok ? y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0') : ''; if (v !== $('invDate').value) { $('invDate').value = v; dayPrice(); } }));
+    ['invDD', 'invMM', 'invYY'].forEach(id => $(id).addEventListener('input', () => {
+      const raw = ['invDD', 'invMM', 'invYY'].map(i => String($(i).value).replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).trim()), [d, m, y] = raw.map(Number);
+      // A date that doesn't exist (31 February) or hasn't come yet is named as such, not reported as "no price for that day".
+      const full = raw[0] && raw[1] && /^\d{4}$/.test(raw[2]), dt = new Date(Date.UTC(y, m - 1, d)), real = full && /^\d+$/.test(raw[0]) && /^\d+$/.test(raw[1]) && dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+      const iso = real ? y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0') : '', future = real && iso > new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+      const bad = !full ? '' : !real ? 'التاريخ ده مش موجود. راجع اليوم والشهر.' : future ? 'التاريخ ده لسه مجاش. راجع السنة.' : y < 2000 ? 'اكتب سنة من 2000 وبعدها.' : '';
+      const v = bad ? '' : iso;
+      if (v !== $('invDate').value) { $('invDate').value = v; dayPrice(); } else if (!v) $('invDateNote').textContent = '';
+      $('invDateNote').classList.toggle('x-ferr', !!bad); if (bad) $('invDateNote').textContent = bad;
+    }));
     ['invKarat', 'invGrams', 'invTotal', 'invVat'].forEach(id => $(id).addEventListener('input', () => { if (id === 'invKarat') { if ($('invPrice').dataset.edited === 'day') { dayPrice(); return; } delete $('invPrice').dataset.edited; } invoice(); }));
-    $('invToWallet').addEventListener('click', () => { const g = num($('invGrams').value), t = num($('invTotal').value); if (!(g > 0) || !(t > 0)) { $('invGrams').focus(); return; } try { sessionStorage.setItem('dhb-prefill', JSON.stringify({ from: 'invoice', karat: $('invKarat').value, grams: g, paid: t, date: $('invDate').value || '' })); } catch (_) {} location.href = (window.DHB_BASE || '/') + 'wallet/'; });
+    $('invToWallet').addEventListener('click', () => { const g = num($('invGrams').value), t = num($('invTotal').value); if (!(g > 0) || !(t > 0)) { const v = $('invVerdict'); v.textContent = 'اكتب الوزن وإجمالي الفاتورة الأول، وبعدين احفظها في دهبي.'; v.className = 'x-verdict warn'; $(g > 0 ? 'invTotal' : 'invGrams').focus(); return; } try { sessionStorage.setItem('dhb-prefill', JSON.stringify({ from: 'invoice', karat: $('invKarat').value, grams: g, paid: t, date: $('invDate').value || '' })); } catch (_) {} location.href = (window.DHB_BASE || '/') + 'wallet/'; });
     $('invPrice').addEventListener('input', () => { $('invPrice').dataset.edited = '1'; invoice(); });
     $('invReset').addEventListener('click',()=>{['invGrams','invTotal','invVat','invDate','invDD','invMM','invYY'].forEach(id=>$(id).value='');$('invDateNote').textContent='';delete $('invPrice').dataset.edited;invoice();$('invGrams').focus();});
     invoice();
@@ -133,8 +146,9 @@
     const recOf = it => it.rec || { id: it.id, karat: Number(it.k), grams: it.g, paid: it.paid, label: it.note }; // device rows have no stones choice: not counted
     const recs = items.map(recOf), agg = L.aggregate(recs, pm);
     body.replaceChildren();
-    const unp = (window.DHB_CLOUD_UNPRICED || []).length; $('walEmpty').hidden = items.length > 0 || unp > 0; $('walTable').hidden = items.length === 0;
+    const unp = (window.DHB_CLOUD_UNPRICED || []).length; $('walEmpty').hidden = items.length > 0 || unp > 0; $('walTable').hidden = items.length === 0; $('wallet').classList.toggle('wal-zero', items.length === 0 && unp === 0);
     const WHY = { 'stones-unset': 'لسه ما حددتش بفصوص ولا بدون، فمش داخلة في القيمة', 'gold-weight-unknown': 'وزن الذهب الصافي غير معروف، فمش داخلة في القيمة', 'stones-cost-unknown': 'تكلفة الفصوص غير معروفة', 'legacy-additions': 'فيها مبلغ "إضافات" قديم محفوظ، فالمقارنة بسعر الذهب فقط مش متاحة', 'fees-missing': 'مصنعية أو ضريبة أو دمغة غير مسجلة', 'no-market-price': 'في انتظار السعر', 'no-price': 'سعر الشراء غير مسجل', 'non-positive-gold': 'الأرقام المسجلة مش منطقية، راجعها' };
+    const WHY_SHORT = { 'stones-unset': 'ناقصها: فيها فصوص؟', 'gold-weight-unknown': 'وزن الذهب الصافي ناقص', 'no-market-price': 'في انتظار السعر', 'non-positive-gold': 'راجع الأرقام' };
     const dateOf = ix => (/^\d{4}-\d{2}-\d{2}$/.test(recs[ix].purchaseDate || '') ? recs[ix].purchaseDate : '');
     const invs = {}; (Array.isArray(window.DHB_CLOUD_INVOICES) ? window.DHB_CLOUD_INVOICES : []).forEach(v => { if (v && v.id) invs[v.id] = v; });
     const keyOf = ix => (items[ix].where === 'device' ? 'dev:' : '') + (recs[ix].invoiceId ? 'i:' + recs[ix].invoiceId : 'd:' + dateOf(ix));
@@ -146,7 +160,7 @@
         ks.forEach(k => { const c = document.createElement('span'); c.append(piece('small', '', 'عيار ' + k), piece('b', '', nf(byK[k], 2) + ' جم')); d.append(c); });
         if (ks.length > 1 || ks[0] !== '21') { const c = document.createElement('span'); c.className = 'eq'; c.append(piece('small', '', 'يعادل عيار 21'), piece('b', '', nf(eq, 2) + ' جم')); d.append(c); }
         body.append(d); }
-      const TT = { bar: 'سبايك', coin: 'جنيهات', jewelry: 'مصوغات', scrap: 'كسر' }, types = [...new Set(recs.map(r => r.type).filter(t => TT[t]))];
+      const TT = { bar: 'سبائك', coin: 'جنيهات', jewelry: 'مصوغات', scrap: 'كسر' }, types = [...new Set(recs.map(r => r.type).filter(t => TT[t]))];
       if (!types.includes(walFilter)) walFilter = 'all';
       if (types.length > 1) { const f = document.createElement('div'); f.className = 'wal-filter'; f.setAttribute('role', 'group'); f.setAttribute('aria-label', 'اعرض');
         [['all', 'الكل']].concat(types.map(t => [t, TT[t]])).forEach(([v, l]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.setAttribute('aria-pressed', String(walFilter === v)); b.addEventListener('click', () => { walFilter = v; walletRender(); }); f.append(b); });
@@ -176,10 +190,13 @@
         const left = piece('span', 'id', ''); left.append(piece('b', '', r.note || TN[rec.type] || 'ذهب'), piece('small', '', [r.note ? TN[rec.type] : '', 'عيار ' + r.k, wt, Number.isFinite(r.paid) ? 'دفعت ' + egp(r.paid) : 'سعر الشراء غير معروف'].filter(Boolean).join(' • ')));
         const right = piece('span', 'vl', ''); right.append(piece('b', '', v.B ? egp(v.B.value) : '—'));
         if (v.B && v.B.diff !== null) right.append(piece('small', v.B.diff >= 0 ? 'up' : 'dn', (v.B.diff >= 0 ? 'مكسب ' : 'خسارة ') + egp(Math.abs(v.B.diff)) + (Number.isFinite(v.B.percent) ? ' (\u2066' + signed(v.B.percent, 1) + '%\u2069)' : '')));
-        else right.append(piece('small', '', v.B ? 'المكسب غير معروف' : 'القيمة غير متاحة'));
+        else right.append(piece('small', 'why', v.B ? 'المكسب غير معروف' : (WHY_SHORT[v.whyNoB] || 'القيمة غير متاحة')));
         row.classList.add('pr2'); row.append(left, right, piece('i', 'chev', isOpen ? '▴' : '▾'));
         row.addEventListener('click', () => { openKey = isOpen ? '' : key; walletRender(); });
         card.append(row);
+        // A piece left out of the value for one missing answer gets that question right under it, so one tap completes it.
+        const ask = cloud && !v.B && rec.stones === undefined && !(rec.type === 'bar' || rec.type === 'coin') && window.DHB_CLOUD_CLASSIFY;
+        if (ask && !isOpen) { const a = document.createElement('div'); a.className = 'more acts ask'; a.append(piece('span', 'q', 'علشان نحسب قيمتها: القطعة دي فيها فصوص؟'), mkBtn('بدون فصوص', 'القطعة بدون فصوص', () => window.DHB_CLOUD_CLASSIFY(r.id, 'without')), mkBtn('بفصوص', 'القطعة بفصوص', () => window.DHB_CLOUD_CLASSIFY(r.id, 'with'))); card.append(a); }
         if (!isOpen) return;
         const more = document.createElement('div'); more.className = 'more'; const tags = document.createElement('div'); tags.className = 'tagrow';
         const plain = rec.type === 'bar' || rec.type === 'coin';

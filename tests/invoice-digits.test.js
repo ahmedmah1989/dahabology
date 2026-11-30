@@ -41,6 +41,16 @@ test('valid weights stay exact', () => {
   assert.deepEqual(LG.composeWeight('99999', '999'), { mg: 99999999 });
 });
 
-test('the error message names the two-box rule', () => {
-  assert.match(src, /خانة الجرامات للأرقام الصحيحة بس/);
+test('one weight box: split at the point into the exact whole and fraction parts, a comma refused', () => {
+  assert.match(src, /اكتب الوزن بالأرقام والنقطة بس/);
+  const m2 = src.match(/const splitW = [^\n]+;/);
+  const splitW = new Function(m2[0] + '; return splitW;')();
+  const run = raw => { const r = {}; splitW(r, raw); return LG.composeWeight(r.gw, r.gf); };
+  assert.deepEqual(run('6.28'), { mg: 6280 });
+  assert.deepEqual(run('6.028'), { mg: 6028 });
+  assert.deepEqual(run('.5'), { mg: 500 });
+  assert.deepEqual(run('6\u066b5'), { mg: 6500 });
+  assert.deepEqual(run('10'), { mg: 10000 });
+  for (const bad of ['1,000', '6.2800', '6.2.8', '-5', 'abc']) assert.deepEqual(run(bad), { error: 'format' }, bad);
+  assert.deepEqual(run(''), { blank: true });
 });

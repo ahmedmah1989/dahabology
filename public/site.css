@@ -79,3 +79,25 @@ select{font:inherit;display:block;width:100%;margin-top:6px;background:#010d33;c
 .calc-out .retail-facts .total dt,.calc-out .retail-facts .total dd{color:var(--x-gold-hot);font-weight:700;font-size:18px}
 @media(max-width:900px){.calc{grid-template-columns:1fr}.calc-out{position:static}}
 @media(max-width:600px){.calc .fields{grid-template-columns:1fr}}
+/* Field errors (field-check.js): a short line under the field and a red edge, same on every page. */
+.x-ferr,.x-note.x-ferr{margin:6px 0 0;font-size:14px;font-weight:600;line-height:1.6;color:#ffb4ab!important;text-align:center}
+input.x-bad,.x-field input.x-bad,.in.x-bad{border-color:#ff8a80!important;box-shadow:0 0 0 2px #ff8a8040!important}
+/* دهبي: a piece missing one answer asks it right under its row. */
+.ivx .acts.ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px 12px;border-top:1px dashed var(--x-line)}
+.ivx .acts.ask .q{flex:1 1 100%;font-size:14px;color:var(--x-gold-hot);font-weight:600}
+.ivx .acts.ask button{flex:1;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--x-gold);background:#ffffff0a;color:var(--x-gold-hot);font:inherit;font-size:15px;font-weight:700}
+.ivx .pr small.why{color:var(--x-gold-hot)}
+/* دهبي signed out with nothing saved: no empty "0 جنيه" total, the start card leads. */
+#wallet.wal-out.wal-zero>.x-hero,#wallet.wal-out.wal-zero>.x-pair,#wallet.wal-out.wal-zero>#walQuoteStatus,#wallet.wal-out.wal-zero>#walEmpty,#wallet.wal-out.wal-zero>#walGrams,#wallet.wal-out.wal-zero>#walCover{display:none}
+#wallet.wal-out #walSignIn{text-align:center}
+/* Products: silver folded under one heading (UI review م5). */
+details.silver-fold>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:4px 0}
+details.silver-fold>summary::-webkit-details-marker{display:none}
+details.silver-fold>summary h2{margin:0}
+details.silver-fold>summary h2::after{content:" ▾";font-size:.7em;color:var(--x-gold)}
+details.silver-fold[open]>summary h2::after{content:" ▴"}
+details.silver-fold>summary small{font-size:14px;color:var(--x-muted)}
+/* دهبي form: what's left to fill is a calm note, not a red error (UI review م6); one weight box. */
+.ivx .err.todo{color:var(--x-muted);font-weight:600}
+.ivx .wone{direction:ltr;text-align:center}
+.ivx .fin:empty{display:none}

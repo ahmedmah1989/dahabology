@@ -21,5 +21,7 @@ const description = index
 <Base page="products" path={index ? 'products/' : `products/${product.id}/`} scripts={['comparison', 'services']} title={title} description={description}>
   <script slot="config" is:inline define:vars={{ id: product.id }}>window.DHB_PRODUCT = id;</script>
   <Fragment set:html={body} />
-  <Fragment set:html={silverHtml.replace('{{B}}', B)} />
+  {/* Silver folds under one heading so the gold products page stays short; the «الفضة وعياراتها» link opens it. */}
+  <Fragment set:html={swap(swap(silverHtml.replace('{{B}}', B), '<section id="silverProducts" class="x-card" style="margin-top:16px">\n<h2>الفضة</h2>', '<details id="silverProducts" class="x-card silver-fold" style="margin-top:16px"><summary><h2>الفضة</h2><small>سبائك وجنيهات فضة وعياراتها</small></summary>'), '</section>', '</details>')} />
+  <script slot="scripts" is:inline>(()=>{const d=document.getElementById('silverProducts');if(!d)return;const open=()=>{if(location.hash==='#silverProducts'){d.open=true;d.scrollIntoView();}};open();addEventListener('hashchange',open);document.querySelectorAll('a[href="#silverProducts"]').forEach(a=>a.addEventListener('click',()=>{d.open=true;}));})();</script>
 </Base>

@@ -64,7 +64,7 @@
     const a=state.sources.isagha,b=Q.reference(state.sources),g=state.sources.gold;
     cardPrice('price24',a,a?.['24']?.sell,'جنيه / جرام');
     cardPrice('price21',a,a?.['21']?.sell,'جنيه / جرام');
-    $('bankLabel').textContent='الدولار بالمركزي';
+    $('bankLabel').textContent='دولار المركزي';
     {const el=$('priceBank');el.replaceChildren();if(b){el.append(String(b.value));const u=document.createElement('small');u.className='price-unit';u.textContent='جنيه للدولار';el.append(u);}else el.textContent='غير متاح';}
     cardPrice('priceOunce',g,g?.sell,'دولار / أونصة');
     const quality=assess(state.sources);

@@ -9,7 +9,7 @@
 <p class="x-note" id="walCover" role="status"></p>
 
 <div id="walTable" hidden><div class="x-items ivx" id="walRows"></div><div class="x-actions"><button type="button" class="x-btn" id="walExport">نزّل نسخة من دهبي (ملف CSV)</button><button type="button" class="x-btn" id="walShare" hidden>شارك الملف</button></div><p class="x-msg" id="walExportMsg" role="status"></p></div>
-<p class="x-note" id="walEmpty">لم تضف أي قطعة بعد. أضف أول قطعة من هنا.</p>
+<p class="x-note" id="walEmpty">لسه مفيش قطع. ابدأ من «سجّل مشترياتك» تحت.</p>
 <div class="ivx wal-restore" id="walRestore" hidden><details class="d"><summary><span>رجّع نسخة من دهبي من ملف</span><small>لو مسحت حسابك أو قطع اتمسحت</small></summary><div>
 <p class="hint">اختار ملف CSV اللي نزّلته قبل كده من زر «نزّل نسخة من دهبي». هتشوف الأول إيه اللي هيتضاف، ومفيش حاجة بتتحفظ غير لما تضغط «ضيفهم لحسابي». القطع اللي في حسابك بالفعل مش بتتكرر.</p>
 <label class="x-btn ghost invpick"><input id="walRestoreFile" type="file" accept=".csv,text/csv" aria-label="ملف النسخة">اختار ملف النسخة</label>
@@ -17,14 +17,14 @@
 <button type="button" class="save" id="walRestoreGo" hidden>ضيفهم لحسابي</button>
 <p class="x-msg" id="walRestoreMsg" role="status"></p></div></details></div>
 
-<section class="x-card" id="walSignIn" style="margin-top:20px" hidden><h2>سجّل مشترياتك</h2>
-<p class="x-note">علشان قطعك تتحفظ في حسابك الخاص ومحدش غيرك يشوفها، سجّل الدخول أو اعمل حساب مجاني الأول. وبعدها هترجع هنا على طول.</p>
-<div class="x-actions"><a class="x-btn" href="../account-preview/?next=wallet">سجّل الدخول أو أنشئ حساب</a></div></section>
+<section class="x-card" id="walSignIn" style="margin-top:20px" hidden><h2>سجّل دهبك واعرف قيمته كل يوم</h2>
+<p class="x-note">ادخل بحسابك أو اعمل حساب مجاني في دقيقة، وبعدها ترجع هنا تضيف أول قطعة. قطعك بتتحفظ في حسابك الخاص ومحدش غيرك يشوفها.</p>
+<div class="x-actions"><a class="x-btn" href="../account-preview/?next=wallet">ادخل وابدأ</a></div></section>
 <form class="x-card ivx" id="walForm" style="margin-top:20px;scroll-margin-top:84px"><h2>سجّل مشترياتك</h2>
 <p class="sub" style="font-size:14px;color:var(--x-muted);margin:4px 0 0;line-height:1.7">اكتب اللي في فاتورتك. أي خانة تسيبها فاضية تفضل «غير معروف».</p>
 <div class="x-field" id="invBox" style="margin-top:12px"><span>عندك فاتورة؟ صوّرها وراجع القيم قبل ما تحفظ (اختياري)</span><label class="x-btn ghost invpick"><input id="invFile" type="file" aria-label="صورة الفاتورة (اختياري)" accept="image/*">صوّر الفاتورة أو اختار صورة</label><p class="x-msg" id="invMsg" role="status"></p><div id="invPanel" hidden><div id="invBody"></div></div></div>
 <div id="invForm">
-<h3 style="margin:14px 0 8px;font-size:16px;color:var(--x-gold-hot)">١. الفاتورة (كلها)</h3>
+<h3 style="margin:14px 0 8px;font-size:16px;color:var(--x-gold-hot)">1. الفاتورة (كلها)</h3>
 <div class="date" role="group" aria-label="تاريخ الشراء"><div><span class="lab" style="min-height:0">يوم</span><input class="in" id="walDD" aria-label="يوم الشراء" inputmode="numeric" maxlength="2" placeholder="يوم" autocomplete="off"></div><div><span class="lab" style="min-height:0">شهر</span><input class="in" id="walMM" aria-label="شهر الشراء" inputmode="numeric" maxlength="2" placeholder="شهر" autocomplete="off"></div><div><span class="lab" style="min-height:0">سنة</span><input class="in" id="walYY" aria-label="سنة الشراء" inputmode="numeric" maxlength="4" placeholder="سنة" autocomplete="off"></div>
 <label class="cal" aria-label="اختر التاريخ من التقويم"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="walCal" aria-label="اختر تاريخ الشراء من التقويم"></label></div>
 <label class="lab" id="walNoteWrap" style="margin-top:10px">وصف (اختياري)<input class="in" id="walNoteIn" maxlength="40" placeholder="مثال: جنيه ذهب" autocomplete="off" style="direction:rtl;font-size:16px"></label>
@@ -33,7 +33,7 @@
 <div id="taxF" hidden><div class="fr"><label class="lab" for="t_pre">قبل الضريبة (جنيه)</label><div><input class="in" id="t_pre" inputmode="decimal" placeholder="0.00" autocomplete="off"></div></div><div class="fr"><label class="lab" for="t_vat">الضريبة (جنيه)</label><div><input class="in" id="t_vat" inputmode="decimal" placeholder="0.00" autocomplete="off"></div></div><div class="fr"><label class="lab" for="t_post">بعد الضريبة (جنيه)</label><div><input class="in" id="t_post" inputmode="decimal" placeholder="0.00" autocomplete="off"></div></div>
 <p class="hint" id="calcNote"></p><button type="button" class="helper" id="h14" hidden>اختصار: احسب ١٤٪ من «قبل الضريبة»</button><p class="hint" id="h14note">الاختصار ده حساب حسابي فقط (١٤٪ × قبل الضريبة)، مش تحديد رسمي للضريبة. اكتب فوقه الرقم اللي في فاتورتك لو مختلف.</p>
 <p class="hint" id="taxMsg">اكتب رقمين والتالت بيتحسب. بنسجّل اللي في فاتورتك فقط.</p></div></div></details>
-<div id="invLines"><h3 style="margin:14px 0 4px;font-size:16px;color:var(--x-gold-hot)">٢. القطع</h3><p class="phint">اكتب اللي دفعته في كل قطعة لوحدها.</p></div>
+<div id="invLines"><h3 style="margin:14px 0 4px;font-size:16px;color:var(--x-gold-hot)">2. القطع</h3><p class="phint">اكتب اللي دفعته في كل قطعة لوحدها.</p></div>
 <div id="invRows"></div>
 <div id="invAddWrap"><button type="button" class="add" id="invAdd">+ قطعة تانية من نفس الفاتورة</button></div>
 <div class="sum" id="sum" aria-live="polite"></div>
@@ -47,16 +47,15 @@
 <p class="x-note" id="walLogin" hidden><a href="../account-preview/?next=wallet">سجّل الدخول أو أنشئ حساب</a> ثم ارجع لهذه الصفحة.</p></form>
 <p class="x-note" id="walUnpriced" hidden></p>
 
-<section class="x-card" id="waBox" style="margin-top:20px;scroll-margin-top:84px" hidden><h2>انقل قطعة من جهازك إلى حسابك</h2>
+<section class="x-card ivx" id="waBox" style="margin-top:20px;scroll-margin-top:84px" hidden><h2>انقل قطعة من جهازك إلى حسابك</h2>
 <p class="x-note">عندك قطع محفوظة على الجهاز من قبل. هنا تنقل القطعة اللي تختارها إلى حسابك، مع السعر الذي دفعته. مفيش نقل تلقائي، وقطعتك على الجهاز ما بتتحذفش.</p>
-<label class="x-field">القطعة<select id="waPiece"></select></label>
-<div class="x-grid2">
-<label class="x-field">النوع<select id="waType"><option value="">اختر</option><option value="bar">سبيكة</option><option value="coin">جنيه / عملة</option><option value="jewelry">مصوغات</option><option value="scrap">كسر</option></select></label>
-<label class="x-field">تاريخ الشراء<input id="waDate" type="date"></label>
+<label class="lab" for="waPiece">القطعة</label><select class="in" id="waPiece"></select>
+<div class="g4" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><label class="lab" for="waType">النوع</label><select class="in" id="waType"><option value="">اختار</option><option value="bar">سبيكة</option><option value="coin">جنيه / عملة</option><option value="jewelry">مصوغات</option><option value="scrap">كسر</option></select></div>
+<div><label class="lab" for="waDate">تاريخ الشراء</label><input class="in" id="waDate" type="date" style="direction:ltr;font-size:15px"></div>
 </div>
 <fieldset id="waPur" hidden style="border:0;padding:0;margin:10px 0"><legend class="x-note">غرض الاقتناء</legend>
 <div style="display:flex;gap:22px;justify-content:center;margin-top:8px"><label style="display:flex;align-items:center;gap:8px"><input type="radio" name="waP" value="adornment" style="width:22px;height:22px;margin:0"> زينة</label><label style="display:flex;align-items:center;gap:8px"><input type="radio" name="waP" value="saving" style="width:22px;height:22px;margin:0"> ادخار / استثمار</label></div></fieldset>
-<div class="x-actions"><button type="button" class="x-btn" id="waSave">انقل هذه القطعة إلى حسابي</button></div>
+<button type="button" class="save" id="waSave">انقل القطعة دي لحسابي</button>
 <p class="x-msg" id="waMsg" role="status"></p>
 <p class="x-note" id="waLogin" hidden><a href="../account-preview/?next=wallet">سجّل الدخول أو أنشئ حساب</a> ثم ارجع لهذه الصفحة.</p>
 </section>

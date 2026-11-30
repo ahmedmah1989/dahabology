@@ -37,7 +37,7 @@ function official(q,now=Date.now()){
  // Never a future date. Too old (more than 10 days, enough for a long holiday) is not shown as the current official rate.
  if(!Number.isFinite(t)||new Date(t).getUTCMonth()!==+m[2]-1||days<0||days>10)return null;
  const d=new Date(t).toLocaleDateString('ar-EG-u-nu-latn',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'});
- return {sell:v,quoteDate:q.quoteDate,days,value:v.toLocaleString('en-US',{maximumFractionDigits:2}),label:'الدولار بالمركزي',text:'متوسط سوق، سعر البيع، '+d};
+ return {sell:v,quoteDate:q.quoteDate,days,value:v.toLocaleString('en-US',{maximumFractionDigits:2}),label:'دولار المركزي',text:'سعر البيع في المركزي، '+d};
 }
 // A daily CBE reference is not a timestamped quote. It is only an explicitly dated scenario input.
 function reference(sources,now=Date.now()){return official(sources?.cbe,now);}

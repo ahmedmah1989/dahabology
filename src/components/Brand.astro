@@ -3,7 +3,8 @@ import { B, ASSET_VERSION } from '../lib/site.js';
 const { hero = false } = Astro.props;
 const Name = hero ? 'h1' : 'span';
 ---
-<a class:list={['dhb-brand', { 'dhb-brand-hero': hero }]} href={B} aria-label="دهبولوجي — الصفحة الرئيسية">
+<a class:list={['dhb-brand', { 'dhb-brand-hero': hero }]} href={B}>
   {!hero && <span class="dhb-brand-frame"><img src={B + 'assets/logo-192.webp?v=' + ASSET_VERSION} width="56" height="56" alt="" decoding="async" /></span>}
   <span class="dhb-brand-type"><Name class="dhb-brand-name">دهبولوجي</Name>{!hero && <span class="dhb-brand-en" lang="en" dir="ltr">DAHABOLOGY</span>}</span>
+  <span class="help-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">، الصفحة الرئيسية</span>
 </a>

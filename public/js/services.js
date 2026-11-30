@@ -56,8 +56,9 @@
    if(o===cheapest)card.append(element('span','best-tag','الأقل سعرًا'));
    const h=element('h3','','محل: '+(storeName(o.store)||'محل ذهب'));card.append(h);
    if(storeVia(o.store))card.append(element('p','x-note via',storeVia(o.store)));
-   card.append(element('div','source-type',o.brand?'ماركة: '+brandName(o.brand):'الماركة مش منشورة'),element('p','retail-price',f(o.listedPrice)));
-   if(addsMaking(o))card.append(element('p','x-note with-making','مع المصنعية المكتوبة لوحدها: '+f(totalCost(o))));
+   card.append(element('div','source-type',o.brand?'ماركة: '+brandName(o.brand):'الماركة مش منشورة'),element('p','retail-price',f(totalCost(o))));
+   // The big number is always what the buyer pays; a making charge the store lists outside its price is already added in.
+   if(addsMaking(o))card.append(element('p','x-note with-making','شامل مصنعية مكتوبة لوحدها '+f(o.declaredMakingCharge)+' • من غيرها '+f(o.listedPrice)));
    const ch=priceChange(o);if(ch&&Math.abs(ch.percent)>=0.005)card.append(element('p','x-note chg',(ch.percent>0?'زاد ':'نزل ')+'\u2066'+Math.abs(ch.percent).toFixed(2)+'%\u2069 من آخر فحص'));
    card.append(element('span','badge',o.inStock===false?'غير متوفر حاليًا':o.priceKind==='indicative'?'سعر استرشادي • الإجمالي يراجع قبل الشراء':'سعر المنتج'));
    const facts=element('dl','retail-facts');
@@ -65,7 +66,13 @@
    lines.forEach(([label,value])=>{const item=element('div');item.append(element('dt','',label),element('dd','',value));facts.append(item);});card.append(facts);
    if(Number.isFinite(o.buybackPrice))card.append(element('p','x-note','إعادة الشراء: '+f(o.buybackPrice)+' • وفق الفحص وشروط التغليف'));
    if(Number.isFinite(o.buybackPrice)&&o.buybackPrice>0){const diff=o.listedPrice-o.buybackPrice;card.append(element('div','liquidity-note','فرق التسييل: '+(diff>=0?'نقص ':'زيادة ')+f(Math.abs(diff))+' • الفرق بين السعرين المعلنين قبل أي رسوم إضافية.'));}
-   const compare=element('button','x-btn ghost','أضف للمقارنة');compare.type='button';compare.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('dhb-compare-add',{detail:{name:c.name+' • '+storeName(o.store)+(o.brand?' • '+brandName(o.brand):''),weight:c.weight,karat:c.karat,total:o.listedPrice,buyback:Number.isFinite(o.buybackPrice)?o.buybackPrice:null,final:false}})));card.append(compare);
+   const compare=element('button','x-btn ghost','أضف للمقارنة');compare.type='button';compare.addEventListener('click',()=>{
+    if(compare.dataset.added){const t=$('comparisonTool');if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});return;}
+    const detail={name:c.name+' • '+storeName(o.store)+(o.brand?' • '+brandName(o.brand):''),weight:c.weight,karat:c.karat,total:totalCost(o),buyback:Number.isFinite(o.buybackPrice)?o.buybackPrice:null,final:false};
+    window.dispatchEvent(new CustomEvent('dhb-compare-add',{detail}));
+    // The button itself confirms the add and becomes the way to the comparison.
+    if(detail.added){compare.dataset.added='1';compare.textContent='اتضاف ✓ شوف المقارنة ('+detail.added+')';}
+   });card.append(compare);
    cards.append(card);
   });
   if(!selectedRows.length)cards.append(element('p','notice','لا يوجد عرض موثق وحديث لهذا المنتج مع الفلاتر الحالية. لا نعرض أسعارًا تقديرية بدلًا منه.'));

@@ -32,7 +32,7 @@
   function save(){try{sessionStorage.setItem(KEY,JSON.stringify(rows));}catch(_){$('compareMessage').textContent='المقارنة تعمل هنا، لكن المتصفح منع الاحتفاظ بها عند الانتقال لصفحة أخرى.';}}
   function render(){
     const host=$('compareCards');host.replaceChildren();const winners=lowest(rows);
-    $('compareCount').textContent=rows.length+' منتجات';
+    const n=rows.length;$('compareCount').textContent=n===1?'منتج واحد':n===2?'منتجين':n>=3&&n<=10?n+' منتجات':n+' منتج';
     $('compareEmpty').hidden=rows.length>0;
     $('compareSummary').textContent=rows.length<2?'أضف منتجين لتظهر المقارنة.':winners.length?'التكلفة موحّدة على جرام ذهب صافٍ عيار 24، حتى لو اختلف الوزن أو العيار.':'أكّد شمول إجمالي كل منتج للرسوم قبل ترتيب تكلفة الجرام الصافي.';
     rows.forEach((o,i)=>{
@@ -53,10 +53,12 @@
     rows.push(o);$('compareMessage').textContent='اتضاف المنتج للمقارنة.';save();render();$('compareForm').reset();
   });
   window.addEventListener('dhb-compare-add',e=>{
+    // «أضف للمقارنة» on an offer adds it right away (once); the card in the comparison asks to confirm the total later.
     const o=e.detail;if(!metrics(o))return;
-    $('compareName').value=o.name;$('compareWeight').value=o.weight;$('compareKarat').value=String(o.karat);$('compareTotal').value=o.total;$('compareBuyback').value=Number.isFinite(o.buyback)?o.buyback:'';$('compareFinal').checked=false;
-    $('compareMessage').textContent='راجع الإجمالي وأضف سعر إعادة البيع إن كان معك، ثم اضغط إضافة للمقارنة.';
-    $('comparisonTool').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});$('compareName').focus({preventScroll:true});
+    const same=rows.findIndex(r=>r.name===o.name&&r.total===o.total);
+    if(same<0){rows.push({name:String(o.name).slice(0,60),weight:o.weight,karat:o.karat,total:o.total,buyback:Number.isFinite(o.buyback)?o.buyback:null,final:false});save();render();}
+    $('compareMessage').textContent=same<0?'اتضاف «'+o.name+'» للمقارنة.':'«'+o.name+'» موجود في المقارنة بالفعل.';
+    e.detail.added=rows.length;
   });
   render();
 })();

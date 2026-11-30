@@ -8,8 +8,8 @@ function price(id,q,value,dec=2){$(id).textContent=Q.assess(q).usable&&positive(
 function stamp(q){const a=Q.assess(q);return a.usable?'':'التسعيرة غير متاحة أو تجاوزت 24 ساعة';}
 function render(){
  const g=sources.isagha,oz=sources.gold,fx=Q.reference(sources);
- price('p21',g,g?.['21']?.sell);price('p18',g,g?.['24']?.sell*18/24);price('p24',g,g?.['24']?.sell);price('pOz',oz,oz?.sell);
- $('pUsd').textContent=fx?fx.value:'—';$('pUsdLabel').textContent='الدولار بالمركزي';
+ price('p21',g,g?.['21']?.sell);price('p18',g,g?.['24']?.sell*18/24,0);price('p24',g,g?.['24']?.sell);price('pOz',oz,oz?.sell);
+ $('pUsd').textContent=fx?fx.value:'—';$('pUsdLabel').textContent='دولار المركزي';
  $('pUsdTime').textContent=fx?'':'غير متاح · لا بديل تلقائي';
  const imp=Q.implied(sources);$('pImplied').textContent=positive(imp)?imp.toLocaleString('en-US',{maximumFractionDigits:2}):'—';
  $('pImpliedTime').textContent=positive(imp)?'':'مدخلات ناقصة أو أقدم من 24 ساعة';

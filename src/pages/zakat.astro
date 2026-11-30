@@ -8,11 +8,12 @@ import Base from '../layouts/Base.astro';
 #zk{padding-bottom:40px;overflow-wrap:anywhere}
 #zk .x-card{margin-bottom:14px}
 #zk .x-card>h2{margin:0 0 6px}
-#zk .g4>div:nth-child(4){grid-column:auto}#zk input[type=date].in{direction:ltr;font-size:15px;padding:0 4px;min-width:0}
+#zk .g4>div:nth-child(3){grid-column:1/-1}#zk input[type=date].in{direction:ltr;font-size:15px;padding:0 4px;min-width:0}
 #zk .fr input[type=date].in{direction:ltr;font-size:15px}
 #zk .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.acts>.x-btn{flex:1}
 #zk blockquote{margin:8px 0;padding:8px 12px;border-inline-start:3px solid var(--x-gold-hot,#e9c46a);background:#ffffff08;border-radius:8px}
 #zk details{margin-top:8px}
+#zk .fr{display:block}#zk .fr>.lab{display:block;text-align:center;margin:14px 0 6px}#zk .dt{margin-top:10px}#zk .dt>.lab{display:block;margin-bottom:4px}#zk [data-derr]{margin-top:6px}
 </style>
 <div id="zk" class="ivx">
   <section class="x-card">
@@ -29,8 +30,8 @@ import Base from '../layouts/Base.astro';
   </section>
   <section class="x-card">
     <h2>باقي المال والأسئلة</h2>
-    <div class="fr"><label class="lab" for="zkCash">فلوس تانية مدّخرة (نقدي وودائع) بعد الديون اللي جه ميعادها، بالجنيه</label><input class="in" id="zkCash" inputmode="decimal" value="0"></div>
-    <div class="fr" id="zkNisabL" hidden><label class="lab" for="zkNisab">التاريخ اللي مجموع مالك وصل فيه للنصاب</label><input class="in" id="zkNisab" type="date"></div>
+    <div class="fr"><label class="lab" for="zkCash">فلوس تانية مدّخرة (نقدي وودائع) بعد الديون اللي جه ميعادها، بالجنيه</label><input class="in" id="zkCash" inputmode="decimal" placeholder="سيبها فاضية لو مفيش" autocomplete="off"></div>
+    <div class="fr" id="zkNisabL" hidden><span class="lab">التاريخ اللي مجموع مالك وصل فيه للنصاب</span><div data-nisab></div></div>
     <span class="lab gl">مالك فضل فوق النصاب طول آخر سنة هجرية؟</span>
     <input type="hidden" id="zkStayed"><div class="sg" role="group"><button type="button" data-seg="zkStayed" data-v="yes" aria-pressed="false">أيوه</button><button type="button" data-seg="zkStayed" data-v="no" aria-pressed="false">لا، نزل في نص السنة</button></div>
     <span class="lab gl">كان عليك زكاة في سنة قبل كده؟</span>

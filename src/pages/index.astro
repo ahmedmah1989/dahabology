@@ -81,7 +81,7 @@ body::after{
 .home-karat-label{color:var(--gold-hot);font-size:17px;font-weight:800;line-height:1.5}
 .hero-price .cap .home-karat-label{font-size:18px}
 .ticker .chip .home-karat-label{display:block;color:var(--gold-hot);font-size:17px;font-weight:800}
-.ticker .chip .karat-note{font-size:11px;color:var(--muted);font-weight:400}
+.ticker .chip .karat-note{font-size:12.5px;color:var(--muted);font-weight:400}
 .hero-price .when:empty,.ticker small:empty,.home-market small:empty{display:none}
 .hero-price .when{display:block; font-size:clamp(13px,3.4vw,14px); color:var(--muted); line-height:1.6}
 
@@ -180,10 +180,10 @@ body::after{
 .home-shortcuts a:focus-visible{outline:2px solid var(--gold-hot);outline-offset:3px}
 .home-market{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,620px);margin:12px 0 0}
 .home-market .mini{border:1px solid #efc66c44;border-radius:16px;background:#031244cc;text-align:center;padding:12px 8px;color:#fff;text-decoration:none;min-width:0;overflow-wrap:anywhere}
-.home-market .mini>span{display:block;color:var(--gold-hot);font-size:14px;font-weight:700}.home-market b{display:block;direction:ltr;font-size:24px;line-height:1.5;font-variant-numeric:tabular-nums}.home-market small{display:block;color:var(--muted);font-size:11px;line-height:1.65}.home-market .silver-mini{grid-column:1/-1}.silver-mini>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.silver-mini section+section{border-inline-start:1px solid #efc66c33}.silver-mini b{font-size:21px}.home-market a:focus-visible{outline:2px solid var(--gold-hot);outline-offset:3px}
+.home-market .mini>span{display:block;color:var(--gold-hot);font-size:14px;font-weight:700}.home-market b{display:block;direction:ltr;font-size:24px;line-height:1.5;font-variant-numeric:tabular-nums}.home-market small{display:block;color:var(--muted);font-size:12.5px;line-height:1.65}.home-market .silver-mini{grid-column:1/-1}.silver-mini>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.silver-mini section+section{border-inline-start:1px solid #efc66c33}.silver-mini b{font-size:21px}.home-market a:focus-visible{outline:2px solid var(--gold-hot);outline-offset:3px}
 .home-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;z-index:2;padding-bottom:8px}
 /* PR-C tap targets: the two home links keep their look; the touch area becomes 40px tall */
-.home-controls .replay{min-height:40px;padding:0 10px}
+.home-controls .replay{min-height:44px;padding:0 10px}
 body.motion-paused *,body.motion-paused *::before,body.motion-paused *::after{animation:none!important;transition:none!important}
 body.motion-paused .bolt,body.motion-paused .orb .zap{opacity:.25}
 body.page-away *,body.page-away *::before,body.page-away *::after{animation-play-state:paused!important}
@@ -229,12 +229,12 @@ body.page-away *,body.page-away *::before,body.page-away *::after{animation-play
 .hero-price>b{font-size:clamp(44px,11.5vw,56px);line-height:1.15;letter-spacing:-1px;text-shadow:0 0 24px #efc66c30}
 .hero-price .cap{font-size:12px;color:var(--muted)}
 .hero-price .cap .home-karat-label{display:block;font-size:18px;margin-inline:3px}
-.hero-price .when{font-size:11px}
+.hero-price .when{font-size:12.5px}
 .quote-section .ticker{width:100%;margin:4px 0 0;gap:0;border-top:1px solid #efc66c1f;padding-top:9px}
 .quote-section .chip{border:0;border-radius:0;background:none;padding:0 6px;box-shadow:none;min-width:0}
 .quote-section .chip+.chip{border-inline-start:1px solid #efc66c26}
 .quote-section .chip b{font-size:clamp(18px,4.9vw,23px);line-height:1.35;min-height:0;margin-top:2px}
-.quote-section .chip .karat-note{display:inline;font-size:10px}
+.quote-section .chip .karat-note{display:inline;font-size:12px}
 .quote-section .ticker .home-karat-label{font-size:17px}
 .quote-section .home-primary{width:100%;margin-top:12px;gap:8px}
 .quote-section .home-primary a{min-height:44px;padding:7px 6px;font-size:14px}
@@ -243,7 +243,7 @@ body.page-away *,body.page-away *::before,body.page-away *::after{animation-play
 .dollar-market .mini+.mini{border-inline-start:1px solid #efc66c26}
 .quote-section .home-market .mini>span{font-size:13px;line-height:1.45}
 .quote-section .home-market b{font-size:clamp(21px,5.7vw,26px);line-height:1.35;margin-top:1px}
-.quote-section .home-market small{font-size:11px;line-height:1.45}
+.quote-section .home-market small{font-size:12.5px;line-height:1.45}
 .quote-section .home-market .silver-mini{padding:0}
 .quote-section .silver-mini>div{gap:0}
 .quote-section .silver-mini section{padding:0 8px}
@@ -289,7 +289,7 @@ body.page-away *,body.page-away *::before,body.page-away *::after{animation-play
 <section class="quote-section dollar-section" aria-labelledby="dollarHeading">
   <h2 class="quote-heading" id="dollarHeading"><span class="quote-mark" aria-hidden="true">✦</span> الدولار</h2>
   <div class="home-market dollar-market">
-    <a class="mini" href={B+'market/#bankCard'}><span id="pUsdLabel">الدولار بالمركزي</span><b id="pUsd">—</b><small>جنيه / دولار · مرجع بيع</small><small id="pUsdTime"></small></a>
+    <a class="mini" href={B+'market/#bankCard'}><span id="pUsdLabel">دولار المركزي</span><b id="pUsd">—</b><small>جنيه / دولار · مرجع بيع</small><small id="pUsdTime"></small></a>
     <a class="mini" href={B+'market/#impCard'}><span>دولار الصاغة</span><b id="pImplied">—</b><small>جنيه / دولار · محسوب</small><small id="pImpliedTime"></small></a>
   </div>
 </section>
@@ -309,13 +309,15 @@ body.page-away *,body.page-away *::before,body.page-away *::after{animation-play
     </a>;
   })}
 </main>
+<section aria-label="دليل الأقسام">
 <p class="home-hint">اختار دائرة لفتح القسم اللي تحتاجه</p>
 <p class="home-legend">السوق: الأسعار والتحليل · الحاسبة: الحساب وفحص الفاتورة · دهبي: قطعك وقيمتها النهارده</p>
+</section>
 
 
 <button class="install" id="install" type="button" hidden>ثبّت دهبولوجي على جهازك</button>
 <div class="home-controls"><button class="replay" id="motionToggle" type="button" aria-pressed="false">إيقاف الحركة</button><button class="replay" id="replay" type="button">إعادة عرض الحركة ↻</button></div>
-<p class="home-legend" style="margin-top:8px"><a href={B+'privacy/'} style="color:inherit">الخصوصية والشروط</a></p>
+<footer class="home-foot"><p class="home-legend" style="margin-top:8px"><a href={B+'privacy/'} style="color:inherit">الخصوصية والشروط</a></p></footer>
 <script is:inline define:vars={{ B, DATA }}>window.DHB_BASE = B; window.DHB_DATA = DATA;</script>
 <script is:inline>
 const SITE = window.DHB_BASE, DATA = window.DHB_DATA;
