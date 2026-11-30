@@ -37,26 +37,26 @@ function official(q,now=Date.now()){
  // Never a future date. Too old (more than 10 days, enough for a long holiday) is not shown as the current official rate.
  if(!Number.isFinite(t)||new Date(t).getUTCMonth()!==+m[2]-1||days<0||days>10)return null;
  const d=new Date(t).toLocaleDateString('ar-EG-u-nu-latn',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'});
- return {sell:v,quoteDate:q.quoteDate,days,value:v.toLocaleString('en-US',{maximumFractionDigits:2}),label:'دولار المركزي',text:'سعر البيع في المركزي، '+d};
+ return {sell:v,quoteDate:q.quoteDate,days,value:v.toLocaleString('en-US',{maximumFractionDigits:2}),label:'الدولار الرسمي',text:'بتاريخ '+d};
 }
-// A daily CBE reference is not a timestamped quote. It is only an explicitly dated scenario input.
-function reference(sources,now=Date.now()){return official(sources?.cbe,now);}
+// A daily official reference is not a timestamped quote. It is only an explicitly dated scenario input.
+function reference(sources,now=Date.now()){return official(sources?.fx,now);}
 function implied(sources,now=Date.now()){
- const g=sources?.isagha,o=sources?.gold,l=g?.['24']?.sell;
+ const g=sources?.local,o=sources?.gold,l=g?.['24']?.sell;
  return assess(g,now).usable&&assess(o,now).usable&&Number.isFinite(l)&&Number.isFinite(o.sell)&&l>0&&o.sell>0?l/(o.sell/31.1034768):null;
 }
-// Second local sell price (Dahab Zaman gram, published by gold-board as crosschecks.dahabzaman). Sell only, no buy.
-// Used for display only when iSagha is unusable, or iSagha is over 2 hours old and the backup is fresh and differs by 1% or more.
+// Second local sell price (backup feed). Sell only, no buy.
+// Used only when the main local price is unusable, or over 2 hours old and the backup is fresh and differs by 1% or more.
 const BACKUP_AGE=3600000,LAG=7200000,DIFF=0.01;
 function localQuote(body,now=Date.now()){
- const d=body?.crosschecks?.dahabzaman,s21=Number(d?.['21']?.sell),s24=Number(d?.['24']?.sell),a=assess(d,now);
+ const d=body?.backup,s21=Number(d?.['21']?.sell),s24=Number(d?.['24']?.sell),a=assess(d,now);
  if(!a.usable||a.age>BACKUP_AGE||!(s21>0)||!(s24>0)||Math.abs(s24/(s21*24/21)-1)>0.005)return null;
- return {status:'available',sourceTime:d.sourceTime,'21':{sell:s21},'24':{sell:s24},backup:'dahabzaman',name:'دهب زمان'};
+ return {status:'available',sourceTime:d.sourceTime,'21':{sell:s21},'24':{sell:s24},backup:true};
 }
 function withLocal(body,now=Date.now()){
- const sources=body?.sources||{},g=sources.isagha,b=localQuote(body,now),a=assess(g,now),v=Number(g?.['21']?.sell);
+ const sources=body?.sources||{},g=sources.local,b=localQuote(body,now),a=assess(g,now),v=Number(g?.['21']?.sell);
  const use=b&&(!a.usable||!(v>0)||(a.age>LAG&&Math.abs(b['21'].sell/v-1)>=DIFF));
- return {sources:use?{...sources,isagha:b}:sources,backup:!!use};
+ return {sources:use?{...sources,local:b}:sources,backup:!!use};
 }
 // One date style for the whole app: "29 نوفمبر 2026" (or without the year). Input is a YYYY-MM-DD day.
 function day(v,year=true){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return v||'';return new Date(Date.UTC(+m[1],+m[2]-1,+m[3],12)).toLocaleDateString('ar-EG-u-nu-latn',{timeZone:'UTC',day:'numeric',month:'long',...(year?{year:'numeric'}:{})});}

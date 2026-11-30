@@ -14,35 +14,35 @@ console.log('Gold conversion, premium, implied FX and drawdown checks passed.');
 const {assess} = require('../public/js/monitor.js');
 const now=Date.parse('2026-11-21T12:00:00Z');
 const quote=t=>({status:'available',sourceTime:new Date(t).toISOString()});
-const sources={isagha:{...quote(now-60000),'24':{sell:7000},'21':{sell:6125}},cbe:{status:'available',sell:53,quoteDate:'2026-11-19'},misr:{...quote(now),sell:999},gold:{...quote(now),sell:4100}};
+const sources={local:{...quote(now-60000),'24':{sell:7000},'21':{sell:6125}},fx:{status:'available',sell:53,quoteDate:'2026-11-19'},misr:{...quote(now),sell:999},gold:{...quote(now),sell:4100}};
 assert.equal(assess(sources,now).usable,true);
 assert.equal(assess(sources,now).fresh,false);
 assert.match(assess(sources,now).reason,/19 نوفمبر 2026/);
-assert.equal(assess({...sources,cbe:null},now).usable,false);
-for(const quoteDate of ['2026-11-22','2026-11-10','bad'])assert.equal(assess({...sources,cbe:{...sources.cbe,quoteDate}},now).usable,false);
+assert.equal(assess({...sources,fx:null},now).usable,false);
+for(const quoteDate of ['2026-11-22','2026-11-10','bad'])assert.equal(assess({...sources,fx:{...sources.fx,quoteDate}},now).usable,false);
 for(const sourceTime of [new Date(now-86400001).toISOString(),new Date(now+300000).toISOString(),'2026-11-21T12:00:00',''])assert.equal(assess({...sources,gold:{...sources.gold,sourceTime}},now).usable,false);
-assert.equal(assess({...sources,cbe:{...sources.cbe,sell:0}},now).usable,false);
-assert.equal(assess({...sources,isagha:{...sources.isagha,'24':{sell:0}}},now).usable,false);
+assert.equal(assess({...sources,fx:{...sources.fx,sell:0}},now).usable,false);
+assert.equal(assess({...sources,local:{...sources.local,'24':{sell:0}}},now).usable,false);
 
 {
   const {impliedFromGold} = require('../public/js/monitor.js');
   const now = Date.now(), iso = t => new Date(t).toISOString();
-  const S = {isagha:{status:'available',sourceTime:iso(now-1000),'24':{sell:6251.5}}, gold:{status:'available',sourceTime:iso(now-1000),sell:3538.58}, misr:{status:'available',sourceTime:iso(now-30*3600e3),sell:53.87}};
+  const S = {local:{status:'available',sourceTime:iso(now-1000),'24':{sell:6251.5}}, gold:{status:'available',sourceTime:iso(now-1000),sell:3538.58}, misr:{status:'available',sourceTime:iso(now-30*3600e3),sell:53.87}};
   equal(impliedFromGold(S, now), 6251.5/(3538.58/OUNCE));
   assert.equal(require('../public/js/monitor.js').assess(S, now).usable, false);
   S.gold.sourceTime = iso(now-30*3600e3); assert.equal(impliedFromGold(S, now), null);
-  S.gold.sourceTime = iso(now-1000); S.isagha['24'].sell = 0; assert.equal(impliedFromGold(S, now), null);
+  S.gold.sourceTime = iso(now-1000); S.local['24'].sell = 0; assert.equal(impliedFromGold(S, now), null);
 }
 {
   const {impliedStatus} = require('../public/js/monitor.js');
   const now = Date.now(), iso = t => new Date(t).toISOString();
-  const mk = () => ({isagha:{status:'available',sourceTime:iso(now-4*3600e3),'24':{sell:6251.5}}, gold:{status:'available',sourceTime:iso(now-1000),sell:3538.58}, misr:{status:'unavailable'}});
+  const mk = () => ({local:{status:'available',sourceTime:iso(now-4*3600e3),'24':{sell:6251.5}}, gold:{status:'available',sourceTime:iso(now-1000),sell:3538.58}, misr:{status:'unavailable'}});
   let r = impliedStatus(mk(), now);
   equal(r.value, 6251.5/(3538.58/OUNCE)); assert.ok(r.parts.every(x => x.ok && x.time)); assert.equal(r.maxAgeHours, 24);
-  let S = mk(); S.isagha.sourceTime = iso(now-30*3600e3); r = impliedStatus(S, now);
+  let S = mk(); S.local.sourceTime = iso(now-30*3600e3); r = impliedStatus(S, now);
   assert.equal(r.value, null); assert.equal(r.parts[0].why, 'أقدم من 24 ساعة'); assert.equal(r.parts[1].ok, true);
   S = mk(); delete S.gold; r = impliedStatus(S, now); assert.equal(r.value, null); assert.equal(r.parts[1].why, 'غير متاح الآن');
-  S = mk(); S.gold.sourceTime = '2026-11-21T10:00:00'; assert.equal(impliedStatus(S, now).parts[1].why, 'بدون وقت مصدر صالح');
-  S = mk(); S.gold.sourceTime = iso(now+3600e3); assert.equal(impliedStatus(S, now).parts[1].why, 'وقت المصدر في المستقبل');
-  S = mk(); S.isagha['24'].sell = 0; assert.equal(impliedStatus(S, now).value, null);
+  S = mk(); S.gold.sourceTime = '2026-11-21T10:00:00'; assert.equal(impliedStatus(S, now).parts[1].why, 'بدون وقت صالح');
+  S = mk(); S.gold.sourceTime = iso(now+3600e3); assert.equal(impliedStatus(S, now).parts[1].why, 'وقت السعر في المستقبل');
+  S = mk(); S.local['24'].sell = 0; assert.equal(impliedStatus(S, now).value, null);
 }

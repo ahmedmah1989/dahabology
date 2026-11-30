@@ -36,12 +36,12 @@
 
   function render() {
     document.querySelectorAll('.x-karat').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.karat === karat)));
-    const a = last && last.sources.isagha, q = usable(a) ? D.karat(a, karat) : null;
+    const a = last && last.sources.local, q = usable(a) ? D.karat(a, karat) : null;
     $('heroPrice').textContent = q ? nf(q.sell, 0) : '—';
     $('heroBuy').textContent = q ? nf(q.buy, 0) : '—';
     $('heroSpread').textContent = q ? nf(q.sell - q.buy, 0) + ' (\u2066' + nf((q.sell - q.buy) / q.sell * 100) + '%\u2069)' : '—';
     $('heroTime').textContent = !last ? 'تحميل السعر…' : !q ? 'السعر غير متاح الآن.' :
-      'بدون مصنعية • آخر تحديث للسعر في المصدر: ' + when(a.sourceTime) + ' بتوقيت القاهرة' + (karat === '18' ? ' • عيار 18 محسوب من عيار 24' : '');
+      'بدون مصنعية • آخر تحديث للسعر: ' + when(a.sourceTime) + ' بتوقيت القاهرة' + (karat === '18' ? ' • عيار 18 محسوب من عيار 24' : '');
     const c = $('heroChange'), base = karat === '18' ? '24' : karat;
     const ch = q && history ? D.change(history, base, a[base].sell, new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' })) : null;
     c.className = 'chg' + (ch ? (ch.diff > 0 ? ' up' : ch.diff < 0 ? ' dn' : '') : '');
@@ -55,7 +55,7 @@
       c.append(amount, reference);
     }
     const s = last ? last.sources : {};
-    { const o = window.DHB_QUOTE.reference(s); $('bankTime').textContent = o ? o.text : 'مرجع المركزي غير متاح؛ لا بديل تلقائي'; }
+    { const o = window.DHB_QUOTE.reference(s); $('bankTime').textContent = o ? o.text : 'سعر الدولار الرسمي غير متاح دلوقتي'; }
     $('ounceTime').textContent = usable(s.gold)?'':'السعر غير متاح';
     const r = last && last.result;
     $('gaugeNeedle').style.transform = 'rotate(' + (r ? -90 + D.pin(r.gapPercent) * 1.8 : -90) + 'deg)';

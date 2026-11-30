@@ -1,4 +1,4 @@
-/* Real-data stage-2 pass: invoice tab against the live isagha quote + before/after mobiles. */
+/* Real-data stage-2 pass: invoice tab against the live local quote + before/after mobiles. */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert/strict'); let checks = 0; const ok = (x, m) => { assert.ok(x, m); checks++ };
 const root = path.join(__dirname, 'dist'), out = '/downloads/dahab-tabs';
 const server = http.createServer((req, res) => { let f = path.join(root, decodeURIComponent(req.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); } res.setHeader('content-type', ({ '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' })[path.extname(f)] || 'application/octet-stream'); res.end(fs.readFileSync(f)); });
@@ -12,7 +12,7 @@ const server = http.createServer((req, res) => { let f = path.join(root, decodeU
     await p.goto('http://127.0.0.1:' + server.address().port + '/calculator/#invoice', { timeout: 30000 });
     await p.waitForFunction(() => { const v = document.getElementById('invPrice').value; return v && Number(v) > 1000; }, null, { timeout: 20000 });
     const price = await p.locator('#invPrice').inputValue();
-    ok(true, 'invoice price prefilled from the live isagha quote: ' + price);
+    ok(true, 'invoice price prefilled from the live local quote: ' + price);
     ok((await p.locator('#invQuoteStatus').textContent()).includes('تقييم إعادة البيع الآن'), 'resale-evaluation wording intact with live quote');
     await p.fill('#invGrams', '8'); await p.fill('#invTotal', String(Math.round(Number(price) * 8 + 4000)));
     await p.waitForFunction(() => document.getElementById('invVerdict').textContent.includes('فوق قيمة الذهب'), null, { timeout: 5000 });

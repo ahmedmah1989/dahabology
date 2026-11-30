@@ -1,7 +1,6 @@
 ﻿(function(){
   var Q=typeof module!=='undefined'?require('./quote-state.js'):window.DHB_QUOTE;
   var OZ=31.1034768, K21=0.875, EVERY=5*60*1000, FC_REVIEWED="2026-11-11";
-  var HBASE="https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@";
   var SERIES=null, M=null, HISTORY=null, liveSources=null, historyBusy=false;
 
   function $(i){return document.getElementById(i)||document.createElement('div')}
@@ -22,7 +21,7 @@
   function todayPoint(s,now=Date.now()){
     const g=s&&s.gold,b=Q.reference(s,now),today=cairoDay(now);
     if(!freshQuote(g,300000,now)||cairoDay(Date.parse(g.sourceTime))!==today)return null;
-    return {d:today,usd:g.sell,egp:b?g.sell*b.sell:null,fxDate:b?.quoteDate,fxSource:b?'CBE daily reference':null,sourceTime:g.sourceTime,provisional:true};
+    return {d:today,usd:g.sell,egp:b?g.sell*b.sell:null,fxDate:b?.quoteDate,fxSource:b?'official':null,sourceTime:g.sourceTime,provisional:true};
   }
   function withToday(history,s,now=Date.now()){
     const today=cairoDay(now),points=history.filter(p=>!p.provisional&&p.d<today).map(p=>({...p})),point=todayPoint(s,now);
@@ -42,18 +41,6 @@
   async function getJSON(u){var r=await fetch(u,{cache:"no-store"}); if(!r.ok) throw new Error(r.status); return r.json()}
 
   /* ===== البيانات اليومية ===== */
-  async function dayPoint(date){
-    var k="gd_"+date, c=store(k);
-    if(c){ if(c==="x") return null; try{return JSON.parse(c)}catch(e){} }
-    try{
-      var r=await fetch(HBASE+date+"/v1/currencies/xau.json");
-      if(r.status===404){ if(days(date,iso(new Date()))>3) store(k,"x"); return null; }
-      if(!r.ok) return null;
-      var j=await r.json(), p={d:date,usd:num(j.xau.usd),egp:num(j.xau.egp)};
-      if(p.usd>0&&p.egp>0){store(k,JSON.stringify(p)); return p}
-    }catch(e){}
-    return null;
-  }
   async function loadSeries(){
     var raw=await getJSON((window.DHB_DATA||'data/')+'history.json?t='+Date.now());
     var seen=new Set(),out=(raw.points||[]).filter(function(p){
@@ -104,7 +91,7 @@
       tr.appendChild(cell(fmt(f(p))+" ج")); tr.appendChild(cell(sg(b),b>=0?"up":"dn"));
       tb.appendChild(tr);
     });
-    $("perNote").textContent="المقارنة تنتهي بآخر قراءة متاحة ("+Q.day(L.d)+"): الأونصة "+fmt(L.usd)+" دولار، وعيار 21 بالقيمة العالمية "+fmt(f(L))+" جنيه. عمود عيار 21 بيشمل أثر تغير الدولار. التاريخي من سلسلة يومية؛ قراءة اليوم فقط بمرجع المركزي "+(L.fxDate||'غير متاح')+"، مش سلسلة تاريخية للمركزي.";
+    $("perNote").textContent="المقارنة تنتهي بآخر قراءة متاحة ("+Q.day(L.d)+"): الأونصة "+fmt(L.usd)+" دولار، وعيار 21 بالقيمة العالمية "+fmt(f(L))+" جنيه. عمود عيار 21 بيشمل أثر تغير الدولار. التاريخي من سلسلة يومية؛ قراءة اليوم فقط بسعر الدولار الرسمي "+(L.fxDate||'غير متاح')+".";
 
     $("iA50").textContent=m.sma50===null?'غير متاح — أقل من 50 قراءة':fmt(m.sma50)+" دولار ("+(L.usd>m.sma50?"السعر فوقه":"السعر تحته")+")";
     $("iA200").textContent=m.sma200===null?'غير متاح — أقل من 200 قراءة':fmt(m.sma200)+" دولار ("+(L.usd>m.sma200?"السعر فوقه":"السعر تحته")+")";
@@ -166,7 +153,7 @@
       lines.forEach(function(t,i){var d=document.createElement("div"); if(i===0) d.className="v"; d.textContent=t; li.appendChild(d)});
       var s=document.createElement("span"); s.className="ev"; s.textContent=src; li.appendChild(s); box.appendChild(li);
     }
-    var basis='الأونصة المستخدمة '+fmt(oz)+' دولار، والدولار '+fmt(usd,2)+' جنيه. '+(num($("oz").value)>0&&num($("usd").value)>0?'مرجع بيع متوسط سوق المركزي بتاريخ '+(Q.day(Q.reference(liveSources)?.quoteDate)||'غير متاح')+'؛ ليس سعر صرف لحظيًا. الأونصة والذهب بأوقاتهما.':'مرجع يومي '+M.last.d+'، وسعر صرف ضمني من نفس السلسلة؛ ليس سعر البنك الحالي.')+' السعر المحوّل ليس سعر منتج محلي نهائي.';
+    var basis='الأونصة المستخدمة '+fmt(oz)+' دولار، والدولار '+fmt(usd,2)+' جنيه. '+(num($("oz").value)>0&&num($("usd").value)>0?'سعر الدولار الرسمي بتاريخ '+(Q.day(Q.reference(liveSources)?.quoteDate)||'غير متاح')+'؛ ليس سعر صرف لحظيًا. الأونصة والذهب بأوقاتهما.':'مرجع يومي '+M.last.d+'، وسعر صرف ضمني من نفس السلسلة؛ ليس سعر الدولار الرسمي الحالي.')+' السعر المحوّل ليس سعر منتج محلي نهائي.';
     if(sm!==null)item("1) سيناريو تذبذب لشهر — ليس توقعًا مضمونًا",
       ["القيمة العالمية المحوّلة لجرام 21 بين "+fmt(k21(a1,usd))+" و"+fmt(k21(b1,usd))+" جنيه (الأونصة "+fmt(a1)+"–"+fmt(b1)+" $)",
        "نطاق ±انحراف معياري للعوائد اللوغاريتمية، بصفر انجراف وثبات الدولار والتذبذب؛ ليس احتمالًا مُعايرًا لنتيجة السوق. نطاق ±انحرافين: "+fmt(k21(a2,usd))+"–"+fmt(k21(b2,usd))+" جنيه."],basis);
@@ -221,7 +208,7 @@
 
   if(typeof module !== 'undefined') {module.exports={metrics:metrics,asOf:asOf,rollMean:rollMean,nextWeekday:nextWeekday,todayPoint:todayPoint,withToday:withToday,cairoDay:cairoDay,readingLabels:readingLabels};return;}
   window.addEventListener('gold-board-updated',function(event){
-    var s=event.detail.sources, g=s.gold, b=Q.reference(s), a=s.isagha;liveSources=s;
+    var s=event.detail.sources, g=s.gold, b=Q.reference(s), a=s.local;liveSources=s;
     $("oz").value=Q.assess(g).usable?g.sell:'';
     $("usd").value=b?b.sell:'';
     $("loc").value=Q.assess(a).usable?a['21'].sell:'';
@@ -231,7 +218,7 @@
 
   function applyAnalysis(){
     var labels=readingLabels(HISTORY,liveSources),point=labels.point,base=labels.base;
-    const fx=Q.reference(liveSources);$('analysisFxBasis').textContent=fx?'التحويل الحالي للجنيه: مرجع بيع متوسط سوق المركزي '+Q.day(fx.quoteDate)+'، مش سعر صرف لحظي. التاريخي من سلسلة صرف يومية منفصلة.':'التحويل الحالي للجنيه غير متاح؛ لا نستخدم بنكًا بديلاً تلقائيًا. التاريخي من سلسلة صرف يومية منفصلة.';
+    const fx=Q.reference(liveSources);$('analysisFxBasis').textContent=fx?'التحويل الحالي للجنيه: سعر الدولار الرسمي '+Q.day(fx.quoteDate)+'، مش سعر صرف لحظي. التاريخي من سلسلة صرف يومية منفصلة.':'التحويل الحالي للجنيه غير متاح. التاريخي من سلسلة صرف يومية منفصلة.';
     $('analysisDate').textContent='تحليل اليوم • '+new Date().toLocaleDateString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',year:'numeric'});
     $('analysisNow').textContent=point?fmt(point.usd,2)+' $':'—';
     $('analysisDayState').textContent=labels.state;
@@ -241,8 +228,8 @@
     var delta=point&&base?(point.usd/base.usd-1)*100:null;
     $('analysisMove').textContent=delta===null?'—':sg(delta,2);
     $('analysisMoveLabel').textContent=base?'عن '+Q.day(base.d):'انتظار السجل اليومي';
-    {const a=liveSources&&liveSources.isagha,ok=a&&Q.assess(a).usable&&a['21']&&a['21'].sell>0;$('analysis21').textContent=ok?Math.round(a['21'].sell).toLocaleString('en-US'):'—';}
-    $('analysisBasis').textContent=point?'النقطة والخط الأصفر المتقطع يحددان مستوى آخر قراءة خلال اليوم، لا مسار حركة اليوم. التحويل الحالي للجنيه بمرجع المركزي '+(point.fxDate?Q.day(point.fxDate):'غير المتاح')+'، بينما التاريخي من سلسلة أسعار الصرف اليومية، وليس سجلًا للمركزي. المتوسطات الدولارية مبدئية؛ التذبذب من القراءات اليومية السابقة فقط.':'الرسم التاريخي يظل متاحًا للفهم، ولا يُقدّم كسعر اليوم.';
+    {const a=liveSources&&liveSources.local,ok=a&&Q.assess(a).usable&&a['21']&&a['21'].sell>0;$('analysis21').textContent=ok?Math.round(a['21'].sell).toLocaleString('en-US'):'—';}
+    $('analysisBasis').textContent=point?'النقطة والخط الأصفر المتقطع يحددان مستوى آخر قراءة خلال اليوم، لا مسار حركة اليوم. التحويل الحالي للجنيه بسعر الدولار الرسمي '+(point.fxDate?Q.day(point.fxDate):'غير المتاح')+'، بينما التاريخي من سلسلة أسعار الصرف اليومية، وليس سجلًا رسميًا. المتوسطات الدولارية مبدئية؛ التذبذب من القراءات اليومية السابقة فقط.':'الرسم التاريخي يظل متاحًا للفهم، ولا يُقدّم كسعر اليوم.';
     if(!HISTORY){render();return;}
     SERIES=withToday(HISTORY,liveSources);
     if(!SERIES.length){$('chart').textContent='القراءات غير متاحة حاليًا.';render();return;}

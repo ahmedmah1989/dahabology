@@ -63,7 +63,7 @@
   }
   let lastSources = null;
   function current21() {
-    const a = lastSources && lastSources.isagha;
+    const a = lastSources && lastSources.local;
     return a && a['21'] ? { price: a['21'].sell, sourceTime: a.sourceTime } : null;
   }
   window.addEventListener('gold-board-updated', e => {

@@ -1,7 +1,7 @@
 const {chromium}=require(process.env.DHB_PLAYWRIGHT||'playwright');
 const http=require('http'),fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const root=path.resolve(__dirname,'../dist'),out=process.env.DHB_EVIDENCE||'/tmp/dhb-site-evidence';fs.mkdirSync(out,{recursive:true});
-const stamp=new Date().toISOString();const sources={isagha:{status:'available',sourceTime:stamp,'24':{sell:6400,buy:6300},'21':{sell:5600,buy:5500}},misr:{status:'available',sourceTime:stamp,sell:50,buy:49},gold:{status:'available',sourceTime:stamp,sell:3500}};
+const stamp=new Date().toISOString();const sources={local:{status:'available',sourceTime:stamp,'24':{sell:6400,buy:6300},'21':{sell:5600,buy:5500}},misr:{status:'available',sourceTime:stamp,sell:50,buy:49},gold:{status:'available',sourceTime:stamp,sell:3500}};
 const results=[];const phase=process.argv[2]||'after';
 (async()=>{
 const server=http.createServer((req,res)=>{let p=path.join(root,new URL(req.url,'http://localhost').pathname);if(fs.existsSync(p)&&fs.statSync(p).isDirectory())p=path.join(p,'index.html');if(!fs.existsSync(p)){res.writeHead(404).end();return;}res.setHeader('Content-Type',({'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp'})[path.extname(p)]||'text/plain');const send=()=>res.end(fs.readFileSync(p));if(/js\/(live-view|tools|market-view)\.js/.test(p))setTimeout(send,800);else send();});

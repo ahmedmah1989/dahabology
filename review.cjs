@@ -22,13 +22,13 @@ for(const width of [320,390,768,1280]){
  await context.route('**/*',async route=>{const u=route.request().url(),now=new Date().toISOString(),day=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});let body;
  if(/identitytoolkit|firestore|securetoken/.test(u))throw Error('Attempted real backend '+u);
  if(u.includes('/js/account.js'))return route.fulfill({contentType:'text/javascript',body:stub});
- if(u.includes('quotes.json'))body={schemaVersion:1,sources:{isagha:{status:'available',sourceTime:now,'24':{sell:6400,buy:6300},'21':{sell:5600,buy:5500}},cbe:{status:'available',sell:53.8629,buy:53.7629,quoteDate:day},misr:{status:'available',sell:999,sourceTime:now},gold:{status:'available',sell:4000,sourceTime:now},isagha_silver:{status:'available',sourceTime:now,currency:'EGP',unit:'gram',unitBasis:'inferred',grades:{'999':{sell:110,buy:105},'925':{sell:100,buy:95}}}}};
+ if(u.includes('quotes.json'))body={schemaVersion:1,sources:{local:{status:'available',sourceTime:now,'24':{sell:6400,buy:6300},'21':{sell:5600,buy:5500}},fx:{status:'available',sell:53.8629,buy:53.7629,quoteDate:day},misr:{status:'available',sell:999,sourceTime:now},gold:{status:'available',sell:4000,sourceTime:now},local_silver:{status:'available',sourceTime:now,currency:'EGP',unit:'gram',unitBasis:'inferred',grades:{'999':{sell:110,buy:105},'925':{sell:100,buy:95}}}}};
  else if(u.includes('api.gold-api.com/price/XAU'))body={symbol:'XAU',currency:'USD',price:4000,updatedAt:now};
  else if(u.includes('api.gold-api.com/price/XAG'))body={symbol:'XAG',currency:'USD',price:42.5,updatedAt:now};
  else if(u.includes('offers.json'))body={catalog:[]};
  else if(u.includes('local-history.json'))body={days:[]};
  else if(u.startsWith('https://'))return route.abort();
- if(body&&u.includes('quotes.json')){if(profile==='missing-cbe')delete body.sources.cbe;if(profile==='stale-gold')body.sources.isagha.sourceTime='2025-01-01T00:00:00Z';if(profile==='missing-local')delete body.sources.isagha;}
+ if(body&&u.includes('quotes.json')){if(profile==='missing-fx')delete body.sources.fx;if(profile==='stale-gold')body.sources.local.sourceTime='2025-01-01T00:00:00Z';if(profile==='missing-local')delete body.sources.local;}
  if(body)return route.fulfill({contentType:'application/json',body:JSON.stringify(body)});return route.continue();});
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url+'/');await page.waitForFunction(()=>document.getElementById('pSilver')?.textContent==='42.5');
@@ -63,7 +63,7 @@ for(const width of [320,390,768,1280]){
 
 
  if(width===390){
-  profile='missing-cbe';await page.goto(url+'/');await page.waitForFunction(()=>document.getElementById('pImplied').textContent!=='—');ok(await page.locator('#pUsd').textContent()==='—','no Misr fallback on home');ok(await page.locator('#pImplied').textContent()==='49.77','implied independent of missing CBE');
+  profile='missing-fx';await page.goto(url+'/');await page.waitForFunction(()=>document.getElementById('pImplied').textContent!=='—');ok(await page.locator('#pUsd').textContent()==='—','no Misr fallback on home');ok(await page.locator('#pImplied').textContent()==='49.77','implied independent of missing CBE');
   await page.goto(url+'/market/');await page.waitForFunction(()=>document.getElementById('impVal').textContent.includes('49.77'));ok(await page.locator('#gapBig').textContent()==='—','comparison waits for CBE');ok((await page.locator('#referenceBasis').textContent()).includes('لا نستخدم'),'missing CBE warning visible');
   profile='stale-gold';await page.goto(url+'/');await page.waitForFunction(()=>document.getElementById('pUsd').textContent==='53.86');ok(await page.locator('#p18').textContent()==='—','stale derived18 hidden');ok(await page.locator('#pImplied').textContent()==='—','stale local input blocks implied');ok((await page.locator('#pSourceTime').textContent()).includes('24'),'stale source warning visible');
   profile='missing-local';await page.goto(url+'/analysis/');await page.waitForFunction(()=>document.getElementById('usd').value!=='');ok(await page.inputValue('#usd')==='53.8629','analysis uses CBE without local gold');ok(await page.inputValue('#oz')==='4000','analysis global independent of local gold');ok(await page.inputValue('#loc')==='','analysis never invents local gold');

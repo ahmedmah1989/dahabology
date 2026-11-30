@@ -15,9 +15,9 @@
     return { key: 'high', text: 'علاوة عالية' };
   }
   /** Sell / buy for a karat. 24 and 21 are published; 18 is derived from 24 by purity. */
-  function karat(isagha, k) {
-    if (k === '18') { const b = isagha && isagha['24']; return b ? { sell: b.sell * 18 / 24, buy: b.buy * 18 / 24, derived: true } : null; }
-    return isagha && isagha[k] ? { sell: isagha[k].sell, buy: isagha[k].buy, derived: false } : null;
+  function karat(lq, k) {
+    if (k === '18') { const b = lq && lq['24']; return b ? { sell: b.sell * 18 / 24, buy: b.buy * 18 / 24, derived: true } : null; }
+    return lq && lq[k] ? { sell: lq[k].sell, buy: lq[k].buy, derived: false } : null;
   }
   /** Change of the current sell price against the last archived close before `today` (YYYY-MM-DD, Cairo). */
   function change(days, k, sell, today) {
@@ -51,7 +51,7 @@
 
   function render(detail) {
     last = detail;
-    const a = detail.sources.isagha, ok = usable(a), r = detail.result;
+    const a = detail.sources.local, ok = usable(a), r = detail.result;
     set('headPrice21', ok ? nf(a['21'].sell) : '—');
 
     ['24', '21', '18'].forEach(k => {
@@ -83,7 +83,7 @@
     const out = $('myrefOut'); if (!out) return;
     const k = $('myrefKarat').value, paid = num($('myrefPrice').value), grams = num($('myrefGrams').value);
     try { localStorage.setItem('dhb-myref', JSON.stringify({ k, p: $('myrefPrice').value, g: $('myrefGrams').value })); } catch (_) {}
-    const a = last && last.sources.isagha, q = a && usable(a) ? karat(a, k) : null;
+    const a = last && last.sources.local, q = a && usable(a) ? karat(a, k) : null;
     set('myrefNow', q ? egp(q.buy) : 'غير متاح');
     const c = q ? compare(paid, q.buy, grams) : null;
     set('myrefDiff', c ? signed(c.diff) + ' جنيه للجرام (\u2066' + signed(c.percent) + '%\u2069)' : '—');
