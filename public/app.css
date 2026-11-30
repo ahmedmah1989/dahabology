@@ -726,5 +726,5 @@ footer a,footer .dhb-footer-link{display:inline-flex;align-items:center;min-heig
  #products,#wallet,#zk,#guide,#about{max-width:860px;margin-inline:auto}
 }
 .market-reference-grid>#bankCard,.market-reference-grid>#impCard{align-self:stretch}
-.market-reference-grid>#bankCard>#priceBank,.market-reference-grid>#impCard>.x-bigline{margin-top:auto}
-.market-reference-grid>#bankCard>#bankTime{margin-bottom:auto}
+.market-reference-grid>#impCard>details{margin-top:auto}
+.market-reference-grid>#impCard>.x-bigline,.market-reference-grid>#bankCard>#priceBank{margin-top:4px;margin-bottom:0;line-height:1.3}
