@@ -1,18 +1,18 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs');
 const Q=require('../public/js/quote-state.js'),L=require('../public/js/ledger-model.js'),M=require('../public/js/monitor.js');
 const now=Date.parse('2026-11-21T15:00:00Z'),fresh={status:'available',sourceTime:new Date(now).toISOString()};
-const cbe={status:'available',sell:53.8629,quoteDate:'2026-11-19'};
-const s={cbe,misr:{...fresh,sell:999},gold:{...fresh,sell:4000},isagha:{...fresh,'24':{sell:6400},'21':{sell:5600}}};
+const fxRef={status:'available',sell:53.8629,quoteDate:'2026-11-19'};
+const s={fx:fxRef,misr:{...fresh,sell:999},gold:{...fresh,sell:4000},local:{...fresh,'24':{sell:6400},'21':{sell:5600}}};
 test('one CBE reference, no Misr fallback, date-only never promoted to a live quote',()=>{
  const fx=Q.reference(s,now);assert.equal(fx.sell,53.8629);assert.equal(fx.quoteDate,'2026-11-19');assert.equal(fx.sourceTime,undefined);
- assert.equal(Q.assess(cbe,now).usable,false);assert.equal(M.assess(s,now).fresh,false);
- assert.equal(Q.reference({...s,cbe:null},now),null);assert.equal(M.assess({...s,cbe:null},now).usable,false);
- assert.equal(Q.reference({...s,cbe:{...cbe,sell:Infinity}},now),null);
- assert.equal(Q.reference({...s,cbe:{...cbe,quoteDate:'2026-11-22'}},now),null);
- assert.equal(Q.reference({...s,cbe:{...cbe,quoteDate:'2026-11-10'}},now),null);
+ assert.equal(Q.assess(fxRef,now).usable,false);assert.equal(M.assess(s,now).fresh,false);
+ assert.equal(Q.reference({...s,fx:null},now),null);assert.equal(M.assess({...s,fx:null},now).usable,false);
+ assert.equal(Q.reference({...s,fx:{...fxRef,sell:Infinity}},now),null);
+ assert.equal(Q.reference({...s,fx:{...fxRef,quoteDate:'2026-11-22'}},now),null);
+ assert.equal(Q.reference({...s,fx:{...fxRef,quoteDate:'2026-11-10'}},now),null);
  const a=M.calculate(s.gold.sell,fx.sell,6400,5600);assert.ok(Math.abs(a.globalEGP-4000/31.1034768*53.8629)<1e-8);
- assert.equal(Q.implied(s,now),Q.implied({...s,cbe:null,misr:null},now));
- for(const key of ['isagha','gold'])assert.equal(Q.implied({...s,[key]:{...s[key],sourceTime:'2026-11-19T00:00:00Z'}},now),null);
+ assert.equal(Q.implied(s,now),Q.implied({...s,fx:null,misr:null},now));
+ for(const key of ['local','gold'])assert.equal(Q.implied({...s,[key]:{...s[key],sourceTime:'2026-11-19T00:00:00Z'}},now),null);
 });
 test('every acquisition type stores both explicit purposes, legacy unknown remains absent, valuation unchanged',()=>{
  const inv={id:'i',date:'2025-01-01',mode:'none'};

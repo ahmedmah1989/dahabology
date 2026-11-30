@@ -8,7 +8,7 @@ let checks=0;const ok=(x,m)=>{assert.ok(x,m);checks++};
 const root=path.join(__dirname,'dist');
 const serve=async dir=>{const s=http.createServer((req,res)=>{let f=path.join(dir,decodeURIComponent(req.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';if(!fs.existsSync(f)){res.writeHead(404);return res.end()}res.setHeader('Content-Type',({'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json'})[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f))});return new Promise(r=>s.listen(0,()=>r(s)))};
 const nowIso=()=>new Date().toISOString();
-const isaghaDetail=over=>({sources:{isagha:{status:'available',sourceTime:nowIso(),'24':{sell:6400,buy:6350},'21':{sell:5600,buy:5550}},gold:{status:'available',sell:4150.25,sourceTime:nowIso()}},result:{gapPercent:1.5},...over});
+const localDetail=over=>({sources:{local:{status:'available',sourceTime:nowIso(),'24':{sell:6400,buy:6350},'21':{sell:5600,buy:5550}},gold:{status:'available',sell:4150.25,sourceTime:nowIso()}},result:{gapPercent:1.5},...over});
 const fire=(p,d)=>p.evaluate(d=>dispatchEvent(new CustomEvent('gold-board-updated',{detail:d})),d);
 (async()=>{
 const server=await serve(root);
@@ -29,7 +29,7 @@ try{
  ok(await p.locator('.x-karat[data-karat="21"]').getAttribute('aria-pressed')==='true','21k selected by default');
  ok(await p.locator('#gaugeArcs path').count()===4,'gauge has four bands');
  ok(await p.locator('#gaugeLabels text').count()===5,'gauge has five labels');
- await fire(p,isaghaDetail());await p.waitForTimeout(150);
+ await fire(p,localDetail());await p.waitForTimeout(150);
  ok((await p.locator('#heroPrice').textContent())==='5,600','hero price 21k sell');
  ok((await p.locator('#heroBuy').textContent())==='5,550','hero buy 21k');
  ok((await p.locator('#heroSpread').textContent()).includes('50'),'spread shown');
@@ -44,12 +44,12 @@ try{
  ok(await p.evaluate(()=>localStorage.getItem('dhb-karat'))==='24','karat persists to localStorage');
  await p.reload({waitUntil:'load'});await p.waitForTimeout(300);
  ok(await p.locator('.x-karat[data-karat="24"]').getAttribute('aria-pressed')==='true','karat selection survives reload');
- await fire(p,isaghaDetail());await p.waitForTimeout(150);
+ await fire(p,localDetail());await p.waitForTimeout(150);
  ok((await p.locator('#heroPrice').textContent())==='6,400','24k price after reload+event');
  await p.locator('.x-karat[data-karat="18"]').click();await p.waitForTimeout(120);
  ok((await p.locator('#heroPrice').textContent())==='4,800','18k derived from 24k by purity');
  ok((await p.locator('#heroTime').textContent()).includes('محسوب من عيار 24'),'18k derivation disclosed');
- await fire(p,{sources:{isagha:{status:'unavailable',sourceTime:nowIso()}},result:null});await p.waitForTimeout(150);
+ await fire(p,{sources:{local:{status:'unavailable',sourceTime:nowIso()}},result:null});await p.waitForTimeout(150);
  ok((await p.locator('#heroPrice').textContent())==='—','unavailable quote shows dash, never a guess');
  ok((await p.locator('#heroTime').textContent()).includes('غير متاح'),'unavailable state disclosed');
  await p.close();await c.close();

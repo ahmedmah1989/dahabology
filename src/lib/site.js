@@ -2,9 +2,9 @@
 export const ASSET_VERSION = process.env.GITHUB_SHA || process.env.SOURCE_REV || '20261114-compare1';
 export const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
-// Price snapshots are still produced by the gold-board collectors (GitHub Actions).
+// Price snapshots come from the gold-board collectors (GitHub Actions), in the cleaned public feed folder.
 // Change this one line when the data moves.
-export const DATA = 'https://ahmedmah1989.github.io/gold-board/data/';
+export const DATA = 'https://ahmedmah1989.github.io/gold-board/data/site/';
 
 // t: page name (nav, mobile bar, home orbs) • d: 24x24 stroke icon
 export const PAGES = [

@@ -3,13 +3,13 @@
   'use strict';
   const PURITY = { '24': 1, '21': 21 / 24, '18': 18 / 24 };
 
-  /** Sell / buy per gram for a karat from the isagha quote. 18 is derived from 24 by purity. */
-  function prices(isagha, k) {
-    if (!isagha) return null;
-    const base=isagha[k==='18'?'24':k];
+  /** Sell / buy per gram for a karat from the local quote. 18 is derived from 24 by purity. */
+  function prices(lq, k) {
+    if (!lq) return null;
+    const base=lq[k==='18'?'24':k];
     if(!base||![base.sell,base.buy].every(v=>Number.isFinite(v)&&v>0))return null;
-    if (k === '18') return isagha['24'] ? { sell: isagha['24'].sell * 0.75, buy: isagha['24'].buy * 0.75 } : null;
-    return isagha[k] ? { sell: isagha[k].sell, buy: isagha[k].buy } : null;
+    if (k === '18') return lq['24'] ? { sell: lq['24'].sell * 0.75, buy: lq['24'].buy * 0.75 } : null;
+    return lq[k] ? { sell: lq[k].sell, buy: lq[k].buy } : null;
   }
 
   /**
@@ -31,9 +31,9 @@
   }
 
   /** Current value of saved purchases at the dealer's buy price. items: [{k, g, paid}] */
-  function wallet(items, isagha) {
+  function wallet(items, lq) {
     const rows = items.map(it => {
-      const p = prices(isagha, it.k), now = p ? it.g * p.buy : null;
+      const p = prices(lq, it.k), now = p ? it.g * p.buy : null;
       return Object.assign({}, it, { now, diff: now === null ? null : now - it.paid, percent: now === null || !(it.paid > 0) ? null : (now - it.paid) / it.paid * 100 });
     });
     const priced = rows.every(r => r.now !== null) && rows.length > 0;
@@ -73,14 +73,14 @@
   const usable = q => window.DHB_QUOTE.assess(q).usable;
   const when = v => new Date(v).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
   let last = null;
-  const local = () => last && usable(last.sources.isagha) ? last.sources.isagha : null;
+  const local = () => last && usable(last.sources.local) ? last.sources.local : null;
 
   /* ---------- invoice check ---------- */
   function invoice() {
     if (!$('invOut')) return;
     const a = local(), k = $('invKarat').value, p = a ? prices(a, k) : null;
     if (!$('invPrice').dataset.edited) $('invPrice').value = p ? Math.round(p.sell * 100) / 100 : '';
-    set('invQuoteStatus',($('invPrice').dataset.edited==='day'?'':$('invPrice').dataset.edited?'تقسيم الفاتورة بسعر أدخلته بنفسك ليوم الشراء، وليس سعرًا حيًا. ':'')+(window.DHB_QUOTE.describe(last?.sources?.isagha)?'تقييم إعادة البيع الآن: '+window.DHB_QUOTE.describe(last?.sources?.isagha):'تقييم إعادة البيع بسعر شراء التاجر الحالي.'));
+    set('invQuoteStatus',($('invPrice').dataset.edited==='day'?'':$('invPrice').dataset.edited?'تقسيم الفاتورة بسعر أدخلته بنفسك ليوم الشراء، وليس سعرًا حيًا. ':'')+(window.DHB_QUOTE.describe(last?.sources?.local)?'تقييم إعادة البيع الآن: '+window.DHB_QUOTE.describe(last?.sources?.local):'تقييم إعادة البيع بسعر شراء التاجر الحالي.'));
     const F = window.DHB_FIELD;
     if (F) { F.check($('invGrams'), { max: 1e5, maxMsg: 'الوزن ده كبير قوي. راجعه تاني.' }); F.check($('invTotal'), { max: 1e10, maxMsg: 'المبلغ ده كبير قوي. راجعه تاني.' }); F.check($('invPrice'), { max: 1e6 }); }
     const sell = num($('invPrice').value);
@@ -140,7 +140,7 @@
   let openKey = '', walFilter = 'all';
   function walletRender() {
     if (!$('walRows')) return;
-    set('walQuoteStatus',['تقدير قيمة دهبك بسعر شراء التاجر منك',window.DHB_QUOTE.describe(last?.sources?.isagha)].filter(Boolean).join(' • '));
+    set('walQuoteStatus',['تقدير قيمة دهبك بسعر شراء التاجر منك',window.DHB_QUOTE.describe(last?.sources?.local)].filter(Boolean).join(' • '));
     const items = allItems(), isg = local(), L = window.DHB_LEDGER, body = $('walRows');
     const pm = {}; ['18', '21', '24'].forEach(k => { const p = prices(isg, k); if (p) pm[k] = p; });
     const recOf = it => it.rec || { id: it.id, karat: Number(it.k), grams: it.g, paid: it.paid, label: it.note }; // device rows have no stones choice: not counted
@@ -269,7 +269,7 @@
     x.textAlign = 'center'; x.fillStyle = '#d8e3f0'; x.font = F(600, 36);
     x.font=F(500,23);
     const extras=[];
-    {const fx=window.DHB_QUOTE.reference(s);if(fx)extras.push('المركزي (مرجع بيع مؤرّخ) '+nf(fx.sell)+' • '+window.DHB_QUOTE.day(fx.quoteDate));}
+    {const fx=window.DHB_QUOTE.reference(s);if(fx)extras.push('الدولار الرسمي '+nf(fx.sell)+' • '+window.DHB_QUOTE.day(fx.quoteDate));}
     if(usable(s.gold)&&Number.isFinite(s.gold.sell))extras.push('الأونصة '+nf(s.gold.sell)+' $ • '+window.DHB_QUOTE.when(s.gold.sourceTime)+' القاهرة');
     extras.forEach((text,i)=>x.fillText(text,540,1080+i*32));
     x.fillStyle='#e7bf67';x.font=F(600,25);

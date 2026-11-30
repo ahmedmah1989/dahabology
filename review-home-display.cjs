@@ -31,7 +31,7 @@ for(const mode of ['expired','unavailable','cache','offline','invalidTime','futu
  if(['expired','invalidTime','future'].includes(mode)){
  const time=mode==='invalidTime'?'invalid':new Date(Date.now()+(mode==='future'?3600000:-25*3600000)).toISOString();
  for(const v of Object.values(q.sources))if(v&&typeof v==='object')v.sourceTime=time;
- a.updatedAt=time;s.updatedAt=time;if(mode==='expired')q.sources.cbe.quoteDate='2026-10-01';
+ a.updatedAt=time;s.updatedAt=time;if(mode==='expired')q.sources.fx.quoteDate='2026-10-01';
  }
  if(mode==='unavailable'){for(const v of Object.values(q.sources))if(v&&typeof v==='object')v.status='unavailable';a.symbol='BAD';s.symbol='BAD';}
  const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce'});

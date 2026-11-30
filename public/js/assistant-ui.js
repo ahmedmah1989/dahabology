@@ -52,7 +52,7 @@ async function ask(text){
   }catch{if(turn===revision)add('assistant','تعذر التحقق من ملف الأسعار الآن. لن أخمّن سعرًا أو أستعمل سعرًا من ذاكرة المحادثة. افتح السوق لمراجعة الاتصال وآخر بيانات متاحة.',topic);}
   finally{clearTimeout(timer);if(turn===revision){busy=false;controller=null;}}
  }else if(topic)add('assistant',topic.text,topic);
- else add('assistant','السؤال ده خارج الدليل اللي أعرفه، ومش هأخمن إجابة. جرّب تسأل عن إضافة قطعة، غرض الاقتناء، الحساب، الفاتورة، الحاسبة، المركزي أو المؤشر. لا أنفّذ معاملات ولا أقرأ ممتلكاتك.',{title:'الدليل',path:'guide/'});
+ else add('assistant','السؤال ده خارج الدليل اللي أعرفه، ومش هأخمن إجابة. جرّب تسأل عن إضافة قطعة، غرض الاقتناء، الحساب، الفاتورة، الحاسبة، الدولار أو المؤشر. لا أنفّذ معاملات ولا أقرأ ممتلكاتك.',{title:'الدليل',path:'guide/'});
  input.focus({preventScroll:true});
 }
 document.getElementById('helpForm').addEventListener('submit',e=>{e.preventDefault();if(busy){add('assistant','جارٍ التحقق من ملف الأسعار العام. انتظر النتيجة أو امسح المحادثة لإلغاء الطلب.');return;}ask(input.value);});

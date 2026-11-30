@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),pat
 let checks=0;const ok=(x,m)=>{assert.ok(x,m);checks++};
 const root=path.join(__dirname,'dist');
 const serve=async dir=>{const s=http.createServer((req,res)=>{let f=path.join(dir,decodeURIComponent(req.url.split('?')[0]));if(f.endsWith('/')||(fs.existsSync(f)&&fs.statSync(f).isDirectory()))f=path.join(f,'index.html');if(!fs.existsSync(f)){res.writeHead(404);return res.end()}res.setHeader('Content-Type',({'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'})[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f))});await new Promise(r=>s.listen(0,'127.0.0.1',r));return s};
-const FIRE=(age)=>{const t=new Date(Date.now()-age).toISOString();window.dispatchEvent(new CustomEvent('gold-board-updated',{detail:{sources:{isagha:{status:'available',sourceTime:t,'21':{sell:5950,buy:5900},'24':{sell:6800,buy:6740}}}}}))};
+const FIRE=(age)=>{const t=new Date(Date.now()-age).toISOString();window.dispatchEvent(new CustomEvent('gold-board-updated',{detail:{sources:{local:{status:'available',sourceTime:t,'21':{sell:5950,buy:5900},'24':{sell:6800,buy:6740}}}}}))};
 let server;
 (async()=>{server=await serve(root);const b=await chromium.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox']});
 try{

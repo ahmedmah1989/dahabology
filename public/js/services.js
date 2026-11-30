@@ -8,10 +8,9 @@
   return o.status==='observed'&&o.identityVerified===true&&o.inStock===true&&[o.manufacturingIncluded,o.taxIncluded,o.stampIncluded].every(x=>x===true)&&Number.isFinite(o.listedPrice)&&o.listedPrice>0&&typeof o.sourceTime==='string'&&/T.*(?:Z|[+-]\d{2}:\d{2})$/.test(o.sourceTime)&&Number.isFinite(stamp)&&now-stamp<=300000&&stamp-now<=120000;
  }
  const BASIC_KINDS=new Set(['quarter','half','pound','bars','ounce']);
- function safeSource(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password;}catch(_){return false;}}
  function displayable(o,now=Date.now()){
   const checked=Date.parse(o.checkedAt);
-  return BASIC_KINDS.has(o.kind)&&safeSource(o.url)&&o.status==='observed'&&o.identityVerified===true&&Number.isFinite(o.listedPrice)&&o.listedPrice>0&&typeof o.checkedAt==='string'&&/T.*(?:Z|[+-]\d{2}:\d{2})$/.test(o.checkedAt)&&Number.isFinite(checked)&&now-checked<=86400000&&checked-now<=120000;
+  return BASIC_KINDS.has(o.kind)&&o.status==='observed'&&o.identityVerified===true&&Number.isFinite(o.listedPrice)&&o.listedPrice>0&&typeof o.checkedAt==='string'&&/T.*(?:Z|[+-]\d{2}:\d{2})$/.test(o.checkedAt)&&Number.isFinite(checked)&&now-checked<=86400000&&checked-now<=120000;
  }
  function observationDelayed(o,now=Date.now()){const checked=Date.parse(o?.checkedAt);return !Number.isFinite(checked)||checked>now+120000||now-checked>600000;}
  function productRows(data,id){const c=(data.catalog||[]).find(c=>c.id===id);return (data.offers||[]).filter(o=>o.productId===id&&c&&BASIC_KINDS.has(c.kind)&&o.kind===c.kind&&o.karat===c.karat&&Math.abs(o.weight-c.weight)<.000001);}
@@ -20,17 +19,16 @@
  function totalCost(o){return o.listedPrice+(addsMaking(o)?o.declaredMakingCharge:0);}
  function groupMerchants(rows){return [...new Set(rows.map(o=>o.store))].map(store=>({store,offers:rows.filter(o=>o.store===store)}));}
  function priceChange(o){const prev=o.previousPrice,at=Date.parse(o.previousCheckedAt),checked=Date.parse(o.checkedAt);return Number.isFinite(prev)&&prev>0&&Number.isFinite(at)&&at<checked?{percent:(o.listedPrice-prev)/prev*100,at:o.previousCheckedAt}:null;}
- if(typeof module!=='undefined')module.exports={netGramRows,totalCost,validOffer,displayable,productRows,priceChange,safeSource,groupMerchants,observationDelayed};
+ if(typeof module!=='undefined')module.exports={netGramRows,totalCost,validOffer,displayable,productRows,priceChange,groupMerchants,observationDelayed};
  if(typeof document==='undefined')return;
  let catalogData=null,selected='pound',refreshBusy=false,selectedStores=null;
  try{const saved=JSON.parse(sessionStorage.getItem('dhb-merchant-selection'));if(Array.isArray(saved))selectedStores=new Set(saved.filter(v=>typeof v==='string'));}catch(_){}
  const productPage=!!document.getElementById('productOfferCards');
  const element=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
- // Names as people say them: Arabic brand names, and "آل حسن" with its price source as a small note.
- const BRAND_AR={'El Galla':'الجلا','BTC':'بي تي سي','Gold Era':'جولد إيرا'};
+ // Store labels come ready from the public feed ("محل 1"...); no real names live in the site code.
+ const BRAND_AR={};
  const brandName=b=>BRAND_AR[b]||b||'';
  const storeName=s=>{const n=String(s||'').replace(/\s*عبر\s+.+$/,'');return BRAND_AR[n]||n;};
- const storeVia=s=>{const m=/عبر\s+(.+)$/.exec(s||'');return m?'السعر منقول من '+m[1]:'';};
  const weight=c=>c.kind==='ounce'?'أونصة ترويسية ≈ 31.1035 جرام':c.weight+' جرام';
  async function load(path){const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);try{const r=await fetch(path+'?t='+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)throw Error();return await r.json();}finally{clearTimeout(timer);}}
  function renderProduct(){
@@ -55,7 +53,6 @@
    const card=element('article','retail-card'+(o===cheapest?' best':''));
    if(o===cheapest)card.append(element('span','best-tag','الأقل سعرًا'));
    const h=element('h3','','محل: '+(storeName(o.store)||'محل ذهب'));card.append(h);
-   if(storeVia(o.store))card.append(element('p','x-note via',storeVia(o.store)));
    card.append(element('div','source-type',o.brand?'ماركة: '+brandName(o.brand):'الماركة مش منشورة'),element('p','retail-price',f(totalCost(o))));
    // The big number is always what the buyer pays; a making charge the store lists outside its price is already added in.
    if(addsMaking(o))card.append(element('p','x-note with-making','شامل مصنعية مكتوبة لوحدها '+f(o.declaredMakingCharge)+' • من غيرها '+f(o.listedPrice)));
@@ -121,7 +118,7 @@
   const cells=document.querySelectorAll('#silverProducts td.sv');if(!cells.length)return;
   const at=Date.parse(q?.sourceTime),ok=q&&q.status==='available'&&q.currency==='EGP'&&q.unit==='gram'&&q.grades&&Number.isFinite(at)&&now-at<=86400000&&at-now<=120000;
   cells.forEach(td=>{const g=Number(td.dataset.g),p=ok&&q.grades[td.dataset.grade]?.sell;td.textContent=p>0&&g>0?f(g*p):'غير متاح';});
-  const n=document.getElementById('silverValueNote');if(n&&ok)n.textContent='قيمة الفضة = الوزن × سعر بيع الجرام من آي صاغة ('+t(q.sourceTime)+' القاهرة)، من غير مصنعية، فسعر المنتج في المحل هيبقى أعلى.';
+  const n=document.getElementById('silverValueNote');if(n&&ok)n.textContent='قيمة الفضة = الوزن × سعر بيع الجرام ('+t(q.sourceTime)+' القاهرة)، من غير مصنعية، فسعر المنتج في المحل هيبقى أعلى.';
  }
  function renderRetailers(data,c){
   // Coverage answers "who sells THIS product": price or "no price", then how many other products the store has.
@@ -130,7 +127,7 @@
   [...new Set((data.offers||[]).filter(o=>displayable(o)).map(o=>o.store))].sort((x,y)=>rows.some(o=>o.store===y)-rows.some(o=>o.store===x)).forEach(name=>{
    const mine=rows.filter(o=>o.store===name).sort((a,b)=>totalCost(a)-totalCost(b)),other=(data.offers||[]).filter(o=>o.store===name&&displayable(o)&&(!c||o.productId!==c.id)).length;
    const card=element('article','retailer-status'+(mine.length?' available':''));
-   card.append(element('h3','',storeName(name)),element('p','',mine.length?(mine.length>1?'من ':'')+f(totalCost(mine[0])):'مفيش سعر للمنتج ده'),element('span','x-note',(storeVia(name)?storeVia(name)+' • ':'')+(other?other+' منتجات تانية بسعر':'مفيش منتجات تانية بسعر')));
+   card.append(element('h3','',storeName(name)),element('p','',mine.length?(mine.length>1?'من ':'')+f(totalCost(mine[0])):'مفيش سعر للمنتج ده'),element('span','x-note',(other?other+' منتجات تانية بسعر':'مفيش منتجات تانية بسعر')));
    host.append(card);
   });
  }
@@ -167,7 +164,7 @@
  window.addEventListener('hashchange',route);
  function telegram(data){
   const status=data.service?.status,checked=Date.parse(data.service?.checkedAt),recent=Number.isFinite(checked)&&Date.now()-checked<=30*60000;
-  const names={awaiting_configuration:'المفاتيح غير موصولة',connection_needs_review:'الربط يحتاج مراجعة',waiting_for_fresh_synchronized_quotes:'انتظار أسعار محلية حديثة ومصادر صالحة للمقارنة',local_monitoring_gap_waiting:'مراقبة القمم والهبوط المحلي جاهزة؛ تنبيهات الفجوة تنتظر مصادر حديثة ومتزامنة',baseline_created:'الربط جاهز وتم إنشاء مرجع صامت للمقارنة',no_material_change:'لم يتحقق تغير مهم يستدعي رسالة',sent:'أُرسل تنبيه لتغير مهم',delivery_needs_review:'نتيجة إرسال سابق تحتاج مراجعة قبل إعادة المحاولة'};
+  const names={awaiting_configuration:'المفاتيح غير موصولة',connection_needs_review:'الربط يحتاج مراجعة',waiting_for_fresh_synchronized_quotes:'انتظار أسعار محلية حديثة صالحة للمقارنة',local_monitoring_gap_waiting:'مراقبة القمم والهبوط المحلي جاهزة؛ تنبيهات الفجوة تنتظر أسعار حديثة ومتزامنة',baseline_created:'الربط جاهز وتم إنشاء مرجع صامت للمقارنة',no_material_change:'لم يتحقق تغير مهم يستدعي رسالة',sent:'أُرسل تنبيه لتغير مهم',delivery_needs_review:'نتيجة إرسال سابق تحتاج مراجعة قبل إعادة المحاولة'};
   $('telegramStatus').textContent=(recent?'':'حالة محفوظة؛ لم يصل فحص خلال آخر 30 دقيقة. ')+(names[status]||'الحالة لم تصل بعد')+' • آخر فحص '+t(data.service?.checkedAt);
   $('telegramConnection').textContent=data.connection?.status==='confirmed'?'Telegram أكد إرسال رسالة تأكيد الربط؛ لا يثبت ذلك فتحها أو قراءتها.':'لا يوجد تأكيد موثق لرسالة الربط حتى الآن.';
  }
@@ -182,7 +179,7 @@
    try{offers(await load(D+'offers.json'));}catch(_){catalogError('تعذر تحميل أسعار المنتجات.');}
   }
   if(document.querySelector('#silverProducts td.sv')){
-   try{renderSilverValues((await load(D+'quotes.json')).sources?.isagha_silver);}catch(_){renderSilverValues(null);}
+   try{renderSilverValues((await load(D+'quotes.json')).sources?.local_silver);}catch(_){renderSilverValues(null);}
   }
   if(document.getElementById('telegramStatus')){
    try{telegram(await load(D+'alert-state.json'));}catch(_){$('telegramStatus').textContent='حالة التنبيهات غير متاحة.';}

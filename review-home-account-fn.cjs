@@ -6,9 +6,9 @@ const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'dist');
 const serve=async()=>new Promise(r=>{const s=http.createServer((req,res)=>{let f=path.join(root,decodeURIComponent(req.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';if(!fs.existsSync(f)){res.writeHead(404);return res.end()}res.setHeader('Content-Type',({'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json'})[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f))});s.listen(0,()=>r(s))});
 const quotes=ageHours=>({schemaVersion:1,generatedAt:new Date().toISOString(),sources:{
- isagha:{sourceTime:new Date(Date.now()-ageHours*3600000).toISOString(),status:'available','24':{sell:6400,buy:6350},'21':{sell:5600,buy:5550}},
- isagha_silver:{sourceTime:new Date(Date.now()-ageHours*3600000).toISOString(),status:'available',sell:80},
- cbe:{quoteDate:new Date().toISOString().slice(0,10),status:'available',sell:47.5}}});
+ local:{sourceTime:new Date(Date.now()-ageHours*3600000).toISOString(),status:'available','24':{sell:6400,buy:6350},'21':{sell:5600,buy:5550}},
+ local_silver:{sourceTime:new Date(Date.now()-ageHours*3600000).toISOString(),status:'available',sell:80},
+ fx:{quoteDate:new Date().toISOString().slice(0,10),status:'available',sell:47.5}}});
 (async()=>{
 const server=await serve();
 const b=await chromium.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox']});

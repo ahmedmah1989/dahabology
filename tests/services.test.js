@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
-const {validOffer,displayable,productRows,priceChange,safeSource,groupMerchants,observationDelayed,netGramRows,totalCost}=require('../public/js/services.js');
+const {validOffer,displayable,productRows,priceChange,groupMerchants,observationDelayed,netGramRows,totalCost}=require('../public/js/services.js');
 const now=Date.parse('2026-11-11T12:00:00Z');
-const offer={kind:'quarter',url:'https://merchant.example/product',weight:2,karat:21,status:'observed',identityVerified:true,inStock:true,manufacturingIncluded:true,taxIncluded:true,stampIncluded:true,listedPrice:50000,sourceTime:'2026-11-11T11:59:00Z',checkedAt:'2026-11-11T12:00:00Z'};
+const offer={kind:'quarter',weight:2,karat:21,status:'observed',identityVerified:true,inStock:true,manufacturingIncluded:true,taxIncluded:true,stampIncluded:true,listedPrice:50000,sourceTime:'2026-11-11T11:59:00Z',checkedAt:'2026-11-11T12:00:00Z'};
 assert.equal(validOffer(offer,now),true);
 assert.equal(validOffer({...offer,stampIncluded:null},now),false);
 assert.equal(validOffer({...offer,sourceTime:null},now),false);
@@ -10,8 +10,6 @@ assert.equal(validOffer({...offer,sourceTime:'2026-11-11T12:00:00'},now),false);
 assert.equal(displayable({...offer,identityVerified:false},now),false);
 assert.equal(displayable(offer,now+25*3600000),false);
 assert.equal(displayable({...offer,inStock:false},now),true);
-for(const url of ['javascript:alert(1)','http://merchant.example','https://user:pass@merchant.example','garbage'])assert.equal(displayable({...offer,url},now),false);
-assert.equal(safeSource('https://merchant.example/path'),true);
 assert.equal(displayable({...offer,kind:'jewelry'},now),false);
 assert.equal(displayable({...offer,kind:'unknown'},now),false);
 assert.equal(displayable({...offer,checkedAt:'2026-11-11T12:00:00'},now),false);
@@ -46,3 +44,4 @@ assert.deepEqual(netGramRows({catalog:cat,offers:[o('pound','pound',8,21,49000,{
 assert.equal(totalCost({listedPrice:46560,declaredMakingCharge:616}),47176);
 assert.equal(totalCost({listedPrice:47055,makingAndVAT:576,manufacturingIncluded:true}),47055);
 assert.equal(totalCost({listedPrice:47055,declaredMakingCharge:616,manufacturingIncluded:true}),47055);
+assert.equal(displayable({...offer,url:undefined},now),true); // the public feed carries no store links
