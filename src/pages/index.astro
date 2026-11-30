@@ -198,6 +198,13 @@ body.page-away *,body.page-away *::before,body.page-away *::after{animation-play
 /* Home: the Dahabology logo stays visible behind the page (top and bottom). At .02 it vanished on the
    logo-blue surface (#70), so it is back to a readable ghost; the board lets it show through a little. */
 .dhb-watermark img{opacity:.16}
+/* The full logo (with DAHABOLOGY) also opens the page at the top and scrolls away with it;
+   the fixed copy fades in once the top one has left, so the two never stack. */
+body.home-shell{position:relative}
+.dhb-watermark.wm-top{position:absolute;inset-block-start:0;height:auto;display:block;text-align:center;padding-top:4px}
+.dhb-watermark.wm-top img{margin:0 auto;width:min(96vw,640px);max-height:none;opacity:.22;-webkit-mask-image:none;mask-image:none}
+.dhb-watermark:not(.wm-top){opacity:0;transition:opacity .4s ease-out}
+body.wm-scrolled .dhb-watermark:not(.wm-top){opacity:1}
 /* Direction B: one unified framed board holding gold, silver and dollar zones. */
 .board-frame{position:relative;z-index:2;width:min(100%,620px);margin-top:14px;padding:8px 18px 16px;border:1px solid #d9ae5b5c;border-radius:22px;background:linear-gradient(165deg,#091d5ea6,#041241a6);box-shadow:0 8px 28px #00092859,inset 0 1px 0 #fff6d60f;isolation:isolate}
 /* Outer-only halo shares the navigation circles' gold, strike and fade timing.
@@ -244,7 +251,9 @@ body.page-away *,body.page-away *::before,body.page-away *::after{animation-play
 </style>
 </head>
 <body class="home-shell" style={`--logo:${logo};--emblem:${emblem}`}>
+<div class="dhb-watermark wm-top" aria-hidden="true"><img src={B + 'assets/logo-900.webp?v=' + ASSET_VERSION} width="900" height="900" alt="" decoding="async" /></div>
 <Watermark />
+<script is:inline>(()=>{const b=document.body,f=()=>b.classList.toggle('wm-scrolled',scrollY>innerHeight*.45);addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();})();</script>
 <header class="top">
   <Brand hero />
   <Motto />
