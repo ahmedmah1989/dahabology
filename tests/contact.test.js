@@ -23,7 +23,7 @@ test('classifyAck: wrong origin ignored, wrong id ignored, ok maps to sent, fail
   assert.equal(C.classifyAck({ id: 'm-1', ok: true }, 'm-1', REAL), 'sent');
   assert.equal(C.classifyAck({ id: 'm-1', ok: false }, 'm-1', REAL), 'failed');
   assert.equal(C.classifyAck({ id: 'm-1', ok: false, reason: 'login-required' }, 'm-1', REAL), 'login-required');
-  assert.equal(C.classifyAck({ id: 'm-1', ok: false, reason: 'cap' }, 'm-1', REAL), 'failed');
+  assert.equal(C.classifyAck({ id: 'm-1', ok: false, reason: 'cap' }, 'm-1', REAL), 'cap');
 });
 
 test('release configuration: live ENDPOINT set, MAILTO stays empty forever, configured() true', () => {

@@ -26,11 +26,12 @@ const CONFIG = {
   APP_ORIGIN: 'https://ahmedmah1989.github.io',
   DEST_PROP: 'contact_destination',
   DAILY_CAP: 10,
+  PER_SENDER_CAP: 3, // one account cannot use up the whole day's cap and block everyone else
   MAX_MESSAGE: 4000,
   PROP_KEY: 'contact_daily',
   FIREBASE_PROJECT_ID: 'dahabology-59961',
   FIREBASE_API_KEY: 'AIzaSyANdpYtAjbVRnlXSnwGOUrJi_sXG_uSltI', // public client identifier, same as public/js/firebase-config.js
-  VERSION: 2
+  VERSION: 3
 };
 
 function destination_() {
@@ -45,8 +46,11 @@ function dayKey_() {
   return Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd');
 }
 
-/** Fail-closed atomic increment. Returns remaining capacity or -1 when the cap is reached / state unreadable. */
-function takeSlot_() {
+/**
+ * Fail-closed atomic increment. Returns remaining capacity or -1 when the cap is reached / state unreadable.
+ * Two limits: the whole site per day (DAILY_CAP) and each verified sender per day (PER_SENDER_CAP).
+ */
+function takeSlot_(sender) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -55,8 +59,12 @@ function takeSlot_() {
     let rec = null;
     try { rec = raw ? JSON.parse(raw) : null; } catch (e) { rec = null; }
     if (!rec || rec.day !== dayKey_()) rec = { day: dayKey_(), used: 0 };
+    if (!rec.by || typeof rec.by !== 'object') rec.by = {};
+    const who = String(sender || '').toLowerCase();
     if (rec.used >= CONFIG.DAILY_CAP) return -1;
+    if ((rec.by[who] || 0) >= CONFIG.PER_SENDER_CAP) return -1;
     rec.used += 1;
+    rec.by[who] = (rec.by[who] || 0) + 1;
     props.setProperty(CONFIG.PROP_KEY, JSON.stringify(rec));
     return CONFIG.DAILY_CAP - rec.used;
   } finally {
@@ -66,11 +74,19 @@ function takeSlot_() {
 
 function parsePlain_(body) {
   // enctype=text/plain posts raw lines of "name=value" (NOT URL-encoded); keep values verbatim.
+  // The form sends id, token, website, then message LAST. The message can span many lines, so
+  // everything after the first "message=" line is the message. Lines inside the message can never
+  // set id/token/website (before this, only the first line arrived and a line like "website=x"
+  // inside a message silently dropped it as spam).
+  const s = String(body || '');
+  const m = /(^|\r?\n)message=/.exec(s);
+  const head = m ? s.slice(0, m.index) : s;
   const out = {};
-  String(body || '').split(/\r?\n/).forEach(function (line) {
+  head.split(/\r?\n/).forEach(function (line) {
     const i = line.indexOf('=');
     if (i > 0) out[line.slice(0, i).trim()] = line.slice(i + 1).trim();
   });
+  if (m) out.message = s.slice(m.index + m[0].length).replace(/\r\n/g, '\n');
   return out;
 }
 
@@ -137,7 +153,7 @@ function doPost(e) {
   if (!dest) return reply_(id, false, 'unconfigured'); // fail closed, never silent
   const auth = verifyToken_(data.token);
   if (auth.error) return reply_(id, false, auth.error); // strict: no anonymous send
-  if (takeSlot_() < 0) return reply_(id, false, 'cap');
+  if (takeSlot_(auth.email) < 0) return reply_(id, false, 'cap');
   try {
     MailApp.sendEmail({
       to: dest,
