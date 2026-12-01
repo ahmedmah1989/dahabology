@@ -7,5 +7,10 @@ import { B, ASSET_VERSION } from '../lib/site.js';
   title="دهبي: احسب قيمة ذهبك اليوم ومكسبك — دهبولوجي"
   description="سجّل ما تملكه من ذهب بالوزن والعيار وما دفعته، واعرف قيمته الآن لو بعته ومكسبك أو خسارتك. الصفحة مفتوحة للجميع، والحفظ يحتاج حساب خاص بك.">
   <Fragment set:html={html} />
+  {/* Signed out (no saved session): show the sign-in card from the first paint, the same layout wallet-account.js settles on,
+      so the page does not jump when the scripts finish loading. */}
+  <script is:inline>(()=>{try{if(localStorage.getItem('dahabology.session.v1'))return;const w=document.getElementById('wallet'),s=document.getElementById('walSignIn'),h=w&&w.querySelector('.x-hero');if(!w||!s)return;
+document.getElementById('walForm').hidden=true;s.hidden=false;const r=document.getElementById('walRestore');if(r)r.hidden=true;w.classList.add('wal-out');if(h)w.insertBefore(s,h);
+let d=[];try{d=JSON.parse(localStorage.getItem('dhb-wallet-v1'))||[]}catch(_){}if(!Array.isArray(d)||!d.length)w.classList.add('wal-zero');}catch(_){}})();</script>
   <script type="module" src={B + 'js/invoice-review.js?v=' + ASSET_VERSION} slot="scripts"></script>
 </Base>

@@ -57,3 +57,7 @@
 .ng-say{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(255,217,138,.08);border:1px solid var(--x-edge);font-weight:700;line-height:1.7}
 #silverProducts td.sv{color:var(--x-gold-hot);font-weight:700;font-variant-numeric:tabular-nums}
 .retail-card .with-making{margin:-4px 0 6px;color:var(--x-gold-hot);font-weight:700}
+
+/* Until the store list arrives, keep the room it usually takes (4 stores: one per line on a phone, two lines on a tablet, one row on a wide screen) so the page below does not jump. */
+.merchant-choices:empty{min-height:82px}
+@media(max-width:740px){.merchant-choices:empty{min-height:141px}}@media(max-width:500px){.merchant-choices:empty{min-height:200px}}

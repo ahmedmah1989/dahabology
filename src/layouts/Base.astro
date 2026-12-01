@@ -7,7 +7,7 @@ import { B, DATA, ASSET_VERSION, page as find } from '../lib/site.js';
 // page: nav key • path: address when it differs from "<page>/" • scripts: files from public/js
 const { page, path = page + '/', title, description, heading, scripts = [], informational = false } = Astro.props;
 const asset=p=>B+p+'?v='+ASSET_VERSION;
-const emblem = asset('assets/emblem.webp');
+const emblem = asset('assets/emblem-240.webp');   // the bottom bar shows it at about 70px; the full 640px emblem stays for the home page centre
 const BAR = ['market', 'calculator', null, 'wallet'];   // null = home button in the middle
 const MORE = ['products', 'zakat', 'guide', 'about', 'contact'];   // the assistant is the floating Tut button on every page   // invoice/analysis/live folded into their merged parents (calculator/market tabs)
 const label = k => find(k).t;
