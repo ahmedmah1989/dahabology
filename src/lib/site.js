@@ -6,6 +6,10 @@ export const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 // Change this one line when the data moves.
 export const DATA = 'https://ahmedmah1989.github.io/gold-board/data/site/';
 
+// Where visitors' JavaScript errors are reported (deploy/errors/Code.gs, an Apps Script web app).
+// Empty = reporting is off and nothing is sent. See deploy/errors/SETUP.md.
+export const ERRORS_ENDPOINT = '';
+
 // t: page name (nav, mobile bar, home orbs) • d: 24x24 stroke icon
 export const PAGES = [
   { k: 'market', t: 'السوق', d: 'M3 12h4l2-6 4 12 2-6h6' },

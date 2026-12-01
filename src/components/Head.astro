@@ -1,5 +1,6 @@
 ---
-import { B, ASSET_VERSION } from '../lib/site.js';
+import { B, ASSET_VERSION, ERRORS_ENDPOINT } from '../lib/site.js';
+import errlog from '../../public/js/errlog.js?raw';
 const { title, description, path = '', theme = '#020d30' } = Astro.props;
 // SITE_URL is set only for the real address. Without it this is a trial build: keep it out of search engines.
 const published = !!process.env.SITE_URL;
@@ -9,6 +10,8 @@ const image = new URL(B + 'assets/logo-900.webp?v=' + ASSET_VERSION, Astro.site)
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{ERRORS_ENDPOINT && <script is:inline define:vars={{ e: ERRORS_ENDPOINT, v: ASSET_VERSION }}>window.DHB_ERR_ENDPOINT = e; window.DHB_ERR_VERSION = v;</script>}
+{ERRORS_ENDPOINT && <script is:inline set:html={errlog} />}
 <title>{title}</title>
 <meta name="description" content={description}>
 {published ? <link rel="canonical" href={url}> : <meta name="robots" content="noindex">}
