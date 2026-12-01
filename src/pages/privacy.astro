@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { B } from '../lib/site.js';
+import { B, ERRORS_ENDPOINT } from '../lib/site.js';
 // Privacy policy and terms of use. Required for Google Play; describes only what the code actually does
 // (checked 2026-11-29). Update this page whenever data handling changes.
 ---
@@ -11,7 +11,7 @@ import { B } from '../lib/site.js';
 #legal h2{font-size:20px;margin:0 0 8px}#legal ul{padding-inline-start:20px;margin:6px 0}#legal li{margin:4px 0}
 </style>
 <div id="legal">
-<p class="x-note">آخر تحديث: 29 نوفمبر 2026</p>
+<p class="x-note">آخر تحديث: {ERRORS_ENDPOINT ? '1 ديسمبر 2026' : '29 نوفمبر 2026'}</p>
 
 <section class="x-card" aria-labelledby="p-short"><h2 id="p-short">باختصار</h2>
 <ul>
@@ -19,7 +19,12 @@ import { B } from '../lib/site.js';
 <li>معظم اللي بتكتبه بيتحفظ على جهازك بس.</li>
 <li>صور الفواتير بتتقري على جهازك، ومش بتترفع لأي مكان إلا لو إنت اخترت تحفظها في حسابك.</li>
 <li>تقدر تمسح بياناتك في أي وقت.</li>
+{ERRORS_ENDPOINT && <li>لو حصل عطل في الصفحة، بيوصلنا وصف العطل بس علشان نصلحه بسرعة. <a href="#p-errors">التفاصيل</a></li>}
 </ul></section>
+
+{ERRORS_ENDPOINT && <section class="x-card" aria-labelledby="p-errors"><h2 id="p-errors">لو حصل عطل</h2>
+<p>لو صفحة وقفت أو حصل فيها خطأ تقني، الموقع بيبعتلنا رسالة الخطأ، واسم الصفحة، واسم المتصفح ونوع الجهاز (زي «كروم على أندرويد»). ده علشان نعرف العطل ونصلحه من غير ما تضطر تشتكي.</p>
+<p>الرسالة دي مفيهاش اسمك ولا بريدك ولا حسابك، وأي رقم فيها بيتشال قبل ما تتبعت، فمش بيوصلنا أي سعر أو وزن كتبته. ومفيش فيها حاجة نقدر نعرف منها إنت مين.</p></section>}
 
 <section class="x-card" aria-labelledby="p-device"><h2 id="p-device">اللي بيتحفظ على جهازك</h2>
 <p>الموقع بيحفظ في متصفحك: اختياراتك (زي العيار)، وتنبيهات السعر، والقطع اللي بتسجلها في «دهبي» من غير حساب، ووقت آخر اتصال ناجح. كمان بيحتفظ بنسخة من الصفحات وآخر أسعار علشان يشتغل من غير إنترنت.</p>
